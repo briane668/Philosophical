@@ -69,3 +69,9 @@ section{padding:0 13px 10px;height:max(510px,calc(100dvh - 188px))}
 #welcome{padding:14px 0}#welcome p{font-size:14px}#ideas{margin-top:16px}#ideas button{padding:8px;font-size:13px}#ideas button:after{margin-left:4px}
 form{padding:8px}section footer{font-size:11px;margin-top:6px}dialog{padding:18px}
 }
+.models{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;font-size:13px;color:var(--muted)}
+.models select{border:1px solid #695b47;border-radius:7px;background:#242624;color:var(--gold);padding:6px 10px;max-width:75%}
+.models small,#permission{font:12px/1.6 system-ui;letter-spacing:0;color:#d9c6a8}
+#permission{padding:0 0 12px}
+#permission input{accent-color:var(--gold)}
+@media(max-width:820px){.models{gap:5px;padding:6px 0}.models small{width:100%}}

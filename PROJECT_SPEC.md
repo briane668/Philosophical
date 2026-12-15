@@ -1,6 +1,8 @@
 # Philosophers' Agora｜哲人殿堂（暫名）
 > Ancient Wisdom for Modern Minds
 
+> 開發進度與後續決策請見 [README](README.md)、[模型策略與驗收](docs/MODEL_STRATEGY.md) 和 [模型操作手冊](docs/OPENAI_AND_EVAL.md)。以下保留初始規格。
+
 - 文件版本：0.1（初始產品與開發規格）
 - 建立日期：2026-12-15（台北時間）
 - 專案型態：個人開源候選／作品集／哲學自助工具

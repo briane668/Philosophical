@@ -13,8 +13,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from embed_and_index import MANIFEST, PROFILE, build
 from parse_epub import ROOT
 
-from . import dialogue, safety
+from . import cloud, dialogue, safety
 from .search import PassageSearch
+from .semantic import Semantic
 
 load_dotenv(ROOT / ".env")
 app = FastAPI(title="Philosophers’ Agora")
@@ -24,6 +25,13 @@ try:
 except (ValueError, OSError, KeyError):
     corpus, index = {}, {}
 search = PassageSearch(corpus)
+semantic = Semantic(search)
+dense_enabled = os.getenv("OPENAI_SEMANTIC") == "1"
+if dense_enabled and cloud.enabled():
+    try:
+        semantic.load()
+    except (ValueError, OSError, TypeError, KeyError):
+        pass
 requests = deque()
 slots = asyncio.Semaphore(2)
 
@@ -38,6 +46,8 @@ class Turn(Input):
 
 
 class ChatRequest(Input):
+    model_id: Literal["guided", "ollama", "mini", "quality"] | None = None
+    cloud_consent: bool = Field(default=False, strict=True)
     philosopher_id: str = PROFILE["id"]
     language: Literal["zh-TW"] = "zh-TW"
     message: str = Field(min_length=1, max_length=1000)
@@ -53,6 +63,70 @@ async def privacy(request, call_next):
         "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
     )
     return response
+
+
+@app.get("/api/models")
+def catalog():
+    return [
+        {
+            "id": key,
+            "name": name,
+            "cloud": key in cloud.CANDIDATES,
+            "status": "baseline" if key == "guided" else "experimental",
+            "semantic": key in cloud.CANDIDATES and dense_enabled,
+            "available": key not in cloud.CANDIDATES
+            or not dense_enabled
+            or bool(semantic.vectors),
+        }
+        for key, name in cloud.models().items()
+    ]
+
+
+def resolve(req):
+    if req.model_id is None:
+        return provider
+    if req.model_id == "guided":
+        return dialogue.Guided()
+    options = cloud.models()
+    if req.model_id not in options:
+        raise HTTPException(404, "模型未啟用")
+    if req.model_id == "ollama":
+        return dialogue.Ollama()
+    if not req.cloud_consent:
+        raise HTTPException(403, "請先同意傳送對話至 OpenAI")
+    return cloud.OpenAI(options[req.model_id])
+
+
+async def generate(req, engine):
+    hits, follow = dialogue.retrieve(req.message, req.history, index)
+    evidence = {k: index[k] for k in hits}
+    if not isinstance(engine, dialogue.Guided) and not dialogue.blocked(req.message):
+        query = req.message
+        extra = search.search(query)
+        if not extra and dialogue.FOLLOW.search(query):
+            previous = next(
+                (t.content for t in reversed(req.history) if t.role == "user"), ""
+            )
+            if previous and not dialogue.blocked(previous):
+                if not evidence:
+                    extra = search.search(previous)
+                query = previous + " " + query
+        dense = {}
+        if isinstance(engine, cloud.OpenAI) and dense_enabled:
+            dense = await semantic.search(query)
+        # Keep reviewed excerpts on duplicate IDs, reserving room for both retrieval paths.
+        combined = evidence.copy()
+        for group in (dense, extra):
+            for key, row in group.items():
+                combined.setdefault(key, row)
+        evidence = dict(list(combined.items())[:5])
+    if not evidence:
+        return None
+    draft = await engine.generate(req, evidence, follow)
+    citation = dialogue.validate(draft, evidence, corpus)
+    if not citation:
+        return None
+    return draft, citation
 
 
 @app.get("/health")
@@ -91,6 +165,10 @@ def source(key: str):
 
 @app.post("/api/chat")
 async def chat(req: ChatRequest):
+    return await run_dialogue(req, limiter=requests)
+
+
+async def run_dialogue(req: ChatRequest, *, limiter):
     philosopher(req.philosopher_id)
     base = {"request_id": str(uuid4()), "philosopher_id": req.philosopher_id}
 
@@ -116,34 +194,25 @@ async def chat(req: ChatRequest):
         support = safety.gate(req.message, req.history)
         if support:
             return fallback("safety_support", support)
-        now = time.monotonic()
-        while requests and now - requests[0] >= 60:
-            requests.popleft()
-        if len(requests) >= 30:
-            raise HTTPException(429, "請稍後再試")
-        requests.append(now)
+        engine = resolve(req)
+        if limiter is not None:
+            now = time.monotonic()
+            while limiter and now - limiter[0] >= 60:
+                limiter.popleft()
+            if len(limiter) >= 30:
+                raise HTTPException(429, "請稍後再試")
+            limiter.append(now)
         if not index:
             return unavailable
-        hits, follow = dialogue.retrieve(req.message, req.history, index)
-        evidence = {k: index[k] for k in hits}
-        if isinstance(provider, dialogue.Ollama) and not dialogue.blocked(req.message):
-            extra = search.search(req.message)
-            if not extra and not evidence and dialogue.FOLLOW.search(req.message):
-                previous = next(
-                    (t.content for t in reversed(req.history) if t.role == "user"), ""
-                )
-                if not dialogue.blocked(previous):
-                    extra = search.search(previous)
-            evidence = dict(list((extra | evidence).items())[:5])
-        if not evidence:
-            return missing
         if slots.locked():
             raise HTTPException(429, "服務忙碌中")
         async with slots:
-            draft = await provider.generate(req, evidence, follow)
-        citation = dialogue.validate(draft, evidence, corpus)
-        if not citation:
+            result = await asyncio.wait_for(generate(req, engine), timeout=95)
+        if result is None:
             return missing
+        draft, citation = result
+        if isinstance(engine, cloud.OpenAI):
+            base.update(model=engine.resolved, usage=engine.usage)
         return dict(
             **base,
             status="ok",

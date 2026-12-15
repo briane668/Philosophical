@@ -18,11 +18,16 @@ Windows PowerShell 請以 `.venv\Scripts\Activate.ps1` 啟用環境。前後端�
 
 試問「我已經 30 歲了，總覺得落後別人」，點擊第 8 卷本版第 1 段，對照 George Long 的英文與 AI 譯意。接著問「那具體怎麼做？」。Enter 送出，Shift+Enter 換行，Esc 關閉原典。
 
-### 兩種模式
+### 模型模式與開發決策
+
+- [模型策略、評測規準與版本路線圖](docs/MODEL_STRATEGY.md)
+- [OpenAI 設定、語意索引、基準測試及盲評操作](docs/OPENAI_AND_EVAL.md)
+- 新增 OpenAI mini 和 quality 兩個實驗性候選，預設停用。需要伺服器設定、使用者同意和可用的 API 額度。模型選單由 GET /api/models 提供。尚無通過正式品質驗收的生成模型。
+
 
 - 預設 Guided 不需金鑰、模型或外部資料庫。以 14 組主題詞與摘句檢索預寫的繁中引導內容。可承接簡短追問，無法自由生成或持續深入推理。未匹配時回報缺證。
 - 選用 Ollama 時，先在同一台機器安裝支援結構化 JSON 的本地模型，設定 Ollama 服務端 `OLLAMA_NO_CLOUD=1` 並重新啟動該服務。確認模型已在本機且信任該服務後，依 `.env.example` 建立根目錄 `.env`，將 `OLLAMA_MODEL` 設成已安裝的模型名，重啟應用。僅連線到 127.0.0.1 的 11434 埠，先查模型資訊並拒絕遠端模型，再送出問題、最近八則訊息與最多五項證據。僅作一次生成，逾時設定 45 秒，最多 512 個生成 token。停止等待會中止瀏覽器請求，模型端可能繼續執行。請另外確認本機模型服務的記錄設定。
-- Ollama 模式另以 `data/lexicon.json` 擴展中英查詢，從全書篩選適合長度的英文句子，以 SQLite FTS5 的 BM25 排序。這個詞表無法涵蓋所有說法。現版無需啟動原先的 Qdrant、OpenAI 或向量模型。舊的 `meditations_chunks.json`、`eval/run_eval.py` 與 `eval/results.json` 僅作歷史參考，舊評測會呼叫外部服務，請勿用於私人對話。
+- Ollama 模式另以 `data/lexicon.json` 擴展中英查詢，從全書篩選適合長度的英文句子，以 SQLite FTS5 的 BM25 排序。這個詞表無法涵蓋所有說法。本機模式無需啟動 Qdrant、OpenAI 或向量模型。舊的 `meditations_chunks.json`、`eval/run_eval.py` 與 `eval/results.json` 僅作歷史參考，舊評測會呼叫外部服務，請勿用於私人對話。
 
 ## Phase 0 · 資料與基礎
 
@@ -47,4 +52,4 @@ python -m playwright install chromium
 python tests/browser.py
 ```
 
-本次 Python 3.12 乾淨環境通過 7 項測試，含 `eval/mvp.tsv` 47 題（29 題來源定位、8 題缺證、10 題安全）。Chromium 1280×840 與 390×844 測試涵蓋提問、來源、追問、清除、安全、失敗與取消。Ollama 回應以測試替身驗證。這些合成題與引導詞表有重疊，無法據此推估開放問題的召回率或真實模型品質。後續需用實際模型與獨立題集驗證，並由人審核思想歸因、譯意和安全性。
+本版另有 52 題 Guided 基準（47 題固定題、5 題上文追問），可用 `python -m eval.benchmark` 重跑。Chromium 1280×840 與 390×844 測試涵蓋提問、來源、追問、清除、安全、失敗與取消。OpenAI 與 Ollama 回應均以測試替身驗證。這些合成題與引導詞表有重疊，無法據此推估開放問題的召回率或真實模型品質。後續需用實際模型與獨立題集驗證，並由人審核思想歸因、譯意和安全性。

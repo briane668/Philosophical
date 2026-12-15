@@ -1,5 +1,23 @@
 const $ = selector => document.querySelector(selector);
 const log = $('#log'), input = $('textarea'), send = $('#send'), dialog = $('dialog');
+const picker = $('#model'), consent = $('#consent');
+let models = [], available = false;
+function selectModel() {
+  const model = models.find(m => m.id === picker.value);
+  consent.checked = false;
+  $('#permission').hidden = !model.cloud;
+  $('#notice').hidden = model.status === 'baseline';
+  $('#mode').textContent = !available ? '原典暫時無法讀取' : model.cloud ?
+    (model.semantic ? 'OpenAI · 語意檢索' : 'OpenAI · 關鍵詞檢索') :
+    model.id === 'guided' ? '本機引導 · 非即時生成' : '本機 Ollama 生成';
+  update();
+}
+picker.onchange = () => {
+  $('#clear').click();
+  selectModel();
+  if (!$('#permission').hidden) consent.focus();
+};
+consent.onchange = update;
 let historyTurns = [], active, ready = false;
 function add(parent, tag, text, className = '') {
   const element = document.createElement(tag);
@@ -15,12 +33,19 @@ async function api(url, options) {
 }
 async function init() {
   try {
-    const [health, profiles] = await Promise.all([api('health'), api('philosophers')]);
+    const [health, profiles, options] = await Promise.all([api('health'), api('philosophers'), api('models')]);
     $('#bio').textContent = profiles[0].bio;
-    $('#mode').textContent = health.status !== 'ok' ? '原典暫時無法讀取' :
-      health.provider === 'Guided' ? '本機引導 · 非即時生成' : '本機 Ollama 生成';
+    available = health.status === 'ok';
+    models = options;
+    for (const model of models) {
+      const label = (model.cloud ? 'OpenAI · ' : model.id === 'ollama' ? 'Ollama · ' : '') + model.name;
+      const option = add(picker, 'option', label + (model.available ? '' : '（缺少語意索引）'));
+      option.value = model.id;
+      option.disabled = !model.available;
+    }
+    picker.value = health.provider === 'Ollama' ? 'ollama' : 'guided';
     ready = true;
-    update();
+    selectModel();
   } catch {
     $('#mode').textContent = '連線失敗，請重新整理';
   }
@@ -51,7 +76,11 @@ async function read(c) {
   }
 }
 function update() {
-  send.disabled = !ready || (!active && !input.value.trim());
+  picker.disabled = !ready || Boolean(active);
+  consent.disabled = Boolean(active);
+  const allowed = $('#permission').hidden || consent.checked;
+  for (const button of document.querySelectorAll('#ideas button')) button.disabled = !ready || !allowed;
+  send.disabled = (!allowed && !active) || !ready || (!active && !input.value.trim());
   send.textContent = active ? '■' : '↑';
   send.setAttribute('aria-label', active ? '停止等待' : '送出');
   input.readOnly = Boolean(active);
@@ -63,7 +92,7 @@ $('form').onsubmit = async event => {
   event.preventDefault();
   if (active) return active.abort();
   const message = input.value.trim();
-  if (!message || !ready) return;
+  if (!message || !ready || (!$('#permission').hidden && !consent.checked)) return;
   $('#welcome').hidden = true;
   add(log, 'p', message, 'user');
   const article = add(log, 'article', '正在查閱原典…');
@@ -74,7 +103,7 @@ $('form').onsubmit = async event => {
   try {
     const result = await api('chat', {
       method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({message, history:historyTurns, philosopher_id:'marcus_aurelius'})
+      body:JSON.stringify({message, model_id:picker.value, cloud_consent:consent.checked, history:historyTurns, philosopher_id:'marcus_aurelius'})
     });
     if (active !== controller) return;
     article.replaceChildren();
@@ -116,6 +145,7 @@ $('#clear').onclick = () => {
   active?.abort();
   active = null;
   historyTurns = [];
+  consent.checked = false;
   log.replaceChildren();
   input.value = '';
   $('#welcome').hidden = false;

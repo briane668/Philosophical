@@ -18,6 +18,10 @@
 </aside>
 <section>
 <div class="bar"><span class="eyebrow">沉思錄　 /　 私人對話</span><span id="mode">連線中…</span></div>
+<div class="models"><label for="model">對話模型</label>
+<select id="model" disabled aria-describedby="mode"></select>
+<small id="notice" hidden>實驗性模型尚未完成品質驗證。切換模型會清除對話。</small></div>
+<label id="permission" hidden><input type="checkbox" id="consent"> 我同意送出時將問題、最近八則訊息及摘句交由 OpenAI 處理，可能產生費用並依其政策留存資料。<a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">資料政策 ↗</a></label>
 <div id="scroll">
 <div id="welcome">
 <div class="ornament">✧</div>
@@ -35,7 +39,7 @@
 <textarea aria-label="你的問題" placeholder="寫下此刻的想法…" rows="2" maxlength="1000" required autocomplete="off"></textarea>
 <button id="send" aria-label="送出" disabled>↑</button>
 </form>
-<footer>AI 模擬與詮釋，僅供反思，無法取代專業醫療。對話僅留在本頁，重新整理即清除。</footer>
+<footer>AI 模擬與詮釋，僅供反思，無法取代專業醫療。本站不儲存對話，重新整理即可清除本頁紀錄。</footer>
 </section>
 </main>
 <dialog aria-labelledby="title">

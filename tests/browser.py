@@ -43,6 +43,61 @@ with sync_playwright() as p:
         page.get_by_label("停止等待").click()
         expect(page.locator("#log")).to_contain_text("已停止等待")
         assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+        # Mock the catalog and intercept every request before testing cloud UI.
+        page.route(
+            "**/api/models",
+            lambda route: route.fulfill(
+                json=[
+                    {
+                        "id": "guided",
+                        "name": "引導",
+                        "available": True,
+                        "status": "baseline",
+                    },
+                    {
+                        "id": "mini",
+                        "name": "mock",
+                        "cloud": True,
+                        "available": True,
+                        "status": "experimental",
+                    },
+                ]
+            ),
+        )
+        sent = []
+
+        def capture(route, _request, sent=sent):
+            sent.append(route.request.post_data_json)
+            route.fulfill(
+                json={
+                    "status": "insufficient_evidence",
+                    "answer": [{"text": "沒有資料", "evidence_ids": []}],
+                    "citations": [],
+                }
+            )
+
+        page.route("**/api/chat", capture)
+        page.reload()
+        expect(page.locator("#model")).to_be_enabled()
+        field.fill("本機問題")
+        field.press("Enter")
+        expect(page.locator("#log")).to_contain_text("沒有資料")
+        page.locator("#model").select_option("mini")
+        expect(page.locator("#log")).to_be_empty()
+        field.fill("模擬雲端問題")
+        field.press("Enter")
+        expect(page.locator("#send")).to_be_disabled()
+        assert len(sent) == 1
+        page.locator("#consent").check()
+        field.press("Enter")
+        expect(page.locator("#log")).to_contain_text("沒有資料")
+        assert (
+            sent[-1]["cloud_consent"]
+            and sent[-1]["model_id"] == "mini"
+            and not sent[-1]["history"]
+        )
+        page.locator("#clear").click()
+        expect(page.locator("#consent")).not_to_be_checked()
         page.close()
         print(width, "ok")
     browser.close()

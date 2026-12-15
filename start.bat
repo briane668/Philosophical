@@ -1,5 +1,5 @@
 @echo off
 echo Starting Philosophy RAG backend...
 cd /d "%~dp0"
-py -3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log --reload
 pause

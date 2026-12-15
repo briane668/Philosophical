@@ -1,130 +1,53 @@
 import json
-import re
+import xml.etree.ElementTree as ET
+from hashlib import sha256
 from pathlib import Path
+from zipfile import ZipFile
 
-import ebooklib
-from ebooklib import epub
-from bs4 import BeautifulSoup
-
-
-EPUB_PATH = Path(__file__).parent / "marcus-aurelius_meditations_george-long.epub"
-OUTPUT_PATH = Path(__file__).parent / "meditations_chunks.json"
-
-# Target chunk size in words; overlap in words
-CHUNK_SIZE = 150
-CHUNK_OVERLAP = 30
+ROOT = Path(__file__).resolve().parent
+EPUB_PATH = ROOT / "marcus-aurelius_meditations_george-long.epub"
+MANIFEST = json.loads((ROOT / "data/source_manifest.json").read_text("utf8"))
 
 
-def extract_text_from_item(item) -> str:
-    soup = BeautifulSoup(item.get_content().decode("utf-8"), "html.parser")
-    # Remove footnotes / superscripts that add noise
-    for tag in soup.find_all(["sup", "aside"]):
-        tag.decompose()
-    return soup.get_text(separator=" ", strip=True)
+def extract(node):
+    # Preserve punctuation immediately following note markers.
+    result = node.text or ""
+    for child in node:
+        if child.get("role") != "doc-noteref":
+            result += extract(child)
+        result += child.tail or ""
+    return result
 
 
-def detect_book_chapter(text: str) -> tuple[int | None, int | None]:
-    """Return (book_num, chapter_num) if the text looks like a heading."""
-    # e.g. "BOOK I" or "BOOK THE FIRST"
-    book_match = re.match(
-        r"^BOOK\s+(THE\s+\w+|\w+)\b", text.strip(), re.IGNORECASE
-    )
-    if book_match:
-        raw = book_match.group(1).upper()
-        roman = {
-            "I": 1, "II": 2, "III": 3, "IV": 4, "V": 5,
-            "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10,
-            "XI": 11, "XII": 12,
-            "FIRST": 1, "SECOND": 2, "THIRD": 3, "FOURTH": 4,
-            "FIFTH": 5, "SIXTH": 6, "SEVENTH": 7, "EIGHTH": 8,
-            "NINTH": 9, "TENTH": 10, "ELEVENTH": 11, "TWELFTH": 12,
-        }
-        return roman.get(raw), None
-    return None, None
-
-
-def split_into_chunks(text: str, size: int, overlap: int) -> list[str]:
-    words = text.split()
-    chunks = []
-    start = 0
-    while start < len(words):
-        end = start + size
-        chunks.append(" ".join(words[start:end]))
-        start += size - overlap
-    return [c for c in chunks if c.strip()]
-
-
-def parse_epub() -> list[dict]:
-    book = epub.read_epub(str(EPUB_PATH))
-    chunks = []
-    chunk_id = 0
-    current_book = None
-
-    for item in book.get_items_of_type(ebooklib.ITEM_DOCUMENT):
-        raw_text = extract_text_from_item(item)
-        if not raw_text.strip():
-            continue
-
-        # Check if this spine item is a book-level heading
-        first_line = raw_text.strip().splitlines()[0] if raw_text.strip() else ""
-        book_num, _ = detect_book_chapter(first_line)
-        if book_num is not None:
-            current_book = book_num
-
-        # Split paragraphs then chunk
-        paragraphs = [p.strip() for p in re.split(r"\n{2,}", raw_text) if p.strip()]
-
-        # Try to detect meditations-style numbered sections like "1." or "§1"
-        section_texts: list[tuple[int | None, str]] = []
-        section_num = None
-        buffer: list[str] = []
-
-        for para in paragraphs:
-            sec_match = re.match(r"^(?:§\s*)?(\d+)\.\s*(.*)", para, re.DOTALL)
-            if sec_match:
-                if buffer:
-                    section_texts.append((section_num, " ".join(buffer)))
-                    buffer = []
-                section_num = int(sec_match.group(1))
-                rest = sec_match.group(2).strip()
-                if rest:
-                    buffer.append(rest)
-            else:
-                buffer.append(para)
-
-        if buffer:
-            section_texts.append((section_num, " ".join(buffer)))
-
-        for sec_num, text in section_texts:
-            text = re.sub(r"\s+", " ", text).strip()
-            if len(text.split()) < 10:
-                continue
-            for chunk_text in split_into_chunks(text, CHUNK_SIZE, CHUNK_OVERLAP):
-                chunks.append({
-                    "id": chunk_id,
-                    "book": current_book,
-                    "section": sec_num,
-                    "text": chunk_text,
-                    "source": "Marcus Aurelius, Meditations (tr. George Long)",
-                })
-                chunk_id += 1
-
-    return chunks
-
-
-def main():
-    print(f"Parsing {EPUB_PATH.name} ...")
-    chunks = parse_epub()
-    print(f"Total chunks: {len(chunks)}")
-
-    # Quick sanity preview
-    for c in chunks[:3]:
-        print(f"\n--- chunk {c['id']} | book={c['book']} sec={c['section']} ---")
-        print(c["text"][:200])
-
-    OUTPUT_PATH.write_text(json.dumps(chunks, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\nSaved to {OUTPUT_PATH}")
+def parse(meta=MANIFEST):
+    if (
+        meta != MANIFEST
+        or meta.get("approved") is not True
+        or sha256(EPUB_PATH.read_bytes()).hexdigest() != meta["sha256"]
+    ):
+        raise ValueError("Unapproved edition or unexpected EPUB hash")
+    with ZipFile(EPUB_PATH) as archive:
+        opf = ET.fromstring(archive.read("epub/content.opf"))
+        if opf.findtext(".//{*}identifier") != meta["source_url"] or not meta[
+            "source_url"
+        ].startswith("https://standardebooks.org/"):
+            raise ValueError("Edition URL mismatch")
+        for book in range(1, 13):
+            root = ET.fromstring(archive.read(f"epub/text/book-{book}.xhtml"))
+            paragraphs = root.findall(f".//{{*}}section[@id='book-{book}']//{{*}}p")
+            if not paragraphs:
+                raise ValueError("Missing book")
+            for number, p in enumerate(paragraphs, 1):
+                text = " ".join(extract(p).split())
+                key = f"{meta['edition_id']}-{book}-{number}"
+                yield {
+                    "chunk_id": key,
+                    "evidence_id": key,
+                    "locator": {"book": book, "paragraph": number},
+                    "original_excerpt": text,
+                    "content_hash": sha256(text.encode()).hexdigest(),
+                }
 
 
 if __name__ == "__main__":
-    main()
+    print(len(list(parse())), "paragraphs")

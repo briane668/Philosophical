@@ -1,0 +1,134 @@
+const $ = selector => document.querySelector(selector);
+const log = $('#log'), input = $('textarea'), send = $('#send'), dialog = $('dialog');
+let historyTurns = [], active, ready = false;
+function add(parent, tag, text, className = '') {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+async function api(url, options) {
+  const response = await fetch('/api/' + url, options);
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+async function init() {
+  try {
+    const [health, profiles] = await Promise.all([api('health'), api('philosophers')]);
+    $('#bio').textContent = profiles[0].bio;
+    $('#mode').textContent = health.status !== 'ok' ? '原典暫時無法讀取' :
+      health.provider === 'Guided' ? '本機引導 · 非即時生成' : '本機 Ollama 生成';
+    ready = true;
+    update();
+  } catch {
+    $('#mode').textContent = '連線失敗，請重新整理';
+  }
+}
+const locator = c => '《' + c.work + '》第 ' + c.locator.book + ' 卷 · 本版第 ' + c.locator.paragraph + ' 段';
+async function read(c) {
+  $('#title').textContent = locator(c);
+  $('#translation').textContent = c.ai_translation || '此段暫無譯意';
+  $('#excerpt').textContent = c.original_excerpt;
+  $('#edition').textContent = c.author + ' · ' + c.translator + ' 英譯 · ' + c.edition;
+  $('#link').href = c.source_url;
+  $('details').open = false;
+  const context = $('#context');
+  context.textContent = '讀取中…';
+  context.dataset.id = c.chunk_id;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  try {
+    const source = await api('sources/' + encodeURIComponent(c.chunk_id));
+    if (context.dataset.id !== c.chunk_id) return;
+    context.replaceChildren();
+    for (const row of [source.context[0], source, source.context[1]]) {
+      if (row) add(context, 'p', row.locator.paragraph + ' · ' + row.original_excerpt,
+                   row === source ? 'current' : '');
+    }
+  } catch {
+    if (context.dataset.id === c.chunk_id) context.textContent = '上下文無法載入，請重新開啟。';
+  }
+}
+function update() {
+  send.disabled = !ready || (!active && !input.value.trim());
+  send.textContent = active ? '■' : '↑';
+  send.setAttribute('aria-label', active ? '停止等待' : '送出');
+  input.readOnly = Boolean(active);
+}
+function bottom() {
+  $('#scroll').scrollTop = $('#scroll').scrollHeight;
+}
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  if (active) return active.abort();
+  const message = input.value.trim();
+  if (!message || !ready) return;
+  $('#welcome').hidden = true;
+  add(log, 'p', message, 'user');
+  const article = add(log, 'article', '正在查閱原典…');
+  const controller = active = new AbortController();
+  input.value = '';
+  update();
+  bottom();
+  try {
+    const result = await api('chat', {
+      method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message, history:historyTurns, philosopher_id:'marcus_aurelius'})
+    });
+    if (active !== controller) return;
+    article.replaceChildren();
+    add(article, 'small', result.status === 'ok' ? '馬可・奧理略　·　AI 哲學詮釋' :
+      ({safety_support:'安全支持', insufficient_evidence:'原典依據不足', unavailable:'服務暫時無法使用'})[result.status]);
+    for (const part of result.answer) {
+      add(article, 'p', part.text);
+      for (const c of result.citations.filter(c => part.evidence_ids.includes(c.evidence_id))) {
+        add(article, 'button', '查閱原典　' + locator(c), 'citation').onclick = () => read(c);
+      }
+    }
+    if (result.follow_up_question) add(article, 'p', result.follow_up_question);
+    const response = [...result.answer.map(a => a.text), result.follow_up_question].join('\n');
+    historyTurns = [...historyTurns, {role:'user', content:message},
+      {role:'assistant', content:response.trim()}].slice(-8);
+  } catch (error) {
+    if (active !== controller) return;
+    article.textContent = controller.signal.aborted ? '已停止等待。' :
+      error.message === '429' ? '提問次數過多，請稍等一分鐘。' :
+      '連線失敗，請重試。若有立即危險，請直接聯絡所在地緊急服務。';
+    input.value = message;
+  } finally {
+    if (active === controller) {
+      active = null;
+      update();
+      bottom();
+      input.focus();
+    }
+  }
+};
+input.oninput = update;
+input.onkeydown = event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !active) {
+    event.preventDefault();
+    $('form').requestSubmit();
+  }
+};
+$('#clear').onclick = () => {
+  active?.abort();
+  active = null;
+  historyTurns = [];
+  log.replaceChildren();
+  input.value = '';
+  $('#welcome').hidden = false;
+  update();
+  input.focus();
+};
+$('#select').onclick = () => input.focus();
+$('#close').onclick = () => dialog.close();
+for (const button of document.querySelectorAll('#ideas button')) {
+  button.onclick = () => {
+    input.value = button.textContent;
+    update();
+    $('form').requestSubmit();
+  };
+}
+init();

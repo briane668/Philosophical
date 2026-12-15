@@ -1,0 +1,50 @@
+# 哲人殿堂 · Philosophers’ Agora
+
+以《沉思錄》為依據的繁中反思工具。現階段供本機開發與個人試用，角色與肖像皆為 AI 模擬。詳見 [產品規格](PROJECT_SPEC.md)。
+
+## 本機啟動
+
+使用 Python 3.12（SQLite 需含 FTS5），於專案根目錄執行以下命令。
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python embed_and_index.py
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Windows PowerShell 請以 `.venv\Scripts\Activate.ps1` 啟用環境。前後端共用本機 8000 埠，瀏覽器開啟 `http://127.0.0.1:8000/`。健康檢查為 `GET /api/health`，可查看資料筆數與已選模式，未探測模型是否在線。
+
+試問「我已經 30 歲了，總覺得落後別人」，點擊第 8 卷本版第 1 段，對照 George Long 的英文與 AI 譯意。接著問「那具體怎麼做？」。Enter 送出，Shift+Enter 換行，Esc 關閉原典。
+
+### 兩種模式
+
+- 預設 Guided 不需金鑰、模型或外部資料庫。以 14 組主題詞與摘句檢索預寫的繁中引導內容。可承接簡短追問，無法自由生成或持續深入推理。未匹配時回報缺證。
+- 選用 Ollama 時，先在同一台機器安裝支援結構化 JSON 的本地模型，設定 Ollama 服務端 `OLLAMA_NO_CLOUD=1` 並重新啟動該服務。確認模型已在本機且信任該服務後，依 `.env.example` 建立根目錄 `.env`，將 `OLLAMA_MODEL` 設成已安裝的模型名，重啟應用。僅連線到 127.0.0.1 的 11434 埠，先查模型資訊並拒絕遠端模型，再送出問題、最近八則訊息與最多五項證據。僅作一次生成，逾時設定 45 秒，最多 512 個生成 token。停止等待會中止瀏覽器請求，模型端可能繼續執行。請另外確認本機模型服務的記錄設定。
+- Ollama 模式另以 `data/lexicon.json` 擴展中英查詢，從全書篩選適合長度的英文句子，以 SQLite FTS5 的 BM25 排序。這個詞表無法涵蓋所有說法。現版無需啟動原先的 Qdrant、OpenAI 或向量模型。舊的 `meditations_chunks.json`、`eval/run_eval.py` 與 `eval/results.json` 僅作歷史參考，舊評測會呼叫外部服務，請勿用於私人對話。
+
+## Phase 0 · 資料與基礎
+
+1. 保留 FastAPI、靜態網頁與既有 EPUB。核對 [版本](https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long) 及 `data/source_manifest.json`。取得日期指本次自儲存庫接收的日期。EPUB 內的 dc:rights 聲明來源在美國被認為屬公有領域，編輯貢獻採 CC0。美國以外的權利需依所在地確認。肖像為本專案 AI 生成。
+2. `python parse_epub.py` 核對核准旗標、SHA-256 與版本網址，從 12 卷 XHTML 依序抽取 525 個 p 元素，移除註腳索引並正規化空白。以版本、卷、本版段序定位，保留內容雜湊。段序與通行節號可能不同。
+3. `python embed_and_index.py` 輸出可重建的 `data/processed/index.json` 供核對。服務啟動時直接從已驗證的 EPUB 重建記憶體索引。新增版本前請重新審查權利與原文、更新版本 ID 及雜湊，並重新對照 `data/readings.tsv` 的段落、譯意、詮釋與測試。
+4. 角色設定在 `data/marcus.json`，檢索與生成介面在 `backend/search.py` 和 `backend/dialogue.py`。後續可增加角色設定與供應商，現階段只開放馬可。語音、多哲人思辨、帳號及長期記憶均未實作。
+
+## Phase 1 · 對話與查證
+
+- `GET /api/philosophers` 與 `GET /api/philosophers/marcus_aurelius` 提供人物與作品資料。網頁已選取唯一角色。
+- `POST /api/chat` 接受 `{"message":"我對未來很焦慮","history":[]}`。歷史僅接受 user、assistant。安全分流優先，之後檢索、生成、檢查輸出與當次證據 ID。英文摘句須逐字存在於指定段落。版本、作者、網址由後端組裝。無依據或錯誤 ID 回傳 insufficient_evidence，服務故障回傳 unavailable。前端可透過 `GET /api/sources/{chunk_id}` 查看同卷相鄰段落。完整上下文含歷史觀點，可能涉及死亡等敏感敘述。
+- 應用不寫入聊天紀錄、不啟用跨域存取。單次最多 1,000 字，單程序每分鐘最多 30 次一般請求，最多兩個生成工作。危機回應不使用角色與引用。安全檢查依賴規則及近期對話，可能漏判或誤判。沒有臨床驗證，不宜公開提供醫療或危機服務。
+
+## 驗證
+
+```sh
+python -m unittest discover -s tests -v
+# 選用瀏覽器測試，另開終端機，維持 Guided 服務運行
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser.py
+```
+
+本次 Python 3.12 乾淨環境通過 7 項測試，含 `eval/mvp.tsv` 47 題（29 題來源定位、8 題缺證、10 題安全）。Chromium 1280×840 與 390×844 測試涵蓋提問、來源、追問、清除、安全、失敗與取消。Ollama 回應以測試替身驗證。這些合成題與引導詞表有重疊，無法據此推估開放問題的召回率或真實模型品質。後續需用實際模型與獨立題集驗證，並由人審核思想歸因、譯意和安全性。

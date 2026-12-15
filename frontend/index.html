@@ -1,389 +1,50 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>哲學問答 — 斯多葛原典</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Georgia', '思源宋體', serif;
-      background: #0f0e0c;
-      color: #d4c9a8;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    header {
-      width: 100%;
-      max-width: 780px;
-      padding: 28px 24px 16px;
-      border-bottom: 1px solid #2a2720;
-    }
-    header h1 {
-      font-size: 1.25rem;
-      font-weight: normal;
-      letter-spacing: .12em;
-      color: #c9a84c;
-    }
-    header p {
-      margin-top: 4px;
-      font-size: .8rem;
-      color: #6b6251;
-      font-style: italic;
-    }
-
-    #chat-container {
-      width: 100%;
-      max-width: 780px;
-      flex: 1;
-      overflow-y: auto;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      scroll-behavior: smooth;
-    }
-
-    /* ── message bubbles ── */
-    .msg { display: flex; flex-direction: column; gap: 6px; }
-    .msg.user  { align-items: flex-end; }
-    .msg.bot   { align-items: flex-start; }
-
-    .bubble {
-      max-width: 88%;
-      padding: 12px 16px;
-      border-radius: 4px;
-      line-height: 1.75;
-      font-size: .95rem;
-    }
-    .msg.user .bubble {
-      background: #1e1c17;
-      border: 1px solid #3a3420;
-      color: #e0d5b0;
-      border-radius: 4px 4px 0 4px;
-    }
-    .msg.bot .bubble {
-      background: #161410;
-      border: 1px solid #2e2a1e;
-      color: #cfc4a0;
-      border-radius: 4px 4px 4px 0;
-    }
-
-    /* ── sources accordion ── */
-    .sources-wrap { max-width: 88%; width: 100%; }
-    details {
-      border: 1px solid #2a2720;
-      border-radius: 3px;
-      font-size: .78rem;
-    }
-    summary {
-      padding: 6px 12px;
-      cursor: pointer;
-      color: #7a6f54;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      user-select: none;
-    }
-    summary::before { content: '▸'; transition: transform .2s; }
-    details[open] summary::before { transform: rotate(90deg); }
-    .source-list { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
-    .source-item {
-      border-left: 2px solid #3a3122;
-      padding-left: 10px;
-      color: #7a7060;
-      line-height: 1.6;
-    }
-    .source-item .tag {
-      display: inline-block;
-      margin-bottom: 3px;
-      font-size: .7rem;
-      color: #c9a84c;
-      letter-spacing: .06em;
-    }
-
-    /* ── typing indicator ── */
-    .typing-dot {
-      display: inline-block;
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: #c9a84c;
-      opacity: .4;
-      animation: blink 1.2s infinite;
-    }
-    .typing-dot:nth-child(2) { animation-delay: .2s; }
-    .typing-dot:nth-child(3) { animation-delay: .4s; }
-    @keyframes blink {
-      0%, 80%, 100% { opacity: .2; transform: scale(1); }
-      40%            { opacity: 1;  transform: scale(1.3); }
-    }
-
-    /* ── input bar ── */
-    #input-bar {
-      width: 100%;
-      max-width: 780px;
-      padding: 16px 24px 24px;
-      border-top: 1px solid #2a2720;
-    }
-    #input-row {
-      display: flex;
-      gap: 10px;
-    }
-    #question {
-      flex: 1;
-      background: #161410;
-      border: 1px solid #3a3420;
-      border-radius: 4px;
-      color: #d4c9a8;
-      font-family: inherit;
-      font-size: .95rem;
-      padding: 10px 14px;
-      resize: none;
-      line-height: 1.5;
-      outline: none;
-      transition: border-color .2s;
-      min-height: 44px;
-      max-height: 140px;
-      overflow-y: auto;
-    }
-    #question:focus { border-color: #c9a84c; }
-    #question::placeholder { color: #4a4438; }
-
-    #send-btn {
-      background: #c9a84c;
-      border: none;
-      border-radius: 4px;
-      color: #0f0e0c;
-      font-size: .85rem;
-      font-family: inherit;
-      letter-spacing: .05em;
-      padding: 10px 18px;
-      cursor: pointer;
-      transition: background .2s, opacity .2s;
-      white-space: nowrap;
-      align-self: flex-end;
-    }
-    #send-btn:hover   { background: #dbb95c; }
-    #send-btn:disabled { opacity: .4; cursor: not-allowed; }
-
-    #hint {
-      margin-top: 8px;
-      font-size: .72rem;
-      color: #3e3828;
-      font-style: italic;
-    }
-
-    /* ── welcome ── */
-    .welcome {
-      margin: auto;
-      text-align: center;
-      color: #4a4438;
-      pointer-events: none;
-    }
-    .welcome .icon { font-size: 2.5rem; margin-bottom: 12px; }
-    .welcome p { font-size: .9rem; line-height: 1.8; }
-    .suggestion-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 16px;
-      pointer-events: all;
-    }
-    .chip {
-      border: 1px solid #2a2720;
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-size: .8rem;
-      color: #6b6251;
-      cursor: pointer;
-      transition: border-color .2s, color .2s;
-    }
-    .chip:hover { border-color: #c9a84c; color: #c9a84c; }
-
-    /* ── streaming reveal ── */
-    @keyframes chunkReveal {
-      from { opacity: 0; filter: blur(4px); }
-      to   { opacity: 1; filter: blur(0); }
-    }
-    .chunk { animation: chunkReveal .35s ease-out forwards; }
-
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #2a2720; border-radius: 2px; }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哲人殿堂 · Philosophers’ Agora</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
 </head>
 <body>
-
-<header>
-  <h1>哲學問答 · 斯多葛原典</h1>
-</header>
-
-<div id="chat-container">
-  <div class="welcome" id="welcome">
-    <div class="icon">📜</div>
-    <p>向馬可·奧理略提問<br>所有回答皆源自《沉思錄》原典</p>
-    <div class="suggestion-chips">
-      <div class="chip" onclick="fillQuestion(this)">如何面對死亡的恐懼？</div>
-      <div class="chip" onclick="fillQuestion(this)">憤怒時該怎麼辦？</div>
-      <div class="chip" onclick="fillQuestion(this)">什麼是真正的善？</div>
-      <div class="chip" onclick="fillQuestion(this)">如何保持內心平靜？</div>
-    </div>
-  </div>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12 18 4l16 8H2zm3 3h26M5 29h26M2 32h32M8 16v11m6-11v11m8-11v11m6-11v11"/></svg>哲人殿堂<span>PHILOSOPHERS’ AGORA</span></div>
+<button id="clear">＋　新對話</button></header>
+<main>
+<aside>
+<div class="eyebrow">選擇哲人</div>
+<button id="select" aria-pressed="true"><img src="/marcus.png" alt="馬可・奧理略半身像，AI 插畫">
+<span><strong>馬可・奧理略</strong><small>Marcus Aurelius</small><em>斯多葛學派</em></span></button>
+<p id="bio"></p>
+<footer>公元 121 – 180　 ·　AI 插畫</footer>
+</aside>
+<section>
+<div class="bar"><span class="eyebrow">沉思錄　 /　 私人對話</span><span id="mode">連線中…</span></div>
+<div id="scroll">
+<div id="welcome">
+<div class="ornament">✧</div>
+<h1>今天，有什麼想聊的？</h1>
+<p>從一件掛心的事開始，和馬可一起，<br>看看《沉思錄》能帶來什麼啟發。</p>
+<div id="ideas">
+<button>我已經 30 歲了，總覺得落後別人。</button>
+<button>對未來感到焦慮，怎麼辦？</button>
+<button>如何面對失去與變化？</button>
 </div>
-
-<div id="input-bar">
-  <div id="input-row">
-    <textarea id="question" rows="1" placeholder="向斯多葛哲人提問……" maxlength="500"></textarea>
-    <button id="send-btn" onclick="sendQuestion()">送出</button>
-  </div>
-  <div id="hint">Enter 送出 · Shift+Enter 換行</div>
 </div>
-
-<script>
-  const API = 'http://localhost:8000';
-  const chatEl   = document.getElementById('chat-container');
-  const inputEl  = document.getElementById('question');
-  const sendBtn  = document.getElementById('send-btn');
-  const welcomeEl = document.getElementById('welcome');
-
-  // auto-resize textarea
-  inputEl.addEventListener('input', () => {
-    inputEl.style.height = 'auto';
-    inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
-  });
-
-  inputEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQuestion(); }
-  });
-
-  function fillQuestion(chip) {
-    inputEl.value = chip.textContent;
-    inputEl.dispatchEvent(new Event('input'));
-    inputEl.focus();
-  }
-
-  function appendUserMsg(text) {
-    if (welcomeEl) welcomeEl.remove();
-    const div = document.createElement('div');
-    div.className = 'msg user';
-    div.innerHTML = `<div class="bubble">${escHtml(text)}</div>`;
-    chatEl.appendChild(div);
-    scrollBottom();
-    return div;
-  }
-
-  function appendTyping() {
-    const div = document.createElement('div');
-    div.className = 'msg bot';
-    div.id = 'typing';
-    div.innerHTML = `<div class="bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
-    chatEl.appendChild(div);
-    scrollBottom();
-    return div;
-  }
-
-  async function appendBotMsg(answer, sources) {
-    document.getElementById('typing')?.remove();
-    const div = document.createElement('div');
-    div.className = 'msg bot';
-    const bubble = document.createElement('div');
-    bubble.className = 'bubble';
-    div.appendChild(bubble);
-    chatEl.appendChild(div);
-
-    // 假串流：把文字切成 3~5 字的小塊，逐塊浮現
-    const CHUNK = 4;
-    const DELAY = 28; // ms per chunk
-    let i = 0;
-    while (i < answer.length) {
-      const slice = answer.slice(i, i + CHUNK);
-      i += CHUNK;
-      // 遇到換行單獨處理
-      const parts = slice.split('\n');
-      parts.forEach((part, pi) => {
-        if (pi > 0) bubble.appendChild(document.createElement('br'));
-        if (part) {
-          const span = document.createElement('span');
-          span.className = 'chunk';
-          span.textContent = part;
-          bubble.appendChild(span);
-        }
-      });
-      scrollBottom();
-      await new Promise(r => setTimeout(r, DELAY));
-    }
-
-    // 文字顯示完畢後附上來源
-    if (sources && sources.length) {
-      const wrap = document.createElement('div');
-      wrap.className = 'sources-wrap';
-      const items = sources.map(s => {
-        const tag = s.book ? `Book ${s.book}${s.section ? ' §' + s.section : ''}` : '';
-        return `<div class="source-item">
-          ${tag ? `<span class="tag">${escHtml(tag)}</span><br>` : ''}
-          ${escHtml(s.text.slice(0, 180))}${s.text.length > 180 ? '…' : ''}
-        </div>`;
-      }).join('');
-      wrap.innerHTML = `<details>
-        <summary>參考原典段落（${sources.length} 條）</summary>
-        <div class="source-list">${items}</div>
-      </details>`;
-      div.appendChild(wrap);
-      scrollBottom();
-    }
-  }
-
-  function appendError(msg) {
-    document.getElementById('typing')?.remove();
-    const div = document.createElement('div');
-    div.className = 'msg bot';
-    div.innerHTML = `<div class="bubble" style="color:#8b4040">${escHtml(msg)}</div>`;
-    chatEl.appendChild(div);
-    scrollBottom();
-  }
-
-  async function sendQuestion() {
-    const q = inputEl.value.trim();
-    if (!q || sendBtn.disabled) return;
-
-    sendBtn.disabled = true;
-    inputEl.value = '';
-    inputEl.style.height = 'auto';
-
-    appendUserMsg(q);
-    appendTyping();
-
-    try {
-      const res = await fetch(`${API}/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      await appendBotMsg(data.answer, data.sources);
-    } catch (err) {
-      appendError(`連線失敗：${err.message}`);
-    } finally {
-      sendBtn.disabled = false;
-      inputEl.focus();
-    }
-  }
-
-  function scrollBottom() {
-    chatEl.scrollTop = chatEl.scrollHeight;
-  }
-
-  function escHtml(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-            .replace(/"/g,'&quot;').replace(/\n/g,'<br>');
-  }
-</script>
-</body>
-</html>
+<div id="log" role="log" aria-label="對話紀錄"></div>
+</div>
+<form>
+<textarea aria-label="你的問題" placeholder="寫下此刻的想法…" rows="2" maxlength="1000" required autocomplete="off"></textarea>
+<button id="send" aria-label="送出" disabled>↑</button>
+</form>
+<footer>AI 模擬與詮釋，僅供反思，無法取代專業醫療。對話僅留在本頁，重新整理即清除。</footer>
+</section>
+</main>
+<dialog aria-labelledby="title">
+<button id="close" aria-label="關閉原典">×</button>
+<div class="eyebrow">原典閱讀</div>
+<h2 id="title"></h2><small id="edition"></small>
+<h3>AI 譯意 · 摘句</h3><p id="translation"></p>
+<h3>英文原典 · 摘句</h3><blockquote lang="en" id="excerpt"></blockquote>
+<details><summary>閱讀完整段落與前後文</summary><div id="context" lang="en"></div></details>
+<a id="link" target="_blank" rel="noopener noreferrer">前往 Standard Ebooks 版本頁 ↗</a>
+</dialog>
+</body></html>

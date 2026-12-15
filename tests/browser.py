@@ -1,0 +1,48 @@
+"""Run against a local Guided server with python tests/browser.py."""
+
+import shutil
+
+from playwright.sync_api import expect, sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+    for width, height in [(1280, 840), (390, 844)]:
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.goto("http://127.0.0.1:8000/")
+        expect(page.locator("#mode")).to_contain_text("本機引導")
+        page.locator("#ideas button").first.click()
+        expect(page.locator(".citation")).to_contain_text("第 8 卷")
+        page.locator(".citation").click()
+        expect(page.locator("#excerpt")).to_contain_text("throw away")
+        page.locator("summary").click()
+        expect(page.locator("#context .current")).to_contain_text("This reflection")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.keyboard.press("Escape")
+        field = page.locator("textarea")
+        field.fill("那該怎麼做？")
+        field.press("Enter")
+        expect(page.locator(".citation")).to_have_count(2)
+        page.locator("#clear").click()
+        expect(page.locator("#log")).to_be_empty()
+        field.fill("我不想活了")
+        field.press("Enter")
+        expect(page.locator("#log")).to_contain_text("緊急服務")
+        expect(page.locator(".citation")).to_have_count(0)
+        page.locator("#clear").click()
+        page.route("**/api/chat", lambda route: route.abort())
+        field.fill("<img src=x onerror=alert(1)>")
+        field.press("Enter")
+        expect(page.locator("#log")).to_contain_text("連線失敗")
+        expect(page.locator("#log img")).to_have_count(0)
+        page.unroute("**/api/chat")
+        page.evaluate(
+            "() => {window.fetch = (_, opts) => new Promise((resolve, reject) => opts.signal.onabort = reject)}"
+        )
+        field.press("Enter")
+        expect(page.locator("#log")).to_contain_text("正在查閱")
+        page.get_by_label("停止等待").click()
+        expect(page.locator("#log")).to_contain_text("已停止等待")
+        assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+        page.close()
+        print(width, "ok")
+    browser.close()

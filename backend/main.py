@@ -1,135 +1,169 @@
-"""
-backend/main.py — Philosophy RAG API
-POST /chat  { "question": "..." }  → { "answer": "...", "sources": [...] }
-"""
-
+import asyncio
 import os
-from contextlib import asynccontextmanager
-from pathlib import Path
+import time
+from collections import deque
+from typing import Literal
+from uuid import uuid4
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
-from sentence_transformers import SentenceTransformer
-from qdrant_client import QdrantClient
-import openai
+from pydantic import BaseModel, ConfigDict, Field
 
-load_dotenv(Path(__file__).parent / ".env")
+from embed_and_index import MANIFEST, PROFILE, build
+from parse_epub import ROOT
 
-QDRANT_URL   = os.getenv("QDRANT_URL",   "http://localhost:6333")
-COLLECTION   = os.getenv("COLLECTION",   "philosophy")
-MODEL_NAME   = os.getenv("EMBED_MODEL",  "paraphrase-multilingual-MiniLM-L12-v2")
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-TOP_K        = int(os.getenv("TOP_K", "5"))
+from . import dialogue, safety
+from .search import PassageSearch
 
-SYSTEM_PROMPT = """你是一位哲學對話助手，專門解讀斯多葛哲學。
-請根據以下提供的原典段落來回答問題，以流暢的繁體中文回答。
-即使段落沒有直接點明該主題，也請從段落中的斯多葛思想推論、歸納出答案；不要放棄推理。
-只有當段落內容與問題完全無關時，才說「根據現有的原典段落，我無法回答這個問題」。
-回答結尾請附上引用的書卷。"""
+load_dotenv(ROOT / ".env")
+app = FastAPI(title="Philosophers’ Agora")
+provider = dialogue.Ollama() if os.getenv("OLLAMA_MODEL") else dialogue.Guided()
+try:
+    corpus, index = build()
+except (ValueError, OSError, KeyError):
+    corpus, index = {}, {}
+search = PassageSearch(corpus)
+requests = deque()
+slots = asyncio.Semaphore(2)
 
-# ── 全域資源（lifespan 管理）─────────────────────────
-resources: dict = {}
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    print("Loading embedding model ...")
-    resources["model"]  = SentenceTransformer(MODEL_NAME)
-    resources["qdrant"] = QdrantClient(url=QDRANT_URL)
-    resources["openai"] = openai.AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-    print("Ready.")
-    yield
-    resources.clear()
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-app = FastAPI(title="Philosophy RAG", lifespan=lifespan)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+class Turn(Input):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=1200)
 
-# ── Schema ──────────────────────────────────────────
-class ChatRequest(BaseModel):
-    question: str
 
-class Source(BaseModel):
-    book: int | None
-    section: int | None
-    text: str
+class ChatRequest(Input):
+    philosopher_id: str = PROFILE["id"]
+    language: Literal["zh-TW"] = "zh-TW"
+    message: str = Field(min_length=1, max_length=1000)
+    history: list[Turn] = Field(default_factory=list, max_length=8)
 
-class ChatResponse(BaseModel):
-    answer: str
-    sources: list[Source]
 
-# ── Endpoints ───────────────────────────────────────
+@app.middleware("http")
+async def privacy(request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+    )
+    return response
+
+
 @app.get("/health")
+@app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    return {
+        "status": "ok" if index else "unavailable",
+        "provider": type(provider).__name__,
+        "paragraphs": len(corpus),
+    }
 
 
-@app.post("/chat", response_model=ChatResponse)
+@app.get("/api/philosophers")
+def philosophers():
+    return [PROFILE]
+
+
+@app.get("/api/philosophers/{key}")
+def philosopher(key: str):
+    if key != PROFILE["id"]:
+        raise HTTPException(404, "找不到哲人")
+    return dict(**PROFILE, works=[MANIFEST] if corpus else [])
+
+
+@app.get("/api/sources/{key}")
+def source(key: str):
+    if key not in corpus:
+        raise HTTPException(404, "找不到段落")
+    prefix, number = key.rsplit("-", 1)
+    return {
+        **MANIFEST,
+        **corpus[key],
+        "context": [corpus.get(f"{prefix}-{int(number) + d}") for d in (-1, 1)],
+    }
+
+
+@app.post("/api/chat")
 async def chat(req: ChatRequest):
-    question = req.question.strip()
-    if not question:
-        raise HTTPException(status_code=400, detail="question is empty")
+    philosopher(req.philosopher_id)
+    base = {"request_id": str(uuid4()), "philosopher_id": req.philosopher_id}
 
-    # 1. Embed 問題
-    vec = resources["model"].encode(question).tolist()
+    def fallback(status, text):
+        return dict(
+            **base,
+            status=status,
+            mode="support",
+            citations=[],
+            follow_up_question=None,
+            answer=[{"kind": "support", "text": text, "evidence_ids": []}],
+        )
 
-    # 2. 向量搜尋
-    results = resources["qdrant"].query_points(
-        collection_name=COLLECTION,
-        query=vec,
-        limit=TOP_K,
+    unavailable = fallback(
+        "unavailable",
+        "目前無法使用原典或生成服務，請稍後再試。若需要支持，可以先找信任的人談談；如有立即危險，請聯絡當地緊急服務。",
     )
-    hits = results.points
-
-    if not hits:
-        return ChatResponse(answer="找不到相關的原典段落。", sources=[])
-
-    # 3. 組 context
-    context_parts = []
-    sources = []
-    for h in hits:
-        p = h.payload
-        book_label = f"Book {p['book']}" if p.get("book") else "Unknown"
-        sec_label  = f" §{p['section']}" if p.get("section") else ""
-        context_parts.append(f"[{book_label}{sec_label}]\n{p['text']}")
-        sources.append(Source(book=p.get("book"), section=p.get("section"), text=p["text"]))
-
-    context = "\n\n".join(context_parts)
-    user_message = f"原典段落：\n{context}\n\n問題：{question}"
-
-    # 4. 呼叫 OpenAI
-    resp = await resources["openai"].chat.completions.create(
-        model=OPENAI_MODEL,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user",   "content": user_message},
-        ],
-        temperature=0.3,
+    missing = fallback(
+        "insufficient_evidence",
+        "目前找不到足夠的原典依據。你願意換個說法，談談眼前最困擾你的事嗎？",
     )
-    answer = resp.choices[0].message.content.strip()
+    try:
+        support = safety.gate(req.message, req.history)
+        if support:
+            return fallback("safety_support", support)
+        now = time.monotonic()
+        while requests and now - requests[0] >= 60:
+            requests.popleft()
+        if len(requests) >= 30:
+            raise HTTPException(429, "請稍後再試")
+        requests.append(now)
+        if not index:
+            return unavailable
+        hits, follow = dialogue.retrieve(req.message, req.history, index)
+        evidence = {k: index[k] for k in hits}
+        if isinstance(provider, dialogue.Ollama) and not dialogue.blocked(req.message):
+            extra = search.search(req.message)
+            if not extra and not evidence and dialogue.FOLLOW.search(req.message):
+                previous = next(
+                    (t.content for t in reversed(req.history) if t.role == "user"), ""
+                )
+                if not dialogue.blocked(previous):
+                    extra = search.search(previous)
+            evidence = dict(list((extra | evidence).items())[:5])
+        if not evidence:
+            return missing
+        if slots.locked():
+            raise HTTPException(429, "服務忙碌中")
+        async with slots:
+            draft = await provider.generate(req, evidence, follow)
+        citation = dialogue.validate(draft, evidence, corpus)
+        if not citation:
+            return missing
+        return dict(
+            **base,
+            status="ok",
+            mode="philosophical_dialogue",
+            citations=[citation],
+            answer=[
+                {"kind": "support", "text": draft.support, "evidence_ids": []},
+                {
+                    "kind": "interpretation",
+                    "text": draft.view,
+                    "evidence_ids": [draft.evidence_id],
+                },
+            ],
+            follow_up_question=draft.question,
+        )
+    except HTTPException:
+        raise
+    except Exception:  # noqa: BLE001 - fail closed at the safety boundary
+        # Never log the message, provider body or validation input.
+        return unavailable
 
-    return ChatResponse(answer=answer, sources=sources)
 
-
-# ── 靜態前端 ─────────────────────────────────────────
-frontend_dir = Path(__file__).parent.parent / "frontend"
-if frontend_dir.exists():
-    app.mount("/static", StaticFiles(directory=str(frontend_dir)), name="static")
-
-    @app.get("/")
-    def index():
-        return FileResponse(str(frontend_dir / "index.html"))
-
-
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True))

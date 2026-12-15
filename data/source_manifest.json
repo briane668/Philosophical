@@ -1,0 +1,11 @@
+{
+  "work_id":"meditations", "work":"沉思錄", "author":"Marcus Aurelius",
+  "author_id":"marcus_aurelius", "translator":"George Long", "language":"en-GB",
+  "edition":"Standard Ebooks · 2026-05-21", "edition_id":"se-long-20260521",
+  "source_url":"https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long",
+  "received":"2026-12-15", "origin":"repository c716e16", "producer":"Alex Cabal",
+  "license":"US public domain per publisher, editorial contributions CC0 1.0. Check local rights outside US.",
+  "license_evidence":"epub/content.opf dc:rights, epub/text/imprint.xhtml, epub/text/uncopyright.xhtml",
+  "approved":true, "index_version":"body-p-v1",
+  "sha256":"632e2b34490dc74214acf1e5b49755a2ba4bec03740aa2bc4713d55c36f27f54"
+}

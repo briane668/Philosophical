@@ -1,84 +1,48 @@
-"""
-embed_and_index.py
-讀取 meditations_chunks.json，用多語言 embedding 模型向量化，寫入 Qdrant。
-"""
+"""Build the local bilingual reading index; no external vector service required."""
 
 import json
-from pathlib import Path
 
-from sentence_transformers import SentenceTransformer
-from qdrant_client import QdrantClient
-from qdrant_client.models import (
-    Distance,
-    VectorParams,
-    PointStruct,
-)
+from parse_epub import MANIFEST, ROOT, parse
 
-# ── 設定 ────────────────────────────────────────────
-CHUNKS_PATH = Path(__file__).parent / "meditations_chunks.json"
-QDRANT_URL  = "http://localhost:6333"
-COLLECTION  = "philosophy"
-MODEL_NAME  = "paraphrase-multilingual-MiniLM-L12-v2"  # 支援中文問、英文語料
-VECTOR_DIM  = 384
-BATCH_SIZE  = 64
-# ────────────────────────────────────────────────────
+PROFILE = json.loads((ROOT / "data/marcus.json").read_text("utf8"))
 
 
-def main():
-    # 1. 載入 chunks
-    chunks = json.loads(CHUNKS_PATH.read_text(encoding="utf-8"))
-    print(f"Loaded {len(chunks)} chunks")
-
-    # 2. 載入 embedding 模型
-    print(f"Loading model: {MODEL_NAME} ...")
-    model = SentenceTransformer(MODEL_NAME)
-
-    # 3. 向量化（批次）
-    texts = [c["text"] for c in chunks]
-    print("Embedding ...")
-    vectors = model.encode(texts, batch_size=BATCH_SIZE, show_progress_bar=True)
-    print(f"Vectors shape: {vectors.shape}")
-
-    # 4. 連接 Qdrant，建立 collection
-    client = QdrantClient(url=QDRANT_URL)
-
-    # 若已存在先刪除（方便重跑）
-    existing = [c.name for c in client.get_collections().collections]
-    if COLLECTION in existing:
-        print(f"Collection '{COLLECTION}' exists, recreating ...")
-        client.delete_collection(COLLECTION)
-
-    client.create_collection(
-        collection_name=COLLECTION,
-        vectors_config=VectorParams(size=VECTOR_DIM, distance=Distance.COSINE),
-    )
-    print(f"Collection '{COLLECTION}' created")
-
-    # 5. 寫入 points（批次）
-    print("Uploading to Qdrant ...")
-    points = [
-        PointStruct(
-            id=chunk["id"],
-            vector=vectors[i].tolist(),
-            payload={
-                "book":    chunk["book"],
-                "section": chunk["section"],
-                "text":    chunk["text"],
-                "source":  chunk["source"],
-            },
-        )
-        for i, chunk in enumerate(chunks)
-    ]
-
-    for start in range(0, len(points), BATCH_SIZE):
-        batch = points[start : start + BATCH_SIZE]
-        client.upsert(collection_name=COLLECTION, points=batch)
-        print(f"  Uploaded {min(start + BATCH_SIZE, len(points))}/{len(points)}")
-
-    # 6. 驗證
-    info = client.get_collection(COLLECTION)
-    print(f"\nDone! Collection '{COLLECTION}': {info.points_count} points")
+def build(profile=PROFILE):
+    if (
+        MANIFEST["work_id"] not in profile["allowed_work_ids"]
+        or MANIFEST["author_id"] != profile["id"]
+    ):
+        return {}, {}
+    corpus = {p["chunk_id"]: p for p in parse()}
+    index = {}
+    for line in (ROOT / "data/readings.tsv").read_text("utf8").splitlines():
+        location, tags, translation, support, view, question = line.split("\t")
+        key = MANIFEST["edition_id"] + "-" + location
+        text = corpus[key]["original_excerpt"]
+        # Expose only the selected sentence(s) in dialogue.
+        quote = text.split(". ")[0] + ("." if ". " in text else "")
+        if location == "8-1":
+            quote = text[text.index("throw away") : text.index("Observe then")].strip()
+        elif location in ("4-3", "7-60"):
+            quote = ". ".join(text.split(". ")[:2]).rstrip(".") + "."
+        elif location == "12-20":
+            quote = text.split(" For")[0]
+        if not quote or quote not in text:
+            raise ValueError(key)
+        index[key] = {
+            "tags": tags.split(),
+            "ai_translation": translation,
+            "support": support,
+            "view": view,
+            "question": question,
+            "quote": quote,
+        }
+    return corpus, index
 
 
 if __name__ == "__main__":
-    main()
+    corpus, index = build()
+    path = ROOT / "data/processed/index.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps([corpus, index], ensure_ascii=False), "utf8")
+    print(len(corpus), "paragraphs,", len(index), "guided readings")

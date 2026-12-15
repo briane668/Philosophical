@@ -1,0 +1,82 @@
+[
+  {
+    "question": "According to Marcus Aurelius, how should one respond to insults or mistreatment from others?",
+    "ground_truth": "Marcus Aurelius advises not to be disturbed by insults, and to recognize that those who wrong us do so out of ignorance. One should return to reason, remain calm, and not let others' actions destroy one's inner peace. The proper response is to continue acting virtuously regardless of how others behave."
+  },
+  {
+    "question": "What does Marcus Aurelius say about the nature of time and the present moment?",
+    "ground_truth": "Marcus Aurelius emphasizes that time is a river of vanishing moments and that only the present moment belongs to us. The past is gone and the future is uncertain, so one must focus on acting rightly in the present. Everything passes quickly and becomes part of the past."
+  },
+  {
+    "question": "How does Marcus Aurelius view death and mortality?",
+    "ground_truth": "Marcus Aurelius views death as natural and nothing to fear. He notes that all people, including great emperors and philosophers, have died before us. Death is simply a change and part of nature's cycle. One should contemplate death to recognize the brevity of life and focus on virtue."
+  },
+  {
+    "question": "What is the role of reason in Marcus Aurelius's philosophy?",
+    "ground_truth": "Reason is central to Marcus Aurelius's philosophy. He teaches that humans share in the universal reason (logos) that governs the cosmos. One should always act according to reason, which means acting virtuously and in accordance with nature. Reason distinguishes humans from animals and connects us to the divine."
+  },
+  {
+    "question": "How does Marcus Aurelius describe the relationship between the individual and the whole of nature or the universe?",
+    "ground_truth": "Marcus Aurelius sees each individual as a small part of the larger whole of nature and the universe. What happens to the individual is part of the cosmic order. One should embrace this connection and accept whatever fate the universe assigns, working for the common good of all rational beings."
+  },
+  {
+    "question": "What does Marcus Aurelius teach about dealing with anger?",
+    "ground_truth": "Marcus Aurelius teaches that anger is harmful and irrational. One should pause before acting in anger and ask whether the action accords with reason. He reminds himself that anger harms the one who is angry more than the target. The rational person remains calm and does not indulge in anger."
+  },
+  {
+    "question": "How does Marcus Aurelius recommend we think about fame and reputation?",
+    "ground_truth": "Marcus Aurelius is dismissive of fame and reputation, noting that even the most celebrated people are quickly forgotten after death. The praise of others is fleeting and meaningless. One should focus on acting virtuously rather than seeking external approval or recognition."
+  },
+  {
+    "question": "What does Marcus Aurelius say about pain and hardship?",
+    "ground_truth": "Marcus Aurelius teaches that pain and hardship are not truly bad if one does not judge them so. External difficulties cannot touch the inner self or one's capacity for virtue. One should endure hardship with equanimity, recognizing that it is an opportunity to practice virtue and strengthen character."
+  },
+  {
+    "question": "How does Marcus Aurelius describe the practice of morning reflection or beginning the day?",
+    "ground_truth": "Marcus Aurelius recommends beginning the day by preparing oneself mentally for the difficulties ahead. In Book II he describes anticipating that one will meet ungrateful, arrogant, and deceitful people, but recognizing that they act from ignorance of good and evil. This mental preparation helps maintain equanimity throughout the day."
+  },
+  {
+    "question": "What does Marcus Aurelius say about the body versus the soul or mind?",
+    "ground_truth": "Marcus Aurelius values the mind and soul far above the body. The body is merely a vessel and its pleasures and pains are indifferent to the soul's well-being. One should not let bodily sensations disturb the ruling faculty of the mind. The inner self, the rational soul, is what truly matters."
+  },
+  {
+    "question": "How does Marcus Aurelius view wealth and material possessions?",
+    "ground_truth": "Marcus Aurelius regards wealth and material possessions as indifferent things that have no bearing on virtue or happiness. External goods are transient and will be left behind at death. One should not be attached to material things nor let their presence or absence disturb one's inner peace."
+  },
+  {
+    "question": "What does Marcus Aurelius say about our duty to other people and society?",
+    "ground_truth": "Marcus Aurelius teaches that humans are social beings by nature and have a duty to serve and help others. Acting for the common good is central to his ethics. He sees all rational beings as part of one community and believes one should work for the benefit of others, not just oneself."
+  },
+  {
+    "question": "How does Marcus Aurelius describe change and impermanence?",
+    "ground_truth": "Marcus Aurelius sees change and impermanence as fundamental to the nature of the universe. Everything is constantly changing and nothing lasts. This applies to people, empires, ideas, and even the cosmos itself. Accepting impermanence allows one to release attachment and live more peacefully."
+  },
+  {
+    "question": "What advice does Marcus Aurelius give about sleep and waking?",
+    "ground_truth": "Marcus Aurelius reflects on the discipline of rising early and not staying in bed. He chides himself for the temptation to remain comfortable and reminds himself that he is made for work and action, not for lying in bed. Rising promptly is a small act of self-discipline aligned with nature and reason."
+  },
+  {
+    "question": "How does Marcus Aurelius describe the universal nature or logos that governs the cosmos?",
+    "ground_truth": "Marcus Aurelius describes nature or the logos as the rational principle that governs all things in the universe. Everything that happens is in accordance with this universal nature. Humans share in this rational nature and should align their will with it, accepting what happens as part of the divine rational order."
+  },
+  {
+    "question": "What does Marcus Aurelius say about solitude and the inner retreat?",
+    "ground_truth": "Marcus Aurelius famously describes the ability to retreat into oneself as the most important refuge. One does not need to travel to the countryside or the sea for peace — the inner self provides a place of tranquility accessible at any moment. Regular retreat into this inner space renews the mind."
+  },
+  {
+    "question": "How does Marcus Aurelius view those who have wronged him?",
+    "ground_truth": "Marcus Aurelius counsels that those who wrong us are like us, sharing in the same rational nature. They act from ignorance, not from malice. One should feel kinship and compassion for them rather than hatred or desire for revenge. Forgiving others is a rational and virtuous response."
+  },
+  {
+    "question": "What does Marcus Aurelius teach about the importance of focusing on what is in our control?",
+    "ground_truth": "Marcus Aurelius, following Stoic doctrine, emphasizes that only our own judgments, intentions, and responses are truly in our control. External events, the actions of others, and outcomes are not in our control. One should focus energy only on what lies within the self and accept everything else with equanimity."
+  },
+  {
+    "question": "How does Marcus Aurelius describe the shortness of life and the passing of generations?",
+    "ground_truth": "Marcus Aurelius frequently meditates on how quickly life passes and how generations before us have vanished. Great kings, philosophers, and soldiers are all gone and largely forgotten. This reflection is meant to inspire urgency about living virtuously now, not as cause for despair but as a reminder of what truly matters."
+  },
+  {
+    "question": "What does Marcus Aurelius say about the practice of philosophy in daily life?",
+    "ground_truth": "Marcus Aurelius treats philosophy not as an abstract academic exercise but as a practical daily discipline. Each day one must practice the philosophical principles — equanimity, virtue, reason, and acceptance of nature. The Meditations themselves are a record of this daily practice of self-examination and philosophical training."
+  }
+]

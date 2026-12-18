@@ -16,12 +16,20 @@ def blocked(query):
     return UNTRUSTED.search(query) or OFF_TOPIC.search(query)
 
 
+def inquiry(query, item):
+    lens = item.get("inquiry")
+    if lens and re.search(lens["pattern"], query):
+        return lens
+    return None
+
+
 def retrieve(message, history, index):
     def rank(query):
         if blocked(query):
             return []
         q = query.lower()
         scores = {}
+        priorities = {}
         for key, item in index.items():
             score = sum(
                 len(tag)
@@ -34,9 +42,12 @@ def retrieve(message, history, index):
             )
             if item["quote"].lower() in q:
                 score += 100
-            if score:
+            lens = inquiry(query, item)
+            if lens:
+                priorities[key] = lens["priority"]
+            if score or lens:
                 scores[key] = score
-        return sorted(scores, key=scores.get, reverse=True)[:3]
+        return sorted(scores, key=lambda k: (priorities.get(k, 1000), -scores[k]))[:3]
 
     hits = rank(message)
     if hits or not FOLLOW.search(message) or blocked(message):
@@ -69,7 +80,14 @@ class Guided:
         key = next(iter(evidence))
         item = evidence[key]
         support, view, question = item["support"], item["view"], item["question"]
-        if follow:
+        lens = inquiry(request.message, item)
+        if lens and "view" in lens:
+            support, view, question = lens["support"], lens["view"], lens["question"]
+        elif follow and request.message.startswith("挑戰我的想法"):
+            support = "讓我們把這個想法放到另一種情況下試試。"
+            view = "這段話提供了一個尺度。" + item["ai_translation"]
+            question = item["challenge"]
+        elif follow:
             practice = item["practice"]
             if re.search(
                 "不同意|不認同|不接受|不一定|換個角度|可是|但是", request.message
@@ -96,6 +114,11 @@ def prompt_data(request, evidence):
     data = {
         "conversation": request.model_dump(include={"message", "history", "language"}),
         "evidence": {k: v["quote"] for k, v in evidence.items()},
+        "inquiries": {
+            k: lens["premise"]
+            for k, item in evidence.items()
+            if (lens := inquiry(request.message, item))
+        },
         "translation_hints": {
             k: v["ai_translation"]
             for k, v in evidence.items()

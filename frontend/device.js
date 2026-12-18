@@ -12,6 +12,10 @@ const device = (() => {
     const i = rows.findIndex(r => r.chunk_id === id);
     return {...rows[i],context:[rows[i-1],rows[i+1]].map(r => r?.locator.book === rows[i].locator.book ? r : null)};
   }
+  function inquiry(message, item) {
+    const lens = item.inquiry;
+    return lens && new RegExp(lens.pattern).test(message) ? lens : null;
+  }
   function rank(message) {
     if (blocked(message)) return [];
     const q = message.toLowerCase();
@@ -20,11 +24,19 @@ const device = (() => {
       for (const t of row.item.tags) {
         if (/^[\x00-\x7f]+$/.test(t) ? (' '+q.replace(/[^\w]+/g,' ')+' ').includes(' '+t+' ') : q.includes(t)) score += t.length;
       }
-      return {row,score};
-    }).filter(x => x.score).sort((a,b) => b.score-a.score).slice(0,3).map(x => x.row);
+      const lens = inquiry(message,row.item);
+      return {row,score,lens};
+    }).filter(x => x.score || x.lens).sort((a,b) =>
+      (a.lens?.priority ?? 1000) - (b.lens?.priority ?? 1000) || b.score-a.score).slice(0,3).map(x => x.row);
   }
   function guided(item, follow, message) {
+    const lens = inquiry(message,item);
+    if (lens?.view) return lens;
     if (!follow) return item;
+    if (message.startsWith('挑戰我的想法')) return {
+      support:'讓我們把這個想法放到另一種情況下試試。',
+      view:'這段話提供了一個尺度。' + item.ai_translation, question:item.challenge
+    };
     const p = item.practice;
     if (/不同意|不認同|不接受|不一定|換個角度|可是|但是/.test(message))
       return {support:'有保留很合理。讓我們看看這個觀點的界線。',view:p.objection,question:'這段話漏掉了你處境裡的哪個重要條件？'};
@@ -36,11 +48,16 @@ const device = (() => {
   }
   function request(message, history, hits) {
     const evidence = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.quote]));
+    const inquiries = {};
+    for (const row of hits) {
+      const lens = inquiry(message,row.item);
+      if (lens) inquiries[row.chunk_id] = lens.premise;
+    }
     const properties = {evidence_id:{type:'string',enum:Object.keys(evidence)}};
     for (const k of ['translation','support','view','question']) properties[k] = {type:'string'};
     return {model:'gpt-4o-mini',store:false,max_completion_tokens:900,
       messages:[{role:'system',content:library.prompt},
-        {role:'user',content:JSON.stringify({conversation:{message,history},evidence})}],
+        {role:'user',content:JSON.stringify({conversation:{message,history},evidence,inquiries})}],
       response_format:{type:'json_schema',json_schema:{name:'reflection',strict:true,
         schema:{type:'object',properties,required:Object.keys(properties),additionalProperties:false}}}};
   }
@@ -68,7 +85,7 @@ const device = (() => {
       if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
       draft = await vault.generate(request(message,history,hits),signal);
       row = hits.find(r => r.chunk_id === draft?.evidence_id);
-      if (!row || draft.view === 'INSUFFICIENT') return insufficient;
+      if (!row || String(draft.view).includes('INSUFFICIENT')) return insufficient;
       for (const [field,max] of [['support',180],['view',450],['question',160]]) {
         const text = draft[field];
         if (typeof text !== 'string' || text.trim().length < 2 || text.length > max ||

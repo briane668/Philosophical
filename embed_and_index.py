@@ -51,6 +51,17 @@ def build(profile=PROFILE):
         }
     if not all("practice" in item for item in index.values()):
         raise ValueError("Missing practice")
+    for line in (ROOT / "data/challenges.tsv").read_text("utf8").splitlines():
+        location, question = line.split("\t")
+        index[MANIFEST["edition_id"] + "-" + location]["challenge"] = question
+    if not all(item.get("challenge") for item in index.values()):
+        raise ValueError("Missing challenge")
+    lenses = json.loads((ROOT / "data/inquiry.json").read_text("utf8"))
+    for priority, (location, lens) in enumerate(lenses.items()):
+        index[MANIFEST["edition_id"] + "-" + location]["inquiry"] = {
+            **lens,
+            "priority": priority,
+        }
     return corpus, index
 
 

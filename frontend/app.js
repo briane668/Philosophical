@@ -166,12 +166,14 @@ $('form').onsubmit = async event => {
     }
     if (result.follow_up_question) add(article, 'p', result.follow_up_question);
     log.querySelector('.followups')?.remove();
-    if (result.status === 'ok' && picker.value === 'guided') {
+    if (result.status === 'ok') {
       const choices = add(article, 'div', '', 'followups');
-      for (const text of ['能舉例嗎？', '我不同意', '我想試試小練習']) {
+      const prompts = ['挑戰我的想法', '能舉例嗎？', '我不同意', '我想試試小練習'];
+      for (const text of prompts) {
         if (message === text) continue;
         add(choices, 'button', text).onclick = () => {
           if (active || input.value.trim()) return input.focus();
+          if (!$('#permission').hidden && !consent.checked) return consent.focus();
           input.value = text;
           update();
           $('form').requestSubmit();

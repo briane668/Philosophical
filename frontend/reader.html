@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沉思錄 · 原典閱讀</title>
+<link rel="stylesheet" href="reader.css">
+<script src="reader-data.js" defer></script><script src="reader.js" defer></script>
+</head>
+<body>
+<header><span>哲人殿堂　/　原典閱讀</span><a id="edition" target="_blank" rel="noopener noreferrer">版本資料 ↗</a></header>
+<main>
+<aside>
+<div class="portrait"><img src="marcus.png" alt="馬可・奧理略 AI 插畫"><div><h1>沉思錄</h1><i>Meditations</i></div></div>
+<p>馬可・奧理略　·　George Long 英譯</p>
+<label for="query">搜尋英文原文或繁中導讀</label>
+<input type="search" autocomplete="off" id="query" placeholder="例如：焦慮、future">
+<div class="filters"><select id="book" aria-label="卷次"><option value="">全部卷次</option></select>
+<button id="featured" aria-pressed="true">主題導讀</button></div>
+<small id="count" role="status"></small>
+<div id="results" aria-label="段落清單"></div>
+</aside>
+<article>
+<div class="line"><span id="where"></span><div><button id="prev" aria-label="上一段">←</button> <button id="next" aria-label="下一段">→</button></div></div>
+<h2 id="topic" tabindex="-1"></h2>
+<div id="guide">
+<p id="support"></p>
+<h3>AI 譯意 · 摘句</h3><p id="translation"></p>
+<h3>AI 哲學詮釋</h3><p id="view"></p><p id="question"></p>
+<div id="tabs" aria-label="反思方向"><button data-mode="example">生活例子</button><button data-mode="objection">換個角度</button><button data-mode="exercise">小練習</button></div>
+<p id="reflection" aria-live="polite"></p>
+</div>
+<h3>英文原典 · 本版完整段落</h3>
+<blockquote id="text" lang="en"></blockquote>
+<footer>段落依此英譯版的正文順序編號，與通行節號可能不同。導讀為預寫的 AI 詮釋，僅供反思。原文含歷史觀點與死亡等敏感主題。</footer>
+</article>
+</main>
+<noscript>請允許本機 JavaScript 以閱讀本書。</noscript>
+</body></html>

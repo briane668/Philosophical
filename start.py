@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import os
+import re
 import subprocess
 import venv
 from pathlib import Path
@@ -12,9 +13,15 @@ ROOT = Path(__file__).resolve().parent
 
 def init_env(root):
     target = root / ".env"
+    template = (root / ".env.example").read_bytes()
+    if re.search(
+        rb"(?m)^[ \t]*(?:export[ \t]+)?OPENAI_API_KEY[ \t]*=[ \t]*[^ \t\r\n#]", template
+    ):
+        raise SystemExit(
+            "偵測到 .env.example 含金鑰設定。請把金鑰移入 .env 並將範本的 OPENAI_API_KEY= 留空，以免提交到 Git。"
+        )
     if target.exists():
         return False
-    template = (root / ".env.example").read_bytes()
     try:
         fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:

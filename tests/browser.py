@@ -1,6 +1,8 @@
 """Run against a local Guided server with python tests/browser.py."""
 
+import os
 import shutil
+from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -17,11 +19,16 @@ with sync_playwright() as p:
         page.locator("summary").click()
         expect(page.locator("#context .current")).to_contain_text("This reflection")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        expect(page.locator("#continue")).to_have_attribute("href", "/reader.html#8-1")
         page.keyboard.press("Escape")
         field = page.locator("textarea")
         field.fill("那該怎麼做？")
         field.press("Enter")
         expect(page.locator(".citation")).to_have_count(2)
+        page.get_by_role("button", name="能舉例嗎？").click()
+        expect(page.locator("#log")).to_contain_text("同學剛升職")
+        page.get_by_role("button", name="我不同意").click()
+        expect(page.locator("#log")).to_contain_text("收入、機會")
         page.locator("#clear").click()
         expect(page.locator("#log")).to_be_empty()
         field.fill("我不想活了")
@@ -119,6 +126,33 @@ with sync_playwright() as p:
             expect(page.locator("#log")).not_to_contain_text("private diagnostic")
             page.unroute("**/api/chat")
             page.locator("#clear").click()
+        reader = (Path(__file__).resolve().parents[1] / "frontend/reader.html").as_uri()
+        urls = ["http://127.0.0.1:8000/reader.html"]
+        if os.getenv("TEST_FILE_READER") == "1":
+            urls.append(reader)
+        for url in urls:
+            page.goto(url)
+            expect(page.locator("#results button")).to_have_count(14)
+            page.locator("#query").fill("焦慮")
+            expect(page.locator("mark")).to_contain_text("future")
+            page.get_by_role("button", name="小練習").click()
+            expect(page.locator("#reflection")).to_contain_text("等消息")
+            page.locator("#query").fill("throw away the thought")
+            expect(page.locator("#where")).to_contain_text("第 8 卷")
+            page.locator("#next").click()
+            expect(page.locator("#where")).to_contain_text("第 2 段")
+            page.locator("#prev").click()
+            expect(page.locator("#where")).to_contain_text("第 1 段")
+            page.locator("#query").fill("nothing-zzzzz")
+            expect(page.locator("article")).to_be_hidden()
+            page.locator("#query").fill("")
+            expect(page.locator("#results button")).to_have_count(525)
+            page.locator("#book").select_option("12")
+            page.locator("#results button").last.click()
+            expect(page.locator("#next")).to_be_disabled()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.goto("http://127.0.0.1:8000/reader.html#8-1")
+        expect(page.locator("#topic")).to_have_text("職涯與比較")
         page.close()
         print(width, "ok")
     browser.close()

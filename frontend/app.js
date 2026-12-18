@@ -83,6 +83,7 @@ async function read(c) {
   $('#excerpt').textContent = c.original_excerpt;
   $('#edition').textContent = c.author + ' · ' + c.translator + ' 英譯 · ' + c.edition;
   $('#link').href = c.source_url;
+  $('#continue').href = '/reader.html#' + c.locator.book + '-' + c.locator.paragraph;
   $('details').open = false;
   const context = $('#context');
   context.textContent = '讀取中…';
@@ -142,6 +143,19 @@ $('form').onsubmit = async event => {
       }
     }
     if (result.follow_up_question) add(article, 'p', result.follow_up_question);
+    log.querySelector('.followups')?.remove();
+    if (result.status === 'ok' && picker.value === 'guided') {
+      const choices = add(article, 'div', '', 'followups');
+      for (const text of ['能舉例嗎？', '我不同意', '我想試試小練習']) {
+        if (message === text) continue;
+        add(choices, 'button', text).onclick = () => {
+          if (active || input.value.trim()) return input.focus();
+          input.value = text;
+          update();
+          $('form').requestSubmit();
+        };
+      }
+    }
     const response = [...result.answer.map(a => a.text), result.follow_up_question].join('\n');
     historyTurns = [...historyTurns, {role:'user', content:message},
       {role:'assistant', content:response.trim()}].slice(-8);

@@ -20,3 +20,12 @@ class LocalSetup(unittest.TestCase):
             path.write_text("LOCAL_TEST=kept")
             self.assertFalse(init_env(root))
             self.assertEqual(path.read_text(), "LOCAL_TEST=kept")
+
+    def test_tracked_secret_warning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".env.example").write_text("OPENAI_API_KEY=example-secret")
+            with self.assertRaises(SystemExit) as error:
+                init_env(root)
+            self.assertNotIn("example-secret", str(error.exception))
+            self.assertFalse((root / ".env").exists())

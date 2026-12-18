@@ -75,3 +75,8 @@ form{padding:8px}section footer{font-size:11px;margin-top:6px}dialog{padding:18p
 #permission{padding:0 0 12px}
 #permission input{accent-color:var(--gold)}
 @media(max-width:820px){.models{gap:5px;padding:6px 0}.models small{width:100%}}
+nav,.followups{display:flex;align-items:center;gap:12px;font-size:13px}
+nav a{text-decoration:none}
+.followups{flex-wrap:wrap;gap:7px}
+.followups button{padding:5px 12px;color:var(--gold)}
+@media(max-width:460px){nav{gap:8px}#clear{padding:6px}.brand{letter-spacing:0;gap:4px}.brand svg{width:25px}}

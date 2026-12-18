@@ -37,6 +37,20 @@ def build(profile=PROFILE):
             "question": question,
             "quote": quote,
         }
+    for line in (ROOT / "data/practice.tsv").read_text("utf8").splitlines():
+        location, title, example, objection, exercise, reflect = line.split("\t")
+        item = index[MANIFEST["edition_id"] + "-" + location]
+        if "practice" in item:
+            raise ValueError("Duplicate practice")
+        item["practice"] = {
+            "title": title,
+            "example": example,
+            "objection": objection,
+            "exercise": exercise,
+            "reflect": reflect,
+        }
+    if not all("practice" in item for item in index.values()):
+        raise ValueError("Missing practice")
     return corpus, index
 
 

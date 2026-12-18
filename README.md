@@ -2,6 +2,14 @@
 
 以《沉思錄》為依據的繁中反思工具。現階段供本機開發與個人試用，角色與肖像皆為 AI 模擬。詳見 [產品規格](PROJECT_SPEC.md)。
 
+## 免安裝閱讀與反思
+
+下載並解壓完整專案，保留 frontend 目錄中的相鄰檔案，使用支援本機 JavaScript 的瀏覽器開啟 `frontend/reader.html`。閱讀頁不需要伺服器或金鑰。可瀏覽 12 卷 525 段、搜尋英文原文或繁中導讀、切換 14 個主題的生活例子、不同觀點與小練習。外部版本連結需網路。此頁不提供自由輸入對話。若瀏覽器限制本機檔案，啟動下方服務後點選「讀原典」。
+
+完整對話的本機引導模式可用「能舉例嗎？」「我不同意」「我想試試小練習」承接近期主題。引用卡可直接開啟相同卷段。內容為預寫引導，仍可能無法理解複雜追問。
+
+導讀資料來自 data/readings.tsv 和 data/practice.tsv。來源、翻譯或導讀變動後執行 `python export_reader.py` 重建 frontend/reader-data.js。測試會比對靜態版本。可用 `TEST_FILE_READER=1 python tests/browser.py` 在允許 file:// 的環境額外測試直接開檔。
+
 ## 本機快速啟動
 
 先安裝 Python 3.12。Windows 雙擊 `start.bat`，macOS 或 Linux 在專案目錄執行 `python3 start.py`。第一次會建立本機 `.env` 和 `.venv`，並安裝套件。既有 `.env` 不會被改寫。

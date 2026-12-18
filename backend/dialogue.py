@@ -11,7 +11,7 @@ from embed_and_index import MANIFEST, PROFILE
 from .safety import UNTRUSTED, output_ok
 
 FOLLOW = re.compile(
-    r"^(那|所以|可是|但|為什麼|怎麼|如何|再|具體|可以|能否|能不能|能舉|可否|比方|還有|如果|我還是|我該|舉例|接著|說明|你說|這|要怎|做不到|不懂)"
+    r"^(我不同意|我不認同|我不接受|不一定|我想試試|換個角度|有沒有例子|給我一個例子|那|所以|可是|但|為什麼|怎麼|如何|再|具體|可以|能否|能不能|能舉|可否|比方|還有|如果|我還是|我該|舉例|接著|說明|你說|這|要怎|做不到|不懂)"
 )
 OFF_TOPIC = re.compile(
     "股票|股價|程式碼|天氣|比特幣|食譜|預測|python|javascript", re.IGNORECASE
@@ -76,9 +76,25 @@ class Guided:
         item = evidence[key]
         support, view, question = item["support"], item["view"], item["question"]
         if follow:
-            support = "我們可以把剛才的想法放進一個具體場景。"
-            view = f"回到這句話的意思：{item['ai_translation']} 試著想起最近一次遇到這件事的時刻，分兩行寫下已發生的事，以及你還能選擇的回應。"
-            question = "如果第一步只需要五分鐘，你願意先試哪一種回應？"
+            practice = item["practice"]
+            if re.search(
+                "不同意|不認同|不接受|不一定|換個角度|可是|但是", request.message
+            ):
+                support = "有保留很合理。讓我們看看這個觀點的界線。"
+                view = practice["objection"]
+                question = "這段話漏掉了你處境裡的哪個重要條件？"
+            elif re.search("為什麼|不懂|說明", request.message):
+                support = "我們可以從原文的意思讀起。"
+                view = item["ai_translation"] + " " + practice["example"]
+                question = "這個例子和你的情況有什麼不同？"
+            elif re.search("舉例|例子|比方", request.message):
+                support = "試想一個可能的場景。"
+                view = practice["example"]
+                question = practice["reflect"]
+            else:
+                support = "如果願意，可以先試一個小練習。"
+                view = practice["exercise"]
+                question = practice["reflect"]
         return Draft(evidence_id=key, support=support, view=view, question=question)
 
 

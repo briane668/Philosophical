@@ -1,5 +1,13 @@
 # 模型設定與盲測操作手冊
 
+## GitHub Codespaces 快速檢查
+
+在已授權 Philosophical 的 Codespace 終端機執行 `python start.py --check-openai`。啟動器會保留既有 .env，準備虛擬環境，並在該機器查詢 OpenAI 模型清單。這一步不生成文字、不建立向量，也不會把金鑰印出來。取得模型清單只證明清單存取權。限制型金鑰可能只有生成權限。
+
+如要實際測試一題，可執行 `python start.py --check-openai --allow-paid`。這會送出固定的合成職涯題及原典摘句，最多一次 mini 生成，啟用語意檢索時另有一次向量請求，會產生 API 費用。兩種檢查成功時退出碼為 0。
+
+評測 report.json 的 trace 僅記錄候選 ID、階段與可用的錯誤分類或 HTTP 狀態。no_evidence 表示查無候選，embedding 表示查詢向量失敗，generation 表示生成或回應解析失敗，model_abstained 表示模型認為缺證，validation 表示引用或輸出安全檢查未通過。recall_at_5 計算單一標註段落進入前五候選的題數與指定來源題總數，包含未取回候選的題目。此指標和最終引用命中率 target 分開記錄。
+
 ## 先做不付費的檢查
 
 在專案根目錄啟用 README 內的 Python 環境。下列指令不需要 API 金鑰。

@@ -1,9 +1,9 @@
 """Local launcher. Requires only the Python standard library on first run."""
 
+import argparse
 import hashlib
 import os
 import subprocess
-import sys
 import venv
 from pathlib import Path
 
@@ -40,13 +40,24 @@ def prepare(root):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check-openai", action="store_true")
+    parser.add_argument("--allow-paid", action="store_true")
+    args = parser.parse_args()
+    if args.allow_paid and not args.check_openai:
+        parser.error("--allow-paid requires --check-openai")
     os.chdir(ROOT)
     if init_env(ROOT):
         print("已建立 .env。填入 OPENAI_API_KEY 後儲存，留空可用本機引導模式。")
-        if os.name == "nt":
+        if os.name == "nt" and not args.check_openai:
             subprocess.Popen(["notepad.exe", str(ROOT / ".env")])
             input("儲存後按 Enter 繼續，或直接按 Enter 略過。")
     python = prepare(ROOT)
+    if args.check_openai:
+        command = [str(python), "-m", "eval.check_openai"]
+        if args.allow_paid:
+            command.append("--allow-paid")
+        raise SystemExit(subprocess.call(command))
     print("請在瀏覽器開啟 http://127.0.0.1:8000/ ，按 Ctrl+C 停止。", flush=True)
     os.execv(
         python,

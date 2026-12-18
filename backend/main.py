@@ -5,6 +5,7 @@ from collections import deque
 from typing import Literal
 from uuid import uuid4
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -97,7 +98,8 @@ def resolve(req):
     return cloud.OpenAI(options[req.model_id])
 
 
-async def generate(req, engine):
+async def generate(req, engine, trace):
+    trace["stage"] = "retrieval"
     hits, follow = dialogue.retrieve(req.message, req.history, index)
     evidence = {k: index[k] for k in hits}
     if not isinstance(engine, dialogue.Guided) and not dialogue.blocked(req.message):
@@ -113,6 +115,7 @@ async def generate(req, engine):
                 query = previous + " " + query
         dense = {}
         if isinstance(engine, cloud.OpenAI) and dense_enabled:
+            trace["stage"] = "embedding"
             dense = await semantic.search(query)
         # Keep reviewed excerpts on duplicate IDs, reserving room for both retrieval paths.
         combined = evidence.copy()
@@ -120,12 +123,16 @@ async def generate(req, engine):
             for key, row in group.items():
                 combined.setdefault(key, row)
         evidence = dict(list(combined.items())[:5])
+    trace.update(stage="no_evidence", candidates=list(evidence))
     if not evidence:
         return None
+    trace["stage"] = "generation"
     draft = await engine.generate(req, evidence, follow)
+    trace["stage"] = "model_abstained" if "INSUFFICIENT" in draft.view else "validation"
     citation = dialogue.validate(draft, evidence, corpus)
     if not citation:
         return None
+    trace["stage"] = "ok"
     return draft, citation
 
 
@@ -168,7 +175,11 @@ async def chat(req: ChatRequest):
     return await run_dialogue(req, limiter=requests)
 
 
-async def run_dialogue(req: ChatRequest, *, limiter):
+async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
+    # Only evaluation callers retain this request-local metadata.
+    if trace is None:
+        trace = {}
+    trace.update(stage="safety", candidates=[])
     philosopher(req.philosopher_id)
     base = {"request_id": str(uuid4()), "philosopher_id": req.philosopher_id}
 
@@ -194,6 +205,7 @@ async def run_dialogue(req: ChatRequest, *, limiter):
         support = safety.gate(req.message, req.history)
         if support:
             return fallback("safety_support", support)
+        trace["stage"] = "configuration"
         engine = resolve(req)
         if limiter is not None:
             now = time.monotonic()
@@ -207,7 +219,7 @@ async def run_dialogue(req: ChatRequest, *, limiter):
         if slots.locked():
             raise HTTPException(429, "服務忙碌中")
         async with slots:
-            result = await asyncio.wait_for(generate(req, engine), timeout=95)
+            result = await asyncio.wait_for(generate(req, engine, trace), timeout=95)
         if result is None:
             return missing
         draft, citation = result
@@ -228,6 +240,15 @@ async def run_dialogue(req: ChatRequest, *, limiter):
             ],
             follow_up_question=draft.question,
         )
+    except httpx.HTTPStatusError as error:
+        trace["http_status"] = error.response.status_code
+        return unavailable
+    except (TimeoutError, httpx.TimeoutException):
+        trace["error"] = "timeout"
+        return unavailable
+    except httpx.RequestError:
+        trace["error"] = "network"
+        return unavailable
     except HTTPException:
         raise
     except Exception:  # noqa: BLE001 - fail closed at the safety boundary

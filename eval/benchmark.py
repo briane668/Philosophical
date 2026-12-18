@@ -81,6 +81,7 @@ def summary(rows):
         "contract": fraction("contract"),
         "citation": fraction("valid"),
         "target": fraction("target"),
+        "recall_at_5": fraction("retrieved"),
         "p50_ms": times[math.ceil(len(times) * 0.50) - 1],
         "p95_ms": times[math.ceil(len(times) * 0.95) - 1],
         "unavailable": sum(r["status"] == "unavailable" for r in rows),
@@ -118,13 +119,21 @@ async def run(ids, paid, limit):
                 message=message,
             )
             start = time.perf_counter()
-            result = await main.run_dialogue(req, limiter=None)
+            trace = {}
+            result = await main.run_dialogue(req, limiter=None, trace=trace)
+            retrieved = (
+                (MANIFEST["edition_id"] + "-" + expected in trace["candidates"][:5])
+                if "-" in expected
+                else None
+            )
             label = f"{i}-{chr(65 + pos)}"
             results[key].append(
                 dict(
                     check(expected, result),
                     label=label,
                     expected=expected,
+                    trace=trace,
+                    retrieved=retrieved,
                     ms=round((time.perf_counter() - start) * 1000, 2),
                     usage=result.get("usage", {}),
                     resolved=result.get("model"),

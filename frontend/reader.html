@@ -6,9 +6,11 @@
 <title>沉思錄 · 原典閱讀</title>
 <link rel="stylesheet" href="reader.css">
 <script src="reader-data.js" defer></script><script src="reader.js" defer></script>
+<link rel="stylesheet" href="notes.css">
+<script src="notes.js" defer></script>
 </head>
 <body>
-<header><span>哲人殿堂　/　原典閱讀</span><a id="edition" target="_blank" rel="noopener noreferrer">版本資料 ↗</a></header>
+<header><span>哲人殿堂　/　原典閱讀</span><button id="notebook">收藏</button><a id="edition" target="_blank" rel="noopener noreferrer">版本資料 ↗</a></header>
 <main>
 <aside>
 <div class="portrait"><img src="marcus.png" alt="馬可・奧理略 AI 插畫"><div><h1>沉思錄</h1><i>Meditations</i></div></div>
@@ -22,6 +24,7 @@
 </aside>
 <article>
 <div class="line"><span id="where"></span><div><button id="prev" aria-label="上一段">←</button> <button id="next" aria-label="下一段">→</button></div></div>
+<button id="annotate">收藏與筆記</button>
 <h2 id="topic" tabindex="-1"></h2>
 <div id="guide">
 <p id="support"></p>

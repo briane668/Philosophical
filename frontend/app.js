@@ -85,9 +85,10 @@ const locator = c => '《' + c.work + '》第 ' + c.locator.book + ' 卷 · 本�
 const wide = matchMedia('(min-width: 1040px)');
 wide.onchange = () => dialog.close();
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && dialog.open && !$('#preferences').open && wide.matches) dialog.close();
+  if (e.key === 'Escape' && dialog.open && !document.querySelector('dialog:modal') && wide.matches) dialog.close();
 });
 async function read(c) {
+  $('#annotate').dataset.passage = c.locator.book + '-' + c.locator.paragraph;
   $('#title').textContent = locator(c);
   $('#translation').textContent = c.ai_translation || '此段暫無譯意';
   $('#excerpt').textContent = c.original_excerpt;

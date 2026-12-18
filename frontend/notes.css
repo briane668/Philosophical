@@ -1,0 +1,17 @@
+#notes{width:min(570px,94vw);max-height:88dvh;padding:clamp(16px,4vw,28px);border:1px solid #67583e;border-radius:16px;background:#1c1e1c;color:#eee6d6;overflow-wrap:anywhere}
+#notes::backdrop{background:#000a}
+#notes h2{font-size:21px;margin:0 0 18px;padding-right:62px}
+#notes .dismiss{float:right;padding:5px 10px}
+#notes input,#notes textarea{display:block;box-sizing:border-box;width:100%;background:#121412;color:inherit;padding:10px;font:16px/1.6 system-ui;border:1px solid #65553d;border-radius:8px;margin:6px 0 14px;resize:vertical}
+#notes textarea:focus{border-color:#efcc91}
+#notes label,#notes [role=status],#annotate{display:block;color:var(--gold);margin:12px 0}
+#notes small{display:block;color:#bbb7ae;font:13px/1.6 system-ui}
+.noteQuote,.savedRows{max-height:38dvh;overflow:auto}
+.noteQuote{font:17px/1.65 Georgia,serif;padding:0 14px;border-left:2px solid var(--gold);max-height:22dvh}
+.noteQuote p{margin:6px 0}
+.meaning{color:var(--gold);font:15px/1.7 system-ui}
+.savedRows button{display:block;width:100%;text-align:left;margin-bottom:8px;color:var(--gold)}
+.savedRows span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#ddd6c8;font-size:14px}
+.noteActions{display:flex;flex-wrap:wrap;gap:8px}
+#notes .primary{background:var(--gold);color:#161714}
+@media(max-width:480px){#notebook{padding:6px}.brand svg{display:none}header{flex-wrap:wrap}.brand{font-size:16px}nav{font-size:12px}}

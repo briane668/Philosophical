@@ -29,6 +29,7 @@ function read(index, focus = false) {
   selected = index;
   links.get(index)?.setAttribute('aria-current','true');
   const row = rows[index], item = row[3];
+  el('annotate').dataset.passage = row[0] + '-' + row[1];
   el('where').textContent = locate(row);
   el('topic').textContent = item?.practice.title || '沉思錄';
   el('prev').disabled = !index;

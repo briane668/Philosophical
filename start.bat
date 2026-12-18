@@ -1,5 +1,9 @@
 @echo off
-echo Starting Philosophy RAG backend...
 cd /d "%~dp0"
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log --reload
-pause
+where py >nul 2>&1
+if errorlevel 1 (
+    python start.py
+) else (
+    py -3 start.py
+)
+if errorlevel 1 pause

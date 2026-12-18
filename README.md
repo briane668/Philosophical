@@ -2,7 +2,15 @@
 
 以《沉思錄》為依據的繁中反思工具。現階段供本機開發與個人試用，角色與肖像皆為 AI 模擬。詳見 [產品規格](PROJECT_SPEC.md)。
 
-## 本機啟動
+## 本機快速啟動
+
+先安裝 Python 3.12。Windows 雙擊 `start.bat`，macOS 或 Linux 在專案目錄執行 `python3 start.py`。第一次會建立本機 `.env` 和 `.venv`，並安裝套件。既有 `.env` 不會被改寫。
+
+- Windows 初次會開啟記事本。將新金鑰填在 `OPENAI_API_KEY=` 後面，儲存後回到終端機按 Enter。其他系統可先將 `.env.example` 複製為 `.env` 再填入。若服務已啟動，修改後請重新啟動。
+- 若沿用舊設定，請確認 `ENABLE_OPENAI=1`。留空金鑰即可使用本機引導。開啟 http://127.0.0.1:8000/ 選擇模型並勾選同意後才會傳送問題。請勿將金鑰貼到對話或提交 Git。
+- 本機開發可在 VS Code 開啟整個專案資料夾，使用 Codex 擴充套件的本機任務。請它先讀本頁及 docs/MODEL_STRATEGY.md 接續開發。應用程式的 API 金鑰與 Codex 登入分開管理。
+
+## 手動安裝（選用）
 
 使用 Python 3.12（SQLite 需含 FTS5），於專案根目錄執行以下命令。
 

@@ -140,8 +140,8 @@ class BenchmarkTests(unittest.IsolatedAsyncioTestCase):
             directory = next(Path(temp).iterdir())
             report = json.loads((directory / "report.json").read_text("utf8"))
             summary = report["summary"]["guided"]
-            self.assertEqual(summary["contract"], [52, 52])
-            self.assertEqual(summary["target"], [32, 32])
+            self.assertEqual(summary["contract"], [55, 55])
+            self.assertEqual(summary["target"], [35, 35])
             ballots = json.loads((directory / "blind.json").read_text("utf8"))
             self.assertNotIn("model", ballots[0])
             ballots[0]["ratings"] = dict.fromkeys(benchmark.WEIGHTS, 5)

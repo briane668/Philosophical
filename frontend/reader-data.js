@@ -303,7 +303,30 @@ const library = {
    3,
    10,
    "Throwing away then all things, hold to these only which are few; and besides bear in mind that every man lives only this present time, which is an indivisible point, and that all the rest of his life is either past or it is uncertain. Short then is the time which every man lives, and small the nook of the earth where he lives; and short too the longest posthumous fame, and even this only continued by a succession of poor human beings, who will very soon die, and who know not even themselves, much less him who died long ago.",
-   null
+   {
+    "tags": [
+     "後悔",
+     "懊悔",
+     "過去",
+     "遺憾",
+     "早知道",
+     "如果當初",
+     "自責",
+     "regret"
+    ],
+    "ai_translation": "人只活在不可分割的當下，其餘的生命已經過去，或仍未確定。",
+    "support": "有些事過了很久，心裡還在重演當時的選擇。",
+    "view": "馬可提醒自己，能生活的時間只有此刻。若把這個想法帶回遺憾裡，或許可以分開兩件事：當時已無法重選，今天卻可能還有補救的餘地。",
+    "question": "回頭看那件事，你最想彌補的是什麼？",
+    "quote": "Throwing away then all things, hold to these only which are few; and besides bear in mind that every man lives only this present time, which is an indivisible point, and that all the rest of his life is either past or it is uncertain.",
+    "practice": {
+     "title": "遺憾與補救",
+     "example": "昨天說了重話，今天仍能道歉，也能給對方決定何時回應的空間。",
+     "objection": "有的損失無法挽回。留下時間哀悼、理解當年的限制，也可以是今天值得做的事。",
+     "exercise": "把紙分成兩欄，左邊寫當時知道的事，右邊寫後來才知道的事。用左欄的資訊重新看一次當年的自己。",
+     "reflect": "現在有哪一個小動作能照顧到你仍然在乎的事？"
+    }
+   }
   ],
   [
    3,
@@ -491,7 +514,32 @@ const library = {
    4,
    21,
    "Everything which is in any way beautiful is beautiful in itself, and terminates in itself, not having praise as part of itself. Neither worse then nor better is a thing made by being praised. I affirm this also of the things which are called beautiful by the vulgar, for example, material things and works of art. That which is really beautiful has no need of anything; not more than law, not more than truth, not more than benevolence or modesty. Which of these things is beautiful because it is praised, or spoiled by being blamed? Is such a thing as an emerald made worse than it was, if it is not praised? Or gold, ivory, purple, a lyre, a little knife, a flower, a shrub?",
-   null
+   {
+    "tags": [
+     "肯定",
+     "稱讚",
+     "讚美",
+     "掌聲",
+     "沒人看見",
+     "沒人注意",
+     "被看見",
+     "按讚",
+     "點讚",
+     "praise"
+    ],
+    "ai_translation": "美的事物本身就美，讚美並不構成它的一部分。",
+    "support": "付出了心力卻沒有人看見，失望很自然。",
+    "view": "馬可談的是美與讚美的關係。借這個角度看自己的作品，即使旁人沒有回應，也可以仔細看一看，哪些細節仍值得欣賞，哪些地方確實需要回饋。",
+    "question": "如果要親自指出一個值得保留的細節，你會選哪一個？",
+    "quote": "Everything which is in any way beautiful is beautiful in itself, and terminates in itself, not having praise as part of itself.",
+    "practice": {
+     "title": "渴望被肯定",
+     "example": "一份報告沒收到回覆，但你把三頁資料整理成一張容易讀懂的圖。這項改進仍然可以具體指出。",
+     "objection": "肯定有時也關係到報酬與機會。你可以珍惜自己的判斷，同時向對方爭取公平的評價。",
+     "exercise": "挑一件最近完成的事，寫下一個你滿意的細節，再擬一句想請別人具體回饋的問題。",
+     "reflect": "什麼樣的回饋會幫助你把下一次做得更好？"
+    }
+   }
   ],
   [
    4,
@@ -833,7 +881,32 @@ const library = {
    5,
    16,
    "Such as are thy habitual thoughts, such also will be the character of thy mind; for the soul is dyed by the thoughts. Dye it then with a continuous series of such thoughts as these: for instance, that where a man can live, there he can also live well. But he must live in a palace;﻿—well then, he can also live well in a palace. And again, consider that for whatever purpose each thing has been constituted, for this it has been constituted, and towards this it is carried; and its end is in that towards which it is carried; and where the end is, there also is the advantage and the good of each thing. Now the good for the reasonable animal is society; for that we are made for society has been shown above. Is it not plain that the inferior exist for the sake of the superior? But the things which have life are superior to those which have not life, and of those which have life the superior are those which have reason.",
-   null
+   {
+    "tags": [
+     "想太多",
+     "反覆想",
+     "一直想",
+     "停不下來",
+     "鑽牛角尖",
+     "胡思亂想",
+     "反芻",
+     "腦海",
+     "習慣",
+     "rumination"
+    ],
+    "ai_translation": "心靈的樣貌隨慣常的念頭而變，彷彿染上了那些念頭的顏色。",
+    "support": "同一個念頭繞了好幾圈，確實很累。",
+    "view": "馬可用染色比喻反覆思索對心靈的影響。念頭出現未必由你決定。也許可以先聽清它說了什麼，再問自己願意花時間細想哪一部分。",
+    "question": "那個一再出現的念頭，最常用哪一句話開頭？",
+    "quote": "Such as are thy habitual thoughts, such also will be the character of thy mind; for the soul is dyed by the thoughts.",
+    "practice": {
+     "title": "反覆思考",
+     "example": "會議後反覆想著自己說錯了話，或許能先記下實際說過的句子，再分開記下對他人反應的猜測。",
+     "objection": "有些反覆出現的擔憂來自持續存在的難題。除了觀察念頭，也值得尋找能實際改變處境的支援。",
+     "exercise": "寫下那個念頭，圈出其中一件能查證的事。如果暫時無從查證，就先在旁邊留一個問號。",
+     "reflect": "把猜測留在問號旁之後，你還知道哪些事實？"
+    }
+   }
   ],
   [
    5,
@@ -3517,7 +3590,10 @@ const library = {
   "se-long-20260521-4-3",
   "se-long-20260521-12-20",
   "se-long-20260521-7-60",
-  "se-long-20260521-8-35"
+  "se-long-20260521-8-35",
+  "se-long-20260521-3-10",
+  "se-long-20260521-5-16",
+  "se-long-20260521-4-21"
  ],
  "bio": "羅馬皇帝與哲學家，在行軍與政務之間寫下自我勉勵的《沉思錄》。",
  "source": {

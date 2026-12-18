@@ -44,13 +44,12 @@
 <div id="log" role="log" aria-label="對話紀錄"></div>
 </div>
 <form>
-<textarea aria-label="你的問題" placeholder="寫下此刻的想法…" rows="2" maxlength="1000" required autocomplete="off"></textarea>
+<textarea aria-label="你的問題" placeholder="寫下此刻的想法…（Shift + Enter 換行）" rows="2" maxlength="1000" required autocomplete="off"></textarea>
 <button id="send" aria-label="送出" disabled>↑</button>
 </form>
 <footer>AI 模擬與詮釋，僅供反思，無法取代專業醫療。本站不儲存對話，重新整理即可清除本頁紀錄。</footer>
 </section>
-</main>
-<dialog aria-labelledby="title">
+<dialog id="sourcePanel" aria-labelledby="title">
 <button id="close" aria-label="關閉原典">×</button>
 <div class="eyebrow">原典閱讀</div>
 <h2 id="title"></h2><small id="edition"></small>
@@ -60,6 +59,7 @@
 <p><a id="continue" target="_blank" rel="noopener">從這一段繼續閱讀 ↗</a></p>
 <a id="link" target="_blank" rel="noopener noreferrer">前往 Standard Ebooks 版本頁 ↗</a>
 </dialog>
+</main>
 <dialog id="preferences" aria-labelledby="settingsTitle">
 <button id="done">關閉</button><div class="eyebrow">個人設定</div>
 <h2 id="settingsTitle">我的 OpenAI 金鑰</h2>

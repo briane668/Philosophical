@@ -87,3 +87,11 @@ nav a{text-decoration:none}
 #feedback{color:#ffc5a2}
 @media(max-width:460px){header{padding:0 3%}#settings{padding:6px}nav{gap:6px}}
 @media(max-width:360px){.brand svg{display:none}}
+#context mark{background:#594522;color:#fff3d6}
+@media(min-width:1040px){
+  main:has(#sourcePanel[open]){grid-template-columns:minmax(0,1fr) minmax(360px,38%);max-width:1480px;gap:24px}
+  main:has(#sourcePanel[open]) aside{display:none}
+  #sourcePanel[open]{position:static;width:100%;height:max(625px,calc(100dvh - 152px));max-height:none;overflow:auto;overscroll-behavior:contain;margin:0;padding:24px}
+  #sourcePanel h2{font-size:22px}
+  #close{position:sticky;top:0;background:#20221f}
+}

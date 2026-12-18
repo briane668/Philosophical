@@ -2,6 +2,14 @@
 
 以《沉思錄》為依據的繁中反思工具。現階段供本機開發與個人試用，角色與肖像皆為 AI 模擬。詳見 [產品規格](PROJECT_SPEC.md)。
 
+## 電腦版快速開始
+
+安裝 Python 3.12，下載並解壓完整專案。Windows 雙擊 `desktop.bat`，macOS 或 Linux 在專案目錄執行 `python3 desktop.py`。程式會自動開啟 http://127.0.0.1:8765/ 。保留終端機視窗，使用完畢關閉分頁並按 Ctrl+C 結束程式。
+
+電腦版只使用 Python 內建功能，在本機供應白名單內的網頁檔案，不安裝套件、不讀取 .env。可直接使用預寫引導，或從「設定」輸入個人金鑰使用 OpenAI。個人金鑰的儲存與安全限制見下節。若需要 Ollama、語意檢索或伺服器端金鑰，使用下方 FastAPI 版。
+
+試著輸入「我很後悔當初的決定」，點選「查閱原典」，展開前後文查看標示的英文摘句。寬度達 1040 像素時，原文與對話並排，可以接著輸入「能舉例嗎？」。按 Esc 收起原文，Shift + Enter 換行。切換模型或開始新對話會清除本頁對話。
+
 ## 手機安裝與個人金鑰（實驗版）
 
 手機版是可安裝的網頁 App（PWA）。只需將 `frontend/` 內的靜態檔案放到自己信任、使用獨立來源的 HTTPS 空間，保留檔名和目錄結構。可以使用有存取限制的靜態代管。請勿上傳整個專案、.env 或任何金鑰。無需維護 Python 服務。GitHub 原始碼頁、直接開檔或區網 HTTP 網址無法完成安裝。
@@ -17,17 +25,17 @@
 
 ## 免安裝閱讀與反思
 
-下載並解壓完整專案，保留 frontend 目錄中的相鄰檔案，使用支援本機 JavaScript 的瀏覽器開啟 `frontend/reader.html`。閱讀頁不需要伺服器或金鑰。可瀏覽 12 卷 525 段、搜尋英文原文或繁中導讀、切換 14 個主題的生活例子、不同觀點與小練習。外部版本連結需網路。此頁不提供自由輸入對話。若瀏覽器限制本機檔案，啟動下方服務後點選「讀原典」。
+下載並解壓完整專案，保留 frontend 目錄中的相鄰檔案，使用支援本機 JavaScript 的瀏覽器開啟 `frontend/reader.html`。閱讀頁不需要伺服器或金鑰。可瀏覽 12 卷 525 段、搜尋英文原文或繁中導讀、切換 17 個主題的生活例子、不同觀點與小練習。外部版本連結需網路。此頁不提供自由輸入對話。若瀏覽器限制本機檔案，啟動下方服務後點選「讀原典」。
 
 完整對話的本機引導模式可用「能舉例嗎？」「我不同意」「我想試試小練習」承接近期主題。引用卡可直接開啟相同卷段。內容為預寫引導，仍可能無法理解複雜追問。
 
 導讀資料來自 data/readings.tsv 和 data/practice.tsv。來源、翻譯或導讀變動後執行 `python export_reader.py` 重建 frontend/reader-data.js。測試會比對靜態版本。可用 `TEST_FILE_READER=1 python tests/browser.py` 在允許 file:// 的環境額外測試直接開檔。
 
-## 本機快速啟動
+## FastAPI 版快速啟動
 
 先安裝 Python 3.12。Windows 雙擊 `start.bat`，macOS 或 Linux 在專案目錄執行 `python3 start.py`。第一次會建立本機 `.env` 和 `.venv`，並安裝套件。既有 `.env` 不會被改寫。
 
-- Windows 初次會開啟記事本。將新金鑰填在 `OPENAI_API_KEY=` 後面，儲存後回到終端機按 Enter。其他系統可先將 `.env.example` 複製為 `.env` 再填入。若服務已啟動，修改後請重新啟動。
+- 如需伺服器端金鑰，請自行編輯 `.env` 中的 `OPENAI_API_KEY=`。若服務已啟動，修改後請重新啟動。
 - 若沿用舊設定，請確認 `ENABLE_OPENAI=1`。留空金鑰即可使用本機引導。開啟 http://127.0.0.1:8000/ 選擇模型並勾選同意後才會傳送問題。請勿將金鑰貼到對話或提交 Git。
 - 本機開發可在 VS Code 開啟整個專案資料夾，使用 Codex 擴充套件的本機任務。請它先讀本頁及 docs/MODEL_STRATEGY.md 接續開發。應用程式的 API 金鑰與 Codex 登入分開管理。
 
@@ -54,7 +62,7 @@ Windows PowerShell 請以 `.venv\Scripts\Activate.ps1` 啟用環境。前後端�
 - 伺服器模式提供 OpenAI mini 和 quality 兩個實驗性候選，預設停用。需要伺服器設定、使用者同意和可用的 API 額度。模型選單由 GET /api/models 提供。尚無通過正式品質驗收的生成模型。
 
 
-- 預設 Guided 不需金鑰、模型或外部資料庫。以 14 組主題詞與摘句檢索預寫的繁中引導內容。可承接簡短追問，無法自由生成或持續深入推理。未匹配時回報缺證。
+- 預設 Guided 不需金鑰、模型或外部資料庫。以 17 組主題詞與摘句檢索預寫的繁中引導內容。可承接簡短追問，無法自由生成或持續深入推理。未匹配時回報缺證。
 - 選用 Ollama 時，先在同一台機器安裝支援結構化 JSON 的本地模型，設定 Ollama 服務端 `OLLAMA_NO_CLOUD=1` 並重新啟動該服務。確認模型已在本機且信任該服務後，依 `.env.example` 建立根目錄 `.env`，將 `OLLAMA_MODEL` 設成已安裝的模型名，重啟應用。僅連線到 127.0.0.1 的 11434 埠，先查模型資訊並拒絕遠端模型，再送出問題、最近八則訊息與最多五項證據。僅作一次生成，逾時設定 45 秒，最多 512 個生成 token。停止等待會中止瀏覽器請求，模型端可能繼續執行。請另外確認本機模型服務的記錄設定。
 - Ollama 模式另以 `data/lexicon.json` 擴展中英查詢，從全書篩選適合長度的英文句子，以 SQLite FTS5 的 BM25 排序。這個詞表無法涵蓋所有說法。本機模式無需啟動 Qdrant、OpenAI 或向量模型。舊的 `meditations_chunks.json`、`eval/run_eval.py` 與 `eval/results.json` 僅作歷史參考，舊評測會呼叫外部服務，請勿用於私人對話。
 
@@ -75,10 +83,11 @@ Windows PowerShell 請以 `.venv\Scripts\Activate.ps1` 啟用環境。前後端�
 
 ```sh
 python -m unittest discover -s tests -v
+python tests/desktop_browser.py  # 需 Playwright 和 Chromium，請先關閉電腦版
 # 選用瀏覽器測試，另開終端機，維持 Guided 服務運行
 python -m pip install playwright
 python -m playwright install chromium
 python tests/browser.py
 ```
 
-本版另有 52 題 Guided 基準（47 題固定題、5 題上文追問），可用 `python -m eval.benchmark` 重跑。Chromium 1280×840 與 390×844 測試涵蓋提問、來源、追問、清除、安全、失敗與取消。OpenAI 與 Ollama 回應均以測試替身驗證。這些合成題與引導詞表有重疊，無法據此推估開放問題的召回率或真實模型品質。後續需用實際模型與獨立題集驗證，並由人審核思想歸因、譯意和安全性。
+本版另有 55 題 Guided 基準（50 題固定題、5 題上文追問），可用 `python -m eval.benchmark` 重跑。Chromium 1280×840 與 390×844 測試涵蓋提問、來源、追問、清除、安全、失敗與取消。OpenAI 與 Ollama 回應均以測試替身驗證。這些合成題與引導詞表有重疊，無法據此推估開放問題的召回率或真實模型品質。後續需用實際模型與獨立題集驗證，並由人審核思想歸因、譯意和安全性。

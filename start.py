@@ -56,9 +56,6 @@ def main():
     os.chdir(ROOT)
     if init_env(ROOT):
         print("已建立 .env。填入 OPENAI_API_KEY 後儲存，留空可用本機引導模式。")
-        if os.name == "nt" and not args.check_openai:
-            subprocess.Popen(["notepad.exe", str(ROOT / ".env")])
-            input("儲存後按 Enter 繼續，或直接按 Enter 略過。")
     python = prepare(ROOT)
     if args.check_openai:
         command = [str(python), "-m", "eval.check_openai"]

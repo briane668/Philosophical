@@ -82,6 +82,11 @@ async function init() {
   }
 }
 const locator = c => '《' + c.work + '》第 ' + c.locator.book + ' 卷 · 本版第 ' + c.locator.paragraph + ' 段';
+const wide = matchMedia('(min-width: 1040px)');
+wide.onchange = () => dialog.close();
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && dialog.open && !$('#preferences').open && wide.matches) dialog.close();
+});
 async function read(c) {
   $('#title').textContent = locator(c);
   $('#translation').textContent = c.ai_translation || '此段暫無譯意';
@@ -93,15 +98,25 @@ async function read(c) {
   const context = $('#context');
   context.textContent = '讀取中…';
   context.dataset.id = c.chunk_id;
-  dialog.showModal();
+  if (!dialog.open) {
+    if (wide.matches) dialog.show();
+    else dialog.showModal();
+  }
   dialog.scrollTop = 0;
   try {
     const source = await api('sources/' + encodeURIComponent(c.chunk_id));
     if (context.dataset.id !== c.chunk_id) return;
     context.replaceChildren();
     for (const row of [source.context[0], source, source.context[1]]) {
-      if (row) add(context, 'p', row.locator.paragraph + ' · ' + row.original_excerpt,
-                   row === source ? 'current' : '');
+      if (!row) continue;
+      const line = add(context, 'p', row.locator.paragraph + ' · ', row === source ? 'current' : '');
+      const start = row === source ? row.original_excerpt.indexOf(c.original_excerpt) : -1;
+      if (start < 0) line.append(row.original_excerpt);
+      else {
+        line.append(row.original_excerpt.slice(0, start));
+        add(line, 'mark', c.original_excerpt);
+        line.append(row.original_excerpt.slice(start + c.original_excerpt.length));
+      }
     }
   } catch {
     if (context.dataset.id === c.chunk_id) context.textContent = '上下文無法載入，請重新開啟。';
@@ -188,6 +203,7 @@ input.onkeydown = event => {
   }
 };
 $('#clear').onclick = () => {
+  dialog.close();
   active?.abort();
   active = null;
   historyTurns = [];
@@ -232,5 +248,5 @@ async function install() {
     $('#cacheState').textContent = '無法啟用離線快取，請確認使用 HTTPS 並允許網站儲存資料。';
   }
 }
-if (window.staticEdition) install();
+if (window.staticEdition && !window.desktopEdition) install();
 init();

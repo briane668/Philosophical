@@ -20,7 +20,15 @@ with sync_playwright() as p:
         expect(page.locator("#context .current")).to_contain_text("This reflection")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         expect(page.locator("#continue")).to_have_attribute("href", "/reader.html#8-1")
+        expect(page.locator("#context mark")).to_contain_text("throw away")
+        if width >= 1040:
+            panel = page.locator("#sourcePanel").bounding_box()
+            chat = page.locator("section").bounding_box()
+            assert chat["x"] + chat["width"] <= panel["x"]
+            page.locator("textarea").click()
+            expect(page.locator("#sourcePanel")).to_be_visible()
         page.keyboard.press("Escape")
+        expect(page.locator("#sourcePanel")).to_be_hidden()
         field = page.locator("textarea")
         field.fill("那該怎麼做？")
         field.press("Enter")
@@ -132,7 +140,7 @@ with sync_playwright() as p:
             urls.append(reader)
         for url in urls:
             page.goto(url)
-            expect(page.locator("#results button")).to_have_count(14)
+            expect(page.locator("#results button")).to_have_count(17)
             page.locator("#query").fill("焦慮")
             expect(page.locator("mark")).to_contain_text("future")
             page.get_by_role("button", name="小練習").click()

@@ -26,10 +26,36 @@ function add(parent, tag, text, className = '') {
   parent.append(element);
   return element;
 }
+class ApiError extends Error {}
+
 async function api(url, options) {
-  const response = await fetch('/api/' + url, options);
-  if (!response.ok) throw new Error(String(response.status));
-  return response.json();
+  let response;
+  try {
+    response = await fetch('/api/' + url, options);
+  } catch {
+    throw new ApiError('連線失敗，請確認服務仍在執行，並從 Codespaces 的連接埠 8000 重新開啟頁面。');
+  }
+  if (!response.ok) {
+    const hint = {
+      401: '請重新登入開發環境並開啟預覽。',
+      403: '請確認預覽存取權及雲端資料傳送同意。',
+      404: '服務路徑或模型已變更，請重新整理頁面。',
+      422: '訊息或歷史紀錄格式不符，請開啟新對話。',
+      429: '服務忙碌或提問過於頻繁，請稍後再試。',
+      502: '閘道無法取得正常回應，請確認後端仍在執行。',
+      503: '服務暫時無法使用。',
+      504: '閘道等待逾時，請先確認後端狀態。'
+    }[response.status] || '請檢查後端服務狀態。';
+    throw new ApiError('HTTP ' + response.status + ' · ' + hint);
+  }
+  if (response.headers.get('content-type')?.includes('text/html')) {
+    throw new ApiError('收到網頁而非對話資料，請重新登入並由連接埠 8000 開啟預覽。');
+  }
+  try {
+    return await response.json();
+  } catch {
+    throw new ApiError('無法解析服務回應，請確認前後端版本一致。');
+  }
 }
 async function init() {
   try {
@@ -121,9 +147,9 @@ $('form').onsubmit = async event => {
       {role:'assistant', content:response.trim()}].slice(-8);
   } catch (error) {
     if (active !== controller) return;
+    const reason = error instanceof ApiError ? error.message : '顯示回覆時發生錯誤，請重新整理頁面。';
     article.textContent = controller.signal.aborted ? '已停止等待。' :
-      error.message === '429' ? '提問次數過多，請稍等一分鐘。' :
-      '連線失敗，請重試。若有立即危險，請直接聯絡所在地緊急服務。';
+      reason + ' 若有立即危險，請直接聯絡所在地緊急服務。';
     input.value = message;
   } finally {
     if (active === controller) {

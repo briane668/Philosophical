@@ -98,6 +98,27 @@ with sync_playwright() as p:
         )
         page.locator("#clear").click()
         expect(page.locator("#consent")).not_to_be_checked()
+        page.unroute("**/api/chat")
+        for status, mime, expected in [
+            (403, "text/plain", "HTTP 403"),
+            (422, "application/json", "HTTP 422"),
+            (502, "text/html", "HTTP 502"),
+            (200, "text/html", "收到網頁"),
+            (200, "application/json", "無法解析"),
+        ]:
+            page.route(
+                "**/api/chat",
+                lambda route, request, code=status, kind=mime: route.fulfill(
+                    status=code, content_type=kind, body="private diagnostic"
+                ),
+            )
+            page.locator("#consent").check()
+            field.fill("對未來感到焦慮，怎麼辦？")
+            field.press("Enter")
+            expect(page.locator("#log")).to_contain_text(expected)
+            expect(page.locator("#log")).not_to_contain_text("private diagnostic")
+            page.unroute("**/api/chat")
+            page.locator("#clear").click()
         page.close()
         print(width, "ok")
     browser.close()

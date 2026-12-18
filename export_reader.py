@@ -3,7 +3,8 @@
 import json
 from pathlib import Path
 
-from embed_and_index import build
+from backend import safety, text_rules
+from embed_and_index import PROFILE, build
 from parse_epub import MANIFEST, ROOT
 
 
@@ -19,6 +20,22 @@ def render():
         "edition": MANIFEST["edition"],
         "url": MANIFEST["source_url"],
         "rows": rows,
+        "priority": list(index),
+        "bio": PROFILE["bio"],
+        "source": {
+            k: MANIFEST[k] for k in ("author", "translator", "work", "edition_id")
+        },
+        "prompt": text_rules.PROMPT,
+        "support": safety.SUPPORT,
+        "medical": safety.MEDICAL,
+        "rules": {
+            k: getattr(safety, k).pattern
+            for k in ("DANGER", "MED", "UNTRUSTED", "INTENT", "INVALID")
+        }
+        | {
+            "FOLLOW": text_rules.FOLLOW.pattern,
+            "OFF_TOPIC": text_rules.OFF_TOPIC.pattern,
+        },
     }
     return (
         "const library = "

@@ -29,6 +29,9 @@ function add(parent, tag, text, className = '') {
 class ApiError extends Error {}
 
 async function api(url, options) {
+  if (url.startsWith('sources/local-')) return device.source(url.slice(8));
+  if (url === 'chat' && (window.staticEdition || picker.value === 'personal'))
+    return device.chat(JSON.parse(options.body), options.signal);
   let response;
   try {
     response = await fetch('/api/' + url, options);
@@ -59,7 +62,9 @@ async function api(url, options) {
 }
 async function init() {
   try {
-    const [health, profiles, options] = await Promise.all([api('health'), api('philosophers'), api('models')]);
+    const [health, profiles, options] = window.staticEdition ?
+      [{status:'ok'},[{bio:library.bio}],[{id:'guided',name:'本機引導',status:'baseline',available:true}]] :
+      await Promise.all([api('health'), api('philosophers'), api('models')]);
     $('#bio').textContent = profiles[0].bio;
     available = health.status === 'ok';
     models = options;
@@ -83,7 +88,7 @@ async function read(c) {
   $('#excerpt').textContent = c.original_excerpt;
   $('#edition').textContent = c.author + ' · ' + c.translator + ' 英譯 · ' + c.edition;
   $('#link').href = c.source_url;
-  $('#continue').href = '/reader.html#' + c.locator.book + '-' + c.locator.paragraph;
+  $('#continue').href = (window.staticEdition ? 'reader.html#' : '/reader.html#') + c.locator.book + '-' + c.locator.paragraph;
   $('details').open = false;
   const context = $('#context');
   context.textContent = '讀取中…';
@@ -103,6 +108,7 @@ async function read(c) {
   }
 }
 function update() {
+  $('#settings').disabled = Boolean(active);
   picker.disabled = !ready || Boolean(active);
   consent.disabled = Boolean(active);
   const allowed = $('#permission').hidden || consent.checked;
@@ -201,4 +207,30 @@ for (const button of document.querySelectorAll('#ideas button')) {
     $('form').requestSubmit();
   };
 }
+function personalModel(enabled) {
+  $('#clear').click();
+  models = models.filter(m => m.id !== 'personal');
+  picker.querySelector('[value="personal"]')?.remove();
+  if (enabled) {
+    models.push({id:'personal',cloud:true});
+    add(picker,'option','個人金鑰 · gpt-4o-mini').value = 'personal';
+  }
+  picker.value = enabled ? 'personal' : 'guided';
+  selectModel();
+}
+async function install() {
+  $('#installation').hidden = false;
+  const manifest = document.createElement('link');
+  manifest.rel = 'manifest';
+  manifest.href = 'manifest.webmanifest';
+  document.head.append(manifest);
+  try {
+    await navigator.serviceWorker.register('./sw.js');
+    await navigator.serviceWorker.ready;
+    $('#cacheState').textContent = '離線閱讀與本機引導已就緒。';
+  } catch {
+    $('#cacheState').textContent = '無法啟用離線快取，請確認使用 HTTPS 並允許網站儲存資料。';
+  }
+}
+if (window.staticEdition) install();
 init();

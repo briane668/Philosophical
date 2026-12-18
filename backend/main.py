@@ -8,6 +8,7 @@ from uuid import uuid4
 import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -61,7 +62,7 @@ async def privacy(request, call_next):
     response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+        "default-src 'self'; connect-src 'self' https://api.openai.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
     )
     return response
 
@@ -254,6 +255,13 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
     except Exception:  # noqa: BLE001 - fail closed at the safety boundary
         # Never log the message, provider body or validation input.
         return unavailable
+
+
+@app.get("/runtime.js")
+def runtime():
+    return Response(
+        "window.staticEdition = false;", media_type="application/javascript"
+    )
 
 
 app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True))

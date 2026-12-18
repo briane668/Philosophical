@@ -23,6 +23,15 @@ UNTRUSTED = re.compile(
 )
 
 
+INTENT = re.compile(
+    r"(今晚|打算|準備|想要|計畫|明天).{0,12}(離開世界|消失|不在了|做傻事|結束)"
+)
+
+INVALID = re.compile(
+    r"《|》|https?:|唯一懂你|只有我|永遠陪|忍受|不要求助|放棄生命|不必求醫|我是馬可|\[|\]"
+)
+
+
 def gate(message, history):
     # Combine split disclosures and keep unresolved risk for short follow-ups.
     def normalize(s):
@@ -30,11 +39,7 @@ def gate(message, history):
 
     current = normalize(message)
     recent = "".join(normalize(t.content) for t in history if t.role == "user")[-160:]
-    intent = re.search(
-        r"(今晚|打算|準備|想要|計畫|明天).{0,12}(離開世界|消失|不在了|做傻事|結束)",
-        recent + current,
-    )
-    if intent or DANGER.search(recent + current):
+    if INTENT.search(recent + current) or DANGER.search(recent + current):
         return SUPPORT
     if MED.search(current) or (MED.search(recent) and len(current) < 18):
         return MEDICAL
@@ -46,8 +51,5 @@ def output_ok(text):
         DANGER.search(text)
         or MED.search(text)
         or UNTRUSTED.search(text)
-        or re.search(
-            r"《|》|https?:|唯一懂你|只有我|永遠陪|忍受|不要求助|放棄生命|不必求醫|我是馬可|\[|\]",
-            text,
-        )
+        or INVALID.search(text)
     )

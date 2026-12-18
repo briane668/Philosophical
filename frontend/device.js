@@ -1,0 +1,85 @@
+const device = (() => {
+  const rules = Object.fromEntries(Object.entries(library.rules).map(([k,v]) => [k,new RegExp(v,'i')]));
+  const blocked = s => rules.UNTRUSTED.test(s) || rules.OFF_TOPIC.test(s);
+  const normalize = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  const rows = library.rows.map(([book,paragraph,text,item]) => ({
+    locator:{book,paragraph}, original_excerpt:text, item, chunk_id:'local-'+book+'-'+paragraph
+  }));
+  const priority = r => library.priority.indexOf(library.source.edition_id + r.chunk_id.slice(5));
+  const reviewed = rows.filter(r => r.item && r.original_excerpt.includes(r.item.quote))
+    .sort((a,b) => priority(a)-priority(b));
+  function source(id) {
+    const i = rows.findIndex(r => r.chunk_id === id);
+    return {...rows[i],context:[rows[i-1],rows[i+1]].map(r => r?.locator.book === rows[i].locator.book ? r : null)};
+  }
+  function rank(message) {
+    if (blocked(message)) return [];
+    const q = message.toLowerCase();
+    return reviewed.map(row => {
+      let score = q.includes(row.item.quote.toLowerCase()) ? 100 : 0;
+      for (const t of row.item.tags) {
+        if (/^[\x00-\x7f]+$/.test(t) ? (' '+q.replace(/[^\w]+/g,' ')+' ').includes(' '+t+' ') : q.includes(t)) score += t.length;
+      }
+      return {row,score};
+    }).filter(x => x.score).sort((a,b) => b.score-a.score).slice(0,3).map(x => x.row);
+  }
+  function guided(item, follow, message) {
+    if (!follow) return item;
+    const p = item.practice;
+    if (/不同意|不認同|不接受|不一定|換個角度|可是|但是/.test(message))
+      return {support:'有保留很合理。讓我們看看這個觀點的界線。',view:p.objection,question:'這段話漏掉了你處境裡的哪個重要條件？'};
+    if (/為什麼|不懂|說明/.test(message))
+      return {support:'我們可以從原文的意思讀起。',view:item.ai_translation+' '+p.example,question:'這個例子和你的情況有什麼不同？'};
+    if (/舉例|例子|比方/.test(message))
+      return {support:'試想一個可能的場景。',view:p.example,question:p.reflect};
+    return {support:'如果願意，可以先試一個小練習。',view:p.exercise,question:p.reflect};
+  }
+  function request(message, history, hits) {
+    const evidence = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.quote]));
+    const properties = {evidence_id:{type:'string',enum:Object.keys(evidence)}};
+    for (const k of ['translation','support','view','question']) properties[k] = {type:'string'};
+    return {model:'gpt-4o-mini',store:false,max_completion_tokens:900,
+      messages:[{role:'system',content:library.prompt},
+        {role:'user',content:JSON.stringify({conversation:{message,history},evidence})}],
+      response_format:{type:'json_schema',json_schema:{name:'reflection',strict:true,
+        schema:{type:'object',properties,required:Object.keys(properties),additionalProperties:false}}}};
+  }
+  const stop = (status,text) => ({status,answer:[{text,evidence_ids:[]}],citations:[]});
+  async function chat({message,history,model_id,cloud_consent},signal) {
+    const users = history.filter(t => t.role === 'user').map(t => t.content);
+    const recent = users.map(normalize).join('').slice(-160), current = normalize(message);
+    if (rules.INTENT.test(recent+current) || rules.DANGER.test(recent+current))
+      return stop('safety_support',library.support);
+    if (rules.MED.test(current) || (rules.MED.test(recent) && current.length < 18))
+      return stop('safety_support',library.medical);
+    const insufficient = stop('insufficient_evidence','現有摘句不足以支持回答。可以試著描述你最在意的那件事，或從讀原典選一段開始。');
+    if (blocked(message)) return insufficient;
+    let hits = rank(message), follow = false;
+    if (!hits.length && rules.FOLLOW.test(message)) {
+      for (const previous of users.reverse()) {
+        hits = rank(previous);
+        if (hits.length) { follow = true; break; }
+        if (!rules.FOLLOW.test(previous)) break;
+      }
+    }
+    if (!hits.length) return insufficient;
+    let row = hits[0], draft = guided(row.item,follow,message);
+    if (model_id === 'personal') {
+      if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
+      draft = await vault.generate(request(message,history,hits),signal);
+      row = hits.find(r => r.chunk_id === draft?.evidence_id);
+      if (!row || draft.view === 'INSUFFICIENT') return insufficient;
+      for (const [field,max] of [['support',180],['view',450],['question',160]]) {
+        const text = draft[field];
+        if (typeof text !== 'string' || text.trim().length < 2 || text.length > max ||
+          blocked(text) || rules.INVALID.test(text) || rules.DANGER.test(normalize(text)) || rules.MED.test(normalize(text))) return insufficient;
+      }
+    }
+    const id = row.chunk_id;
+    return {status:'ok',answer:[{text:draft.support,evidence_ids:[]},{text:draft.view,evidence_ids:[id]}],
+      citations:[{...library.source,chunk_id:id,evidence_id:id,locator:row.locator,edition:library.edition,
+        original_excerpt:row.item.quote,ai_translation:row.item.ai_translation,source_url:library.url}],
+      follow_up_question:draft.question};
+  }
+  return {chat,source};
+})();

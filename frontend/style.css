@@ -80,3 +80,10 @@ nav a{text-decoration:none}
 .followups{flex-wrap:wrap;gap:7px}
 .followups button{padding:5px 12px;color:var(--gold)}
 @media(max-width:460px){nav{gap:8px}#clear{padding:6px}.brand{letter-spacing:0;gap:4px}.brand svg{width:25px}}
+#done{float:right}
+#preferences p,#preferences label:not([hidden]),#state{display:block;margin:12px 0}
+#preferences input[type=password]{display:block;width:100%;background:#111312;color:inherit;font:inherit;padding:8px;border:1px solid #63533b;border-radius:8px}
+#preferences #use{color:#111312;background:var(--gold)}
+#feedback{color:#ffc5a2}
+@media(max-width:460px){header{padding:0 3%}#settings{padding:6px}nav{gap:6px}}
+@media(max-width:360px){.brand svg{display:none}}

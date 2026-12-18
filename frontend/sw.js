@@ -1,0 +1,20 @@
+const scope = self.registration.scope;
+const prefix = 'agora:' + scope + ':';
+const version = prefix + '1';
+const assets = ['index.html','style.css','runtime.js','reader-data.js','device.js','vault.js','app.js',
+  'reader.html','reader.css','reader.js','marcus.png','manifest.webmanifest','icon-192.png','icon-512.png']
+  .map(file => new URL(file, scope).href);
+self.oninstall = event => event.waitUntil(caches.open(version).then(cache => cache.addAll(assets)));
+self.onactivate = event => event.waitUntil((async () => {
+  for (const key of await caches.keys()) {
+    if (key.startsWith(prefix) && key !== version) await caches.delete(key);
+  }
+  await self.clients.claim();
+})());
+self.onfetch = event => {
+  const request = event.request;
+  const url = request.url === scope ? assets[0] : request.url;
+  if (request.method === 'GET' && assets.includes(url)) {
+    event.respondWith(caches.open(version).then(async cache => (await cache.match(url)) || fetch(request)));
+  }
+};

@@ -1,17 +1,25 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openai.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>哲人殿堂 · Philosophers’ Agora</title>
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+<link rel="stylesheet" href="style.css"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111312">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="runtime.js" defer></script>
+<script src="reader-data.js" defer></script>
+<script src="device.js" defer></script>
+<script src="vault.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12 18 4l16 8H2zm3 3h26M5 29h26M2 32h32M8 16v11m6-11v11m8-11v11m6-11v11"/></svg>哲人殿堂<span>PHILOSOPHERS’ AGORA</span></div>
-<nav><a href="/reader.html" target="_blank" rel="noopener">讀原典 ↗</a><button id="clear">＋　新對話</button></nav></header>
+<nav><button id="settings">設定</button><a href="reader.html" target="_blank" rel="noopener">讀原典 ↗</a><button id="clear">新對話</button></nav></header>
 <main>
 <aside>
 <div class="eyebrow">選擇哲人</div>
-<button id="select" aria-pressed="true"><img src="/marcus.png" alt="馬可・奧理略半身像，AI 插畫">
+<button id="select" aria-pressed="true"><img src="marcus.png" alt="馬可・奧理略半身像，AI 插畫">
 <span><strong>馬可・奧理略</strong><small>Marcus Aurelius</small><em>斯多葛學派</em></span></button>
 <p id="bio"></p>
 <footer>公元 121 – 180　 ·　AI 插畫</footer>
@@ -51,5 +59,19 @@
 <details><summary>閱讀完整段落與前後文</summary><div id="context" lang="en"></div></details>
 <p><a id="continue" target="_blank" rel="noopener">從這一段繼續閱讀 ↗</a></p>
 <a id="link" target="_blank" rel="noopener noreferrer">前往 Standard Ebooks 版本頁 ↗</a>
+</dialog>
+<dialog id="preferences" aria-labelledby="settingsTitle">
+<button id="done">關閉</button><div class="eyebrow">個人設定</div>
+<h2 id="settingsTitle">我的 OpenAI 金鑰</h2>
+<p>可不填，繼續使用本機引導。使用個人金鑰時，瀏覽器會直接連到 OpenAI，費用由你的帳戶負擔。只在可信任的私人裝置與網站使用。</p>
+<label id="entry">API Key<input id="secret" type="password" autocomplete="off" spellcheck="false" placeholder="貼上自己的金鑰"></label>
+<label id="remember"><input id="persist" type="checkbox"> 用密碼加密保存在此裝置</label>
+<label id="password" hidden>解鎖密碼（至少 12 字元）<input id="phrase" type="password" autocomplete="off"></label>
+<small id="state"></small>
+<p role="status" id="feedback"></p>
+<button id="use"></button> <button id="forget">刪除已存金鑰</button>
+<div id="installation" hidden><h3>安裝到手機</h3>
+<p>iPhone 用 Safari 分享 → 加入主畫面。Android 用 Chrome 選單 → 安裝應用程式或加到主畫面。安裝後連網開啟一次。</p>
+<small id="cacheState"></small></div>
 </dialog>
 </body></html>

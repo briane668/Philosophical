@@ -63,6 +63,10 @@ async def check(paid=False):
         "結果",
         result["status"],
     )
+    if trace["stage"] in ("ok", "model_abstained", "validation"):
+        print("OpenAI 已回覆。")
+    if trace["stage"] == "model_abstained":
+        print("模型判定原典依據不足，未產生可引用的回答。金鑰已通過本次請求。")
     if result["status"] != "ok":
         if "http_status" in trace:
             code = trace["http_status"]

@@ -68,3 +68,27 @@ class ProbeTests(unittest.IsolatedAsyncioTestCase):
         ):
             self.assertEqual(await probe.check(True), 1)
         self.assertIn("validation", output.getvalue())
+
+    async def test_comparison_and_abstention(self):
+        from backend.dialogue import Draft
+
+        output = io.StringIO()
+
+        async def abstain(request, evidence, follow):
+            self.assertEqual(
+                [key.split("20260521-")[-1] for key in evidence], ["8-1", "3-4"]
+            )
+            return Draft(
+                evidence_id=next(iter(evidence)),
+                support="理解你的困難",
+                view="INSUFFICIENT",
+                question="你願意嗎？",
+            )
+
+        with (
+            redirect_stdout(output),
+            patch.object(probe.cloud.OpenAI, "generate", side_effect=abstain),
+        ):
+            self.assertEqual(await probe.check(True), 1)
+        self.assertIn("OpenAI 已回覆", output.getvalue())
+        self.assertIn("insufficient_evidence", output.getvalue())

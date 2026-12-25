@@ -29,6 +29,10 @@
 
 ## 任務進度
 
+### 書桌（2026-12-25 初版，待使用者試用）
+
+`frontend/desk.html`、`desk.js`、`desk-core.js` 提供決定紀錄與回顧、今日一段、七日練習、引文卡片及備份。資料存在 localStorage，寫入前重讀並驗證，損壞時不覆寫。安全規則沿用 `device.js`。測試為 `tests/desk.py`。產品假設是決定紀錄能讓人回來，先看試用者 30 天後是否回顧，再投入更多功能。
+
 ### P0-1　辨識否定、立場及求助意圖（2026-12-25 完成初版）
 
 - 共用案例在 `eval/stance.json`，由 `tests/test_stance.py` 與 `tests/desktop_browser.py` 分別驗證 Python 與瀏覽器。
@@ -56,6 +60,10 @@
 
 短追問目前回查近期使用者文字，未必能找回模型實際採用的段落。建議在記憶體保留已驗證的證據 ID 和待檢驗主張。「挑戰我的想法」沿用上一輪實際依據，遇到新證據可修正立場，換題則重新檢索。新對話或切換模型應清空狀態。
 
+## 模型使用紀錄
+
+每次付費呼叫或評測後，更新 [模型使用與評測紀錄](docs/MODEL_LOG.md) 並保存逐題輸出。
+
 ## 不需付費的驗證方式
 
 在專案根目錄執行。單元測試需使用安裝了 requirements.txt 的 Python 環境。瀏覽器測試另需 Playwright 和 Chromium。
@@ -67,6 +75,7 @@ python -m unittest discover -s tests
 # 先關閉 8765 的電腦版，測試會自行啟動
 python tests/desktop_browser.py
 python tests/mobile.py
+python tests/desk.py
 # 另開終端機維持本機引導服務運行於 8000，再執行
 python tests/browser.py
 ```

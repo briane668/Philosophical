@@ -15,7 +15,7 @@ TYPES = {
     ".png": "image/png",
 }
 FILES = frozenset(
-    "index.html reader.html app.js device.js vault.js reader-data.js reader.js "
+    "index.html reader.html desk.html desk.css desk.js desk-core.js app.js device.js vault.js reader-data.js reader.js "
     "notes.css notes.js style.css reader.css marcus.png icon-192.png".split()
 )
 

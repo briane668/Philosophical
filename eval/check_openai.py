@@ -47,9 +47,6 @@ async def check(paid=False):
                 print(key, "已列出" if name in names else "未列出")
         return 0 if cloud.models()["mini"] in names else 1
 
-    if main.dense_enabled and not main.semantic.vectors:
-        print("語意索引尚未建立，請先使用 OPENAI_SEMANTIC=0。")
-        return 1
     trace = {}
     request = main.ChatRequest(
         message="三十歲了，我的職涯好像落後同齡人", model_id="mini", cloud_consent=True

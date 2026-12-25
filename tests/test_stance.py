@@ -46,7 +46,8 @@ class StanceTests(unittest.IsolatedAsyncioTestCase):
                     question="然後呢？",
                 )
 
-        request = main.ChatRequest(message="我該搬去台中嗎")
+        # Shares no word with any passage note, so nothing is retrieved.
+        request = main.ChatRequest(message="高鐵末班車幾點")
         with patch.object(main, "resolve", return_value=Engine()):
             result = await main.run_dialogue(request, limiter=None)
         self.assertEqual(len(seen[0]), 3)

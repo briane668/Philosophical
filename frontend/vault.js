@@ -81,22 +81,25 @@ const vault = (() => {
       busy = false;
     }
   };
-  return {
-    async generate(body, signal) {
-      if (!key || !secure) throw new ApiError('請先在設定載入個人金鑰。');
-      try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-          method:'POST', credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'no-referrer',
-          headers:{Authorization:'Bearer ' + key,'Content-Type':'application/json'}, body:JSON.stringify(body), signal
-        });
-        if (!response.ok) throw new ApiError(({401:'請確認個人金鑰是否有效。',429:'請檢查額度或稍後再試。'})[response.status]
-          || 'OpenAI 無法完成請求，HTTP ' + response.status);
-        const result = await response.json();
-        return JSON.parse(result.choices[0].message.content);
-      } catch (e) {
-        if (e instanceof ApiError) throw e;
-        throw new ApiError('未能取得 OpenAI 回覆，請檢查網路或切回本機引導。');
-      }
+  async function send(endpoint, body, signal, read) {
+    if (!key || !secure) throw new ApiError('請先在設定載入個人金鑰。');
+    try {
+      const response = await fetch('https://api.openai.com/v1/' + endpoint, {
+        method:'POST', credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'no-referrer',
+        headers:{Authorization:'Bearer ' + key,'Content-Type':'application/json'}, body:JSON.stringify(body), signal
+      });
+      if (!response.ok) throw new ApiError(({401:'請確認個人金鑰是否有效。',429:'請檢查額度或稍後再試。'})[response.status]
+        || 'OpenAI 無法完成請求，HTTP ' + response.status);
+      return read(await response.json());
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw new ApiError('未能取得 OpenAI 回覆，請檢查網路或切回本機引導。');
     }
+  }
+  return {
+    generate: (body, signal) =>
+      send('chat/completions', body, signal, r => JSON.parse(r.choices[0].message.content)),
+    embed: ({model, dim}, text, signal) =>
+      send('embeddings', {model, input:[text], dimensions:dim}, signal, r => r.data[0].embedding)
   };
 })();

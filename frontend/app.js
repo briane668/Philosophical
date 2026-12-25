@@ -157,7 +157,7 @@ $('form').onsubmit = async event => {
     if (active !== controller) return;
     article.replaceChildren();
     add(article, 'small', result.status === 'ok' ? '馬可・奧理略　·　AI 哲學詮釋' :
-      ({safety_support:'安全支持', insufficient_evidence:'原典依據不足', unavailable:'服務暫時無法使用'})[result.status]);
+      ({safety_support:'安全支持', listening:'先聽你說', insufficient_evidence:'原典依據不足', unavailable:'服務暫時無法使用'})[result.status]);
     for (const part of result.answer) {
       add(article, 'p', part.text);
       for (const c of result.citations.filter(c => part.evidence_ids.includes(c.evidence_id))) {
@@ -232,7 +232,7 @@ function personalModel(enabled) {
   picker.querySelector('[value="personal"]')?.remove();
   if (enabled) {
     models.push({id:'personal',cloud:true});
-    add(picker,'option','個人金鑰 · gpt-4o-mini').value = 'personal';
+    add(picker,'option','個人金鑰 · gpt-6-luna').value = 'personal';
   }
   picker.value = enabled ? 'personal' : 'guided';
   selectModel();

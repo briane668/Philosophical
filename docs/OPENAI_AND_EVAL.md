@@ -34,7 +34,7 @@ python -m eval.benchmark
 
 1. 使用獨立的 OpenAI API 專案，確認 API 計費、可用模型與預算提醒。提醒未必會自動阻止超支。ChatGPT 訂閱與 API 分開計費。
 2. 在 Codex 雲端環境的 Secrets 新增 OPENAI_API_KEY，限定目標 api.openai.com，並在網路白名單保留原有網域及加入 api.openai.com。確認執行期間也可使用。另設一般環境變數 ENABLE_OPENAI=1。若在自己的電腦上開發，使用伺服器環境變數或根目錄未追蹤的 .env。不要在聊天、指令歷史、Git 或前端放金鑰。不要以空白 .env 覆蓋現有設定。
-3. 先保留 OPENAI_SEMANTIC=0。重啟服務後 GET /api/models 可查看選項。mini 與 quality 分別由 OPENAI_MINI_MODEL 和 OPENAI_QUALITY_MODEL 指定，預設 gpt-4o-mini 和 gpt-4.1。清空其中一個模型名稱即可停用該項。選單只表示已設定，尚不能證明金鑰、額度或型號可用。
+3. 先保留 OPENAI_SEMANTIC=0。重啟服務後 GET /api/models 可查看選項。mini 與 quality 分別由 OPENAI_MINI_MODEL 和 OPENAI_QUALITY_MODEL 指定，預設 gpt-6-luna 和 gpt-6.1-terra。清空其中一個模型名稱即可停用該項。選單只表示已設定，尚不能證明金鑰、額度或型號可用。
 4. 選擇 OpenAI 並同意傳送資料後，問題、最多八則歷史訊息和最多五項英文摘句會送往 OpenAI Chat Completions。結構化回覆上限 900 completion tokens。伺服器設定 store=false，供應商仍可能依[資料政策](https://platform.openai.com/docs/guides/your-data)保留資料，請先確認。切換模型與新對話會清除頁面歷史和同意勾選。API 直接呼叫需提供 model_id 與布林值 cloud_consent=true。雲端同意只用於資料傳送，無法代替身分認證；目前僅供受信任的本機使用，不要公開服務。
 5. 正常提問最多一次生成，結構錯誤、逾時或無法呼叫回報 unavailable，缺證或引文無效回報 insufficient_evidence。停止等待不保證停止供應商計費。無自動重試或跨供應商轉送。危機分流在檢索與模型請求之前。
 

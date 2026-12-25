@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = 'agora:' + scope + ':';
-const version = prefix + '4';
+const version = prefix + '5';
 const assets = ['index.html','notes.js','notes.css','style.css','runtime.js','reader-data.js','device.js','vault.js','app.js',
   'reader.html','reader.css','reader.js','marcus.png','manifest.webmanifest','icon-192.png','icon-512.png']
   .map(file => new URL(file, scope).href);

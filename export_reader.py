@@ -26,6 +26,8 @@ def render():
             k: MANIFEST[k] for k in ("author", "translator", "work", "edition_id")
         },
         "prompt": text_rules.PROMPT,
+        "core": list(text_rules.CORE),
+        "listen": [text_rules.LISTEN_FIRST, text_rules.LISTEN_AGAIN],
         "support": safety.SUPPORT,
         "medical": safety.MEDICAL,
         "rules": {
@@ -34,6 +36,8 @@ def render():
         }
         | {
             "FOLLOW": text_rules.FOLLOW.pattern,
+            "LISTEN": text_rules.LISTEN.pattern,
+            "APPROVAL": text_rules.APPROVAL.pattern,
             "OFF_TOPIC": text_rules.OFF_TOPIC.pattern,
         },
     }

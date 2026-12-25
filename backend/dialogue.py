@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from embed_and_index import MANIFEST, PROFILE
 
 from .safety import UNTRUSTED, output_ok
-from .text_rules import FOLLOW, OFF_TOPIC, PROMPT
+from .text_rules import APPROVAL, FOLLOW, OFF_TOPIC, PROMPT
 
 
 def blocked(query):
@@ -18,9 +18,12 @@ def blocked(query):
 
 def inquiry(query, item):
     lens = item.get("inquiry")
-    if lens and re.search(lens["pattern"], query):
-        return lens
-    return None
+    if not lens or not re.search(lens["pattern"], query):
+        return None
+    declined = lens.get("declined")
+    if declined and re.search(declined["pattern"], query):
+        return {**lens, **declined}
+    return lens
 
 
 def retrieve(message, history, index):
@@ -50,16 +53,18 @@ def retrieve(message, history, index):
         return sorted(scores, key=lambda k: (priorities.get(k, 1000), -scores[k]))[:3]
 
     hits = rank(message)
-    if hits or not FOLLOW.search(message) or blocked(message):
+    # A bare request for approval refers to the claim made earlier.
+    approval = len(hits) == 1 and APPROVAL.search(message)
+    if blocked(message) or not (approval or (not hits and FOLLOW.search(message))):
         return hits, False
     for turn in reversed(history):
         if turn.role == "user":
-            hits = rank(turn.content)
-            if hits:
-                return hits, True
-            if not FOLLOW.search(turn.content):
+            previous = rank(turn.content)
+            if previous and previous != hits:
+                return previous, True
+            if not previous and not FOLLOW.search(turn.content):
                 break
-    return [], False
+    return hits, False
 
 
 class Draft(BaseModel):
@@ -86,6 +91,10 @@ class Guided:
         elif follow and request.message.startswith("挑戰我的想法"):
             support = "讓我們把這個想法放到另一種情況下試試。"
             view = "這段話提供了一個尺度。" + item["ai_translation"]
+            question = item["challenge"]
+        elif follow and APPROVAL.search(request.message):
+            support = "我先不急著判你對或錯，回到你剛才說的事。"
+            view = "馬可給自己留過這樣一句提醒。" + item["ai_translation"]
             question = item["challenge"]
         elif follow:
             practice = item["practice"]

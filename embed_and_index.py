@@ -27,6 +27,8 @@ def build(profile=PROFILE):
             quote = ". ".join(text.split(". ")[:2]).rstrip(".") + "."
         elif location == "12-20":
             quote = text.split(" For")[0]
+        elif location == "8-34":
+            quote = text.split("; and no one")[0]
         if not quote or quote not in text:
             raise ValueError(key)
         index[key] = {

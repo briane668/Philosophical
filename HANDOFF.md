@@ -22,16 +22,22 @@
 
 ## 修改前先分清兩條對話路徑
 
-- **桌面優先**。Windows 雙擊 `desktop.bat`，其他系統執行 `python3 desktop.py`，開啟 http://127.0.0.1:8765/ 。只需 Python 3.12，不讀取 .env。`frontend/app.js` 管理最近八則訊息、同意狀態與引用。桌面版及個人金鑰模式走 `frontend/device.js`，從 19 段精選摘句取最多三個候選。本機引導使用預寫內容。個人金鑰模式由 `frontend/vault.js` 直連 OpenAI。
+- **桌面優先**。Windows 雙擊 `desktop.bat`，其他系統執行 `python3 desktop.py`，開啟 http://127.0.0.1:8765/ 。只需 Python 3.12，不讀取 .env。`frontend/app.js` 管理最近八則訊息、同意狀態與引用。桌面版及個人金鑰模式走 `frontend/device.js`，從 21 段精選摘句取最多三個候選。本機引導使用預寫內容。個人金鑰模式由 `frontend/vault.js` 直連 OpenAI。
 - **FastAPI**。執行 `python3 start.py`，開啟 http://127.0.0.1:8000/ 。`backend/main.py` 負責安全分流及整合候選，`backend/dialogue.py` 負責排序、引導、生成資料和引用驗證。伺服器生成模式可合併 `backend/search.py` 的全文 BM25 與選用的 `backend/semantic.py` 向量檢索，最多五個候選。只改後端不會改到桌面版。
-- **共用資料**。`data/marcus.json` 與 `backend/text_rules.py` 定義角色和提示詞。`data/inquiry.json` 描述待檢驗前提，目前涵蓋報復、欺瞞、推測動機、外在肯定和要求背書。`data/readings.tsv`、`practice.tsv`、`challenges.tsv` 位於 data 目錄，由 `embed_and_index.py` 依版本、卷、段組裝。共 525 段原文，19 段有精選引導。
+- **共用資料**。`data/marcus.json` 與 `backend/text_rules.py` 定義角色和提示詞。`data/inquiry.json` 描述待檢驗前提，目前涵蓋報復、欺瞞、推測動機、外在肯定和要求背書。`data/readings.tsv`、`practice.tsv`、`challenges.tsv` 位於 data 目錄，由 `embed_and_index.py` 依版本、卷、段組裝。共 525 段原文，21 段有精選引導。
 - **安全與隱私**。先執行危機及醫療分流，再進檢索。無依據時回報不足，不編造引文。原文、譯意及現代詮釋要分開。引用採 George Long 英譯本的本版段序，未必對應其他版的節號。公開發布前仍需確認所在地權利。切勿提交金鑰、.env 或私人對話。金鑰僅在使用者主動設定後使用，避免將設定金鑰當成開發前提。
 
-## 建議下一輪任務（待實作）
+## 任務進度
 
-### P0-1　辨識否定、立場及求助意圖
+### P0-1　辨識否定、立場及求助意圖（2026-12-25 完成初版）
 
-目前規則命中時優先於主題詞，容易把提及某個行為誤認成贊成它。先用以下情境建立 Python 與桌面版共用案例，記錄應選的證據及應避免的推論。再調整排序和引導分支。保留原句，避免簡單刪去否定詞。
+- 共用案例在 `eval/stance.json`，由 `tests/test_stance.py` 與 `tests/desktop_browser.py` 分別驗證 Python 與瀏覽器。
+- `data/inquiry.json` 的 `declined` 處理「不想報復」「不想說謊」。只說難過時回傳 `listening`，不附引用、不呼叫模型。只求認同時回到前文爭點。
+- 新增 8-34（責任與取捨）與 6-39（家人）。生成模式查無候選時，提供 `text_rules.CORE` 三段讓模型選用或棄答。
+- 提示詞 v5，預設模型改為 gpt-6-luna。以少量題目人工看過，尚未盲測，也未與 ChatGPT 比較。
+- 仍靠規則判斷，反諷、雙重否定與未列出的說法可能誤判。
+
+原始驗收情境如下。
 
 | 使用者輸入 | 驗收重點 |
 | --- | --- |

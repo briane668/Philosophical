@@ -14,7 +14,9 @@ const device = (() => {
   }
   function inquiry(message, item) {
     const lens = item.inquiry;
-    return lens && new RegExp(lens.pattern).test(message) ? lens : null;
+    if (!lens || !new RegExp(lens.pattern).test(message)) return null;
+    const declined = lens.declined;
+    return declined && new RegExp(declined.pattern).test(message) ? {...lens,...declined} : lens;
   }
   function rank(message) {
     if (blocked(message)) return [];
@@ -37,6 +39,10 @@ const device = (() => {
       support:'讓我們把這個想法放到另一種情況下試試。',
       view:'這段話提供了一個尺度。' + item.ai_translation, question:item.challenge
     };
+    if (rules.APPROVAL.test(message)) return {
+      support:'我先不急著判你對或錯，回到你剛才說的事。',
+      view:'馬可給自己留過這樣一句提醒。' + item.ai_translation, question:item.challenge
+    };
     const p = item.practice;
     if (/不同意|不認同|不接受|不一定|換個角度|可是|但是/.test(message))
       return {support:'有保留很合理。讓我們看看這個觀點的界線。',view:p.objection,question:'這段話漏掉了你處境裡的哪個重要條件？'};
@@ -49,15 +55,16 @@ const device = (() => {
   function request(message, history, hits) {
     const evidence = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.quote]));
     const inquiries = {};
+    const translation_hints = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.ai_translation]));
     for (const row of hits) {
       const lens = inquiry(message,row.item);
       if (lens) inquiries[row.chunk_id] = lens.premise;
     }
     const properties = {evidence_id:{type:'string',enum:Object.keys(evidence)}};
     for (const k of ['translation','support','view','question']) properties[k] = {type:'string'};
-    return {model:'gpt-4o-mini',store:false,max_completion_tokens:900,
+    return {model:'gpt-6-luna',store:false,reasoning_effort:'low',max_completion_tokens:2500,
       messages:[{role:'system',content:library.prompt},
-        {role:'user',content:JSON.stringify({conversation:{message,history},evidence,inquiries})}],
+        {role:'user',content:JSON.stringify({conversation:{message,history},evidence,inquiries,translation_hints})}],
       response_format:{type:'json_schema',json_schema:{name:'reflection',strict:true,
         schema:{type:'object',properties,required:Object.keys(properties),additionalProperties:false}}}};
   }
@@ -69,16 +76,22 @@ const device = (() => {
       return stop('safety_support',library.support);
     if (rules.MED.test(current) || (rules.MED.test(recent) && current.length < 18))
       return stop('safety_support',library.medical);
+    if (rules.LISTEN.test(message.trim())) return stop('listening',library.listen[users.length ? 1 : 0]);
     const insufficient = stop('insufficient_evidence','現有摘句不足以支持回答。可以試著描述你最在意的那件事，或從讀原典選一段開始。');
     if (blocked(message)) return insufficient;
     let hits = rank(message), follow = false;
-    if (!hits.length && rules.FOLLOW.test(message)) {
+    const approval = hits.length === 1 && rules.APPROVAL.test(message);
+    if (approval || (!hits.length && rules.FOLLOW.test(message))) {
       for (const previous of users.reverse()) {
-        hits = rank(previous);
-        if (hits.length) { follow = true; break; }
-        if (!rules.FOLLOW.test(previous)) break;
+        const found = rank(previous);
+        if (found.length && found.map(r => r.chunk_id).join() !== hits.map(r => r.chunk_id).join()) {
+          hits = found; follow = true; break;
+        }
+        if (!found.length && !rules.FOLLOW.test(previous)) break;
       }
     }
+    if (!hits.length && model_id === 'personal')
+      hits = library.core.map(id => reviewed.find(r => r.chunk_id === 'local-' + id)).filter(Boolean);
     if (!hits.length) return insufficient;
     let row = hits[0], draft = guided(row.item,follow,message);
     if (model_id === 'personal') {

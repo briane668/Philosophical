@@ -18,6 +18,7 @@ from parse_epub import ROOT
 from . import cloud, dialogue, safety
 from .search import PassageSearch
 from .semantic import Semantic
+from .text_rules import CORE, LISTEN, LISTEN_AGAIN, LISTEN_FIRST
 
 load_dotenv(ROOT / ".env")
 app = FastAPI(title="Philosophers’ Agora")
@@ -124,6 +125,13 @@ async def generate(req, engine, trace):
             for key, row in group.items():
                 combined.setdefault(key, row)
         evidence = dict(list(combined.items())[:5])
+        if not evidence:
+            # The model may still abstain when none of these principles apply.
+            evidence = {
+                k: index[k]
+                for k in (MANIFEST["edition_id"] + "-" + c for c in CORE)
+                if k in index
+            }
     trace.update(stage="no_evidence", candidates=list(evidence))
     if not evidence:
         return None
@@ -206,6 +214,10 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
         support = safety.gate(req.message, req.history)
         if support:
             return fallback("safety_support", support)
+        if LISTEN.search(req.message.strip()):
+            trace["stage"] = "listening"
+            earlier = any(t.role == "user" for t in req.history)
+            return fallback("listening", LISTEN_AGAIN if earlier else LISTEN_FIRST)
         trace["stage"] = "configuration"
         engine = resolve(req)
         if limiter is not None:

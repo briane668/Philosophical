@@ -25,7 +25,7 @@ async def check(paid=False):
         return 1
     if not paid:
         try:
-            async with httpx.AsyncClient(timeout=15, trust_env=False) as client:
+            async with httpx.AsyncClient(timeout=15, trust_env=cloud.use_proxy()) as client:
                 response = await client.get(
                     "https://api.openai.com/v1/models",
                     headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"]},

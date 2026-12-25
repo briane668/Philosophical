@@ -140,7 +140,7 @@ with sync_playwright() as p:
             urls.append(reader)
         for url in urls:
             page.goto(url)
-            expect(page.locator("#results button")).to_have_count(19)
+            expect(page.locator("#results button")).to_have_count(21)
             page.locator("#query").fill("焦慮")
             expect(page.locator("mark")).to_contain_text("future")
             page.get_by_role("button", name="小練習").click()

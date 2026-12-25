@@ -1,5 +1,6 @@
 """Exercise the standard-library desktop launcher in a clean browser."""
 
+import json
 import shutil
 import subprocess
 import sys
@@ -87,6 +88,19 @@ try:
         question.press("Enter")
         expect(page.locator(".citation").last).to_contain_text("第 51 段")
         expect(page.locator("#log")).to_contain_text("對他人用意的推測")
+        # Same cases as tests/test_stance.py, run through the browser implementation.
+        for case in json.loads((root / "eval/stance.json").read_text("utf8")):
+            result = page.evaluate(
+                """c => device.chat({message:c.message, model_id:'guided',
+                history:(c.history || []).map(content => ({role:'user',content}))})""",
+                case,
+            )
+            text = "".join(a["text"] for a in result["answer"])
+            assert result["status"] == case["status"], case
+            assert case.get("includes", "") in text, case
+            assert "excludes" not in case or case["excludes"] not in text, case
+            found = [c["chunk_id"].removeprefix("local-") for c in result["citations"]]
+            assert found == ([case["passage"]] if "passage" in case else []), case
         browser.close()
 finally:
     server.terminate()

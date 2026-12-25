@@ -2,14 +2,15 @@
 
 import json
 import os
+import re
 
 import httpx
 
 from .dialogue import Draft, prompt_data
 
 CANDIDATES = {
-    "mini": ("OPENAI_MINI_MODEL", "gpt-4o-mini"),
-    "quality": ("OPENAI_QUALITY_MODEL", "gpt-4.1"),
+    "mini": ("OPENAI_MINI_MODEL", "gpt-6-luna"),
+    "quality": ("OPENAI_QUALITY_MODEL", "gpt-6.1-terra"),
 }
 
 
@@ -17,6 +18,11 @@ def enabled():
     return os.getenv("ENABLE_OPENAI") == "1" and bool(
         os.getenv("OPENAI_API_KEY", "").strip()
     )
+
+
+def use_proxy():
+    """Honor system proxy and CA settings only when explicitly requested."""
+    return os.getenv("OPENAI_USE_PROXY") == "1"
 
 
 def models():
@@ -33,7 +39,7 @@ def models():
 async def post(endpoint, body):
     if not enabled():
         raise RuntimeError("OpenAI disabled")
-    async with httpx.AsyncClient(timeout=45, trust_env=False) as client:
+    async with httpx.AsyncClient(timeout=45, trust_env=use_proxy()) as client:
         response = await client.post(
             "https://api.openai.com/v1/" + endpoint,
             json=body,
@@ -60,12 +66,18 @@ class OpenAI:
             "additionalProperties": False,
             "required": list(properties),
         }
+        # Reasoning tokens count toward the completion limit.
+        reasoning = (
+            {"reasoning_effort": "low", "max_completion_tokens": 2500}
+            if re.match(r"gpt-[5-9]", self.model)
+            else {"max_completion_tokens": 900}
+        )
         result = await post(
             "chat/completions",
             {
                 "model": self.model,
                 "store": False,
-                "max_completion_tokens": 900,
+                **reasoning,
                 "messages": [
                     {"role": "system", "content": prompt},
                     {"role": "user", "content": json.dumps(data, ensure_ascii=False)},

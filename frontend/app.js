@@ -88,6 +88,13 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && dialog.open && !document.querySelector('dialog:modal') && wide.matches) dialog.close();
 });
 async function read(c) {
+  $('#card').onclick = async () => {
+    $('#card').disabled = true;
+    try {
+      await desk.share({book:c.locator.book, paragraph:c.locator.paragraph, quote:c.original_excerpt, translation:c.ai_translation});
+    } catch { alert('無法產生圖片，請重新整理後再試。'); }
+    $('#card').disabled = false;
+  };
   $('#annotate').dataset.passage = c.locator.book + '-' + c.locator.paragraph;
   $('#title').textContent = locator(c);
   $('#translation').textContent = c.ai_translation || '此段暫無譯意';
@@ -179,6 +186,13 @@ $('form').onsubmit = async event => {
           $('form').requestSubmit();
         };
       }
+      const follow = new RegExp(library.rules.FOLLOW,'i');
+      const topic = [...historyTurns.filter(t => t.role === 'user').map(t => t.content), message].filter(t => !follow.test(t)).pop();
+      if (topic) add(choices, 'button', '記成決定 ↗').onclick = () => {
+        // Same-origin handover in memory. The conversation is not written to storage.
+        window.pendingDecision = topic;
+        if (!window.open('desk.html#decisions')) window.pendingDecision = null;
+      };
     }
     const response = [...result.answer.map(a => a.text), result.follow_up_question].join('\n');
     historyTurns = [...historyTurns, {role:'user', content:message},
@@ -252,4 +266,12 @@ async function install() {
   }
 }
 if (window.staticEdition && !window.desktopEdition) install();
+function remind() {
+  try {
+    const count = desk.due(desk.load()).length;
+    $('#desk').textContent = count ? '書桌（' + count + ' 待回顧）↗' : '書桌 ↗';
+  } catch { /* The desk page explains unreadable records. */ }
+}
+remind();
+window.addEventListener('focus', remind);
 init();

@@ -11,13 +11,14 @@
 <script src="reader-data.js" defer></script>
 <script src="device.js" defer></script>
 <script src="vault.js" defer></script>
+<script src="desk-core.js" defer></script>
 <script src="app.js" defer></script>
 <link rel="stylesheet" href="notes.css">
 <script src="notes.js" defer></script>
 </head>
 <body>
 <header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12 18 4l16 8H2zm3 3h26M5 29h26M2 32h32M8 16v11m6-11v11m8-11v11m6-11v11"/></svg>哲人殿堂<span>PHILOSOPHERS’ AGORA</span></div>
-<nav><button id="notebook">收藏</button><button id="settings">設定</button><a href="reader.html" target="_blank" rel="noopener">讀原典 ↗</a><button id="clear">新對話</button></nav></header>
+<nav><button id="notebook">收藏</button><button id="settings">設定</button><a href="desk.html" target="_blank" rel="noopener" id="desk">書桌 ↗</a><a href="reader.html" target="_blank" rel="noopener">讀原典 ↗</a><button id="clear">新對話</button></nav></header>
 <main>
 <aside>
 <div class="eyebrow">選擇哲人</div>
@@ -57,7 +58,7 @@
 <h2 id="title"></h2><small id="edition"></small>
 <h3>AI 譯意 · 摘句</h3><p id="translation"></p>
 <h3>英文原典 · 摘句</h3><blockquote lang="en" id="excerpt"></blockquote>
-<button id="annotate">收藏與筆記</button>
+<div class="sourceActions"><button id="annotate">收藏與筆記</button><button id="card">製作引文卡片</button></div>
 <details><summary>閱讀完整段落與前後文</summary><div id="context" lang="en"></div></details>
 <p><a id="continue" target="_blank" rel="noopener">從這一段繼續閱讀 ↗</a></p>
 <a id="link" target="_blank" rel="noopener noreferrer">前往 Standard Ebooks 版本頁 ↗</a>

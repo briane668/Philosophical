@@ -29,6 +29,10 @@
 
 ## 任務進度
 
+### 書桌（2026-12-25 初版，待使用者試用）
+
+`frontend/desk.html`、`desk.js`、`desk-core.js` 提供決定紀錄與回顧、今日一段、七日練習、引文卡片及備份。資料存在 localStorage，寫入前重讀並驗證，損壞時不覆寫。安全規則沿用 `device.js`。測試為 `tests/desk.py`。產品假設是決定紀錄能讓人回來，先看試用者 30 天後是否回顧，再投入更多功能。
+
 ### P0-1　辨識否定、立場及求助意圖（2026-12-25 完成初版）
 
 - 共用案例在 `eval/stance.json`，由 `tests/test_stance.py` 與 `tests/desktop_browser.py` 分別驗證 Python 與瀏覽器。
@@ -71,6 +75,7 @@ python -m unittest discover -s tests
 # 先關閉 8765 的電腦版，測試會自行啟動
 python tests/desktop_browser.py
 python tests/mobile.py
+python tests/desk.py
 # 另開終端機維持本機引導服務運行於 8000，再執行
 python tests/browser.py
 ```

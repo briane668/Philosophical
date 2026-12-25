@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>書桌 · 哲人殿堂</title><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111312">
+<link rel="stylesheet" href="desk.css">
+<script src="reader-data.js" defer></script><script src="device.js" defer></script>
+<script src="desk-core.js" defer></script><script src="desk.js" defer></script>
+</head>
+<body>
+<header><a href="index.html" class="home">哲人殿堂</a>
+<nav aria-label="書桌"><a href="#today">今日一段</a><a href="#decisions">決定紀錄<b id="due" hidden></b></a><a href="#week">七日練習</a></nav></header>
+<main id="view" tabindex="-1"></main>
+<p id="status" role="status"></p>
+<footer><p>內容只保存在這個瀏覽器，未加密，不會上傳，也不會傳給模型。清除網站資料或更換裝置就會消失，請定期匯出備份。</p>
+<div class="actions"><button id="export">匯出備份</button><button id="import">匯入備份</button><input type="file" id="file" accept="application/json,.json" hidden aria-label="備份檔"></div>
+<p>練習與提問為預寫的 AI 內容，僅供反思，無法取代醫療、法律或財務專業意見。</p></footer>
+<noscript>請允許 JavaScript 以使用書桌。</noscript>
+</body></html>

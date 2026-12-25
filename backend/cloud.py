@@ -19,6 +19,11 @@ def enabled():
     )
 
 
+def use_proxy():
+    """Honor system proxy and CA settings only when explicitly requested."""
+    return os.getenv("OPENAI_USE_PROXY") == "1"
+
+
 def models():
     result = {"guided": "本機引導"}
     if os.getenv("OLLAMA_MODEL"):
@@ -33,7 +38,7 @@ def models():
 async def post(endpoint, body):
     if not enabled():
         raise RuntimeError("OpenAI disabled")
-    async with httpx.AsyncClient(timeout=45, trust_env=False) as client:
+    async with httpx.AsyncClient(timeout=45, trust_env=use_proxy()) as client:
         response = await client.post(
             "https://api.openai.com/v1/" + endpoint,
             json=body,

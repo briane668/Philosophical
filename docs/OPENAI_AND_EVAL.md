@@ -8,6 +8,16 @@
 
 評測 report.json 的 trace 僅記錄候選 ID、階段與可用的錯誤分類或 HTTP 狀態。no_evidence 表示查無候選，embedding 表示查詢向量失敗，generation 表示生成或回應解析失敗，model_abstained 表示模型認為缺證，validation 表示引用或輸出安全檢查未通過。recall_at_5 計算單一標註段落進入前五候選的題數與指定來源題總數，包含未取回候選的題目。此指標和最終引用命中率 target 分開記錄。
 
+## Claude 雲端環境
+
+金鑰存為環境的 Network secret，限定 api.openai.com，由系統代理附加到請求，程式讀不到真實值。因此執行時須設 `OPENAI_USE_PROXY=1`，並以假值滿足程式的金鑰檢查：
+
+```sh
+ENABLE_OPENAI=1 OPENAI_USE_PROXY=1 OPENAI_API_KEY=placeholder python -m eval.check_openai
+```
+
+不要將真實金鑰放進指令。一般電腦維持 `OPENAI_USE_PROXY=0`，直接連線並忽略系統代理。
+
 ## 先做不付費的檢查
 
 在專案根目錄啟用 README 內的 Python 環境。下列指令不需要 API 金鑰。

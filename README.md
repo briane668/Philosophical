@@ -43,7 +43,7 @@
 
 手機版是可安裝的網頁 App（PWA）。只需將 `frontend/` 內的靜態檔案放到自己信任、使用獨立來源的 HTTPS 空間，保留檔名和目錄結構。可以使用有存取限制的靜態代管。請勿上傳整個專案、.env 或任何金鑰。無需維護 Python 服務。GitHub 原始碼頁、直接開檔或區網 HTTP 網址無法完成安裝。
 
-使用 GitHub Pages 時，先到 Settings → Pages 將 Source 設為 GitHub Actions。之後 `main` 的 `frontend/` 有更新，`.github/workflows/pages.yml` 就會自動發布該目錄，也可在 Actions 頁手動執行。發布後的網站是公開的。
+使用 GitHub Pages 時，先到 Settings → Pages 將 Source 設為 GitHub Actions。之後每次推送到 `main`，`.github/workflows/pages.yml` 會先跑全部測試，通過才發布 `frontend/`，也可在 Actions 頁手動執行。發布後的網站是公開的。
 
 1. 用手機開啟網站，iPhone 用 Safari「分享 → 加入主畫面」，Android 用 Chrome 選單「安裝應用程式」或「加到主畫面」。
 2. 從主畫面連網開啟一次，在「設定」確認離線就緒。裝置可離線閱讀與使用書桌，對話需連網。清除網站資料或系統回收快取後需重新連網。

@@ -163,6 +163,36 @@ with sync_playwright() as p:
     expect(page.locator(".speaking")).to_have_count(0)
     page.click("#clear")
     expect(face).to_have_attribute("data-mood", "calm")
+
+    # Beeps follow the voice, stop when skipped, and the choice survives a reload.
+    page.evaluate("localStorage.clear()")
+    start()
+    expect(page.locator("#sound")).to_have_text("音效：開")
+    page.evaluate(
+        """() => { window.beeps = 0; const start = OscillatorNode.prototype.start;
+        OscillatorNode.prototype.start = function (...a) { beeps++; return start.apply(this, a); }; }"""
+    )
+
+    def beeps_during(reply):
+        before = page.evaluate("beeps")
+        page.evaluate("r => { window.fakeDraft = {reply:r}; }", reply)
+        page.fill("textarea", "嗨")
+        page.click("#send")
+        page.wait_for_timeout(700)
+        during = page.evaluate("beeps")
+        page.locator("article p").last.click()
+        page.wait_for_timeout(100)
+        after = page.evaluate("beeps")
+        page.wait_for_timeout(250)
+        assert page.evaluate("beeps") == after
+        return during - before
+
+    assert beeps_during("一直說話" * 40) > 2
+    page.click("#sound")
+    expect(page.locator("#sound")).to_have_text("音效：關")
+    assert beeps_during("安靜說話" * 40) == 0
+    page.reload()
+    expect(page.locator("#sound")).to_have_text("音效：關")
     page.emulate_media(reduced_motion="reduce")
     start()
     say("嗨", mood="stern")

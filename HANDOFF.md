@@ -72,7 +72,8 @@
 
 - `frontend/portraits.webp` 為 5 欄 2 列，每格 520 像素。欄為 calm、warm、stern、glad、think，上列閉嘴，下列張嘴，think 欄下列是閉眼。順序與 `frontend/portrait.js` 的 `faces` 一致。
 - 模型在 `mood` 選表情，規則在 `data/persona.md`。沉思用於等待，眨眼只在平靜時出現。安全支持不播動畫，直接顯示全文。
-- 新增表情時，從 `marcus.png` 的 (110, 190) 到 (930, 1010) 裁切後改圖，再對齊合成。作法見 `docs/MODEL_LOG.md` 實驗八。書桌、閱讀頁與引文卡片仍用 `marcus.png`。
+- 打字音效由 `portrait.js` 以 Web Audio 合成，沒有音檔，音高依表情變化。預設開啟，關閉後存於 `agora-sound-v1:`。
+- 新增表情時，圖片由擁有者用 ChatGPT 製作，不呼叫付費 API。從 `marcus.png` 的 (110, 190) 到 (930, 1010) 裁切後改圖，再對齊合成。作法見 `docs/MODEL_LOG.md` 實驗八。書桌、閱讀頁與引文卡片仍用 `marcus.png`。
 
 ### 主題判斷與引用評測（2026-12-26 完成）
 

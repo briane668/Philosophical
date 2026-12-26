@@ -13,10 +13,51 @@ const portrait = (() => {
     setTimeout(() => { if (!finish) show(mood,false); },130);
   }
   setInterval(blink,4600);
+  // Short synthesized beeps while he speaks. On unless the user has turned them off.
+  const toggle = document.getElementById('sound'), slot = 'agora-sound-v1:' + new URL('.', location.href).pathname;
+  const pitch = {calm:132, warm:116, stern:98, glad:156};
+  let audio, sound = true;
+  try { sound = localStorage.getItem(slot) !== 'off'; } catch { /* keep the default */ }
+  // Browsers only allow sound that starts from a click or key press.
+  function unlock() {
+    if (!sound || !window.AudioContext) return;
+    try {
+      audio ??= new AudioContext();
+      audio.resume().catch(() => {});
+    } catch { /* silent is fine */ }
+  }
+  function beep() {
+    if (!sound || audio?.state !== 'running') return;
+    const now = audio.currentTime, tone = audio.createOscillator(), soft = audio.createBiquadFilter(), gain = audio.createGain();
+    tone.type = 'square';
+    tone.frequency.value = pitch[mood] * (0.94 + Math.random()*0.12);
+    soft.type = 'lowpass';
+    soft.frequency.value = 900;
+    gain.gain.setValueAtTime(0,now);
+    gain.gain.linearRampToValueAtTime(0.12,now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0005,now + 0.06);
+    tone.connect(soft).connect(gain).connect(audio.destination);
+    tone.start(now);
+    tone.stop(now + 0.07);
+  }
+  function label() {
+    toggle.textContent = sound ? '音效：開' : '音效：關';
+    toggle.setAttribute('aria-pressed',sound);
+  }
+  toggle.onclick = () => {
+    sound = !sound;
+    try { if (sound) localStorage.removeItem(slot); else localStorage.setItem(slot,'off'); } catch { /* this visit only */ }
+    label();
+    unlock();
+    // Let the user hear what was turned on.
+    if (sound) setTimeout(beep,80);
+  };
+  label();
   function face(next) {
     finish?.();
     mood = faces.includes(next) ? next : 'calm';
     show(mood,false);
+    if (mood === 'think') unlock();
     image.dataset.mood = mood;
     image.setAttribute('aria-label','馬可・奧理略，神情' + labels[mood] + '，AI 插畫');
     state.textContent = mood === 'think' ? '沉思中…' : '';
@@ -50,7 +91,8 @@ const portrait = (() => {
       part.said.textContent = part.chars.slice(0,part.at).join('');
       part.rest.textContent = part.chars.slice(part.at).join('');
       // Lips close at every pause and alternate every few characters.
-      show(mood,!pause && n++ % 4 < 2);
+      show(mood,!pause && n % 4 < 2);
+      if (!pause && n++ % 2 === 0) beep();
       timer = setTimeout(step,!pause ? 45 : /[。？！…]/.test(char) ? 340 : 170);
     })();
     parent.addEventListener('click',() => finish?.(),{once:true});

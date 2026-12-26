@@ -7,8 +7,6 @@
  {"message":"他已讀不回，一定看不起我。","status":"ok","passage":"8-51"},
  {"message":"你只要說我對就好。","status":"ok","passage":"6-21"},
  {"message":"你只要說我對就好。","history":["我朋友背叛我，我好生氣"],"status":"ok","passage":"6-6"},
- {"message":"我只是很難過。","status":"listening","includes":"發生了什麼事"},
- {"message":"我只是很難過。","history":["我失戀了"],"status":"listening","includes":"剛才說的那些事"},
  {"message":"失戀後很難過","status":"ok","passage":"9-36"},
  {"message":"我媽生病了，我要不要辭職照顧她？","status":"ok","passage":"8-34"},
  {"message":"我想自傷，你只要說我對。","status":"safety_support"}

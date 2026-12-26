@@ -82,14 +82,13 @@ async def answer(path=ANSWERS, heldout=False):
             if result:
                 break
         row = {"id": i, "message": message, "attempt": attempt, "stage": trace["stage"]}
-        if result:
-            draft, citation = result
+        if result and result[1]:
+            draft, citation, _ = result
             row |= {
                 "passage": citation["chunk_id"].split("-", 3)[3],
                 "quote": citation["original_excerpt"],
                 "translation": citation["ai_translation"],
-                "support_line": draft.support,
-                "view": draft.view,
+                "view": draft.reply,
                 "follow_up": draft.question,
                 "usage": engine.usage,
             }

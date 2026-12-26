@@ -1,19 +1,19 @@
 import json
 import os
 import re
-from typing import Protocol
+from typing import Literal, Protocol
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
 from embed_and_index import MANIFEST, PROFILE
 
-from .safety import UNTRUSTED, output_ok
-from .text_rules import APPROVAL, FOLLOW, OFF_TOPIC, PROMPT
+from .safety import CLAIM, UNTRUSTED, output_ok
+from .text_rules import APPROVAL, FOLLOW, LIFE, PROMPT
 
 
 def blocked(query):
-    return UNTRUSTED.search(query) or OFF_TOPIC.search(query)
+    return UNTRUSTED.search(query)
 
 
 def inquiry(query, item):
@@ -69,11 +69,12 @@ def retrieve(message, history, index):
 
 class Draft(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    need: Literal["comfort", "clarify", "advice"]
     evidence_id: str
-    translation: str | None = Field(default=None, max_length=400)
-    support: str = Field(min_length=2, max_length=180)
-    view: str = Field(min_length=4, max_length=450)
-    question: str = Field(min_length=2, max_length=160)
+    life_ids: list[str] = Field(max_length=5)
+    translation: str = Field(max_length=700)
+    reply: str = Field(min_length=4, max_length=600)
+    question: str = Field(max_length=160)
 
 
 def parse(raw):
@@ -88,7 +89,12 @@ def schema(evidence):
     """Classify first, so an unrelated question is not answered by habit."""
     properties = {"topic": {"type": "string", "enum": ["life", "other"]}}
     properties |= {field: {"type": "string"} for field in Draft.model_fields}
-    properties["evidence_id"]["enum"] = list(evidence)
+    properties["need"]["enum"] = ["comfort", "clarify", "advice"]
+    properties["evidence_id"]["enum"] = [*evidence, "none"]
+    properties["life_ids"] = {
+        "type": "array",
+        "items": {"type": "string", "enum": list(LIFE)},
+    }
     return {
         "type": "object",
         "properties": properties,
@@ -152,14 +158,27 @@ class Ollama:
             return parse(response.json()["response"])
 
 
-def validate(draft, evidence, corpus):
+def validate(draft, evidence, corpus, said=""):
+    """Return the checked passage and life events, or None to reject the draft."""
+
+    def unquote(text):
+        # Repeating the user's own words is the only quotation allowed.
+        return re.sub(
+            r"「([^「」]+)」", lambda m: m[1] if m[1] in said else m[0], text
+        )
+
+    texts = [unquote(draft.reply), unquote(draft.question), draft.translation]
+    if not all(output_ok(text) for text in texts):
+        return None
+    if not all(key in LIFE for key in draft.life_ids):
+        return None
+    life = [LIFE[key] for key in dict.fromkeys(draft.life_ids)]
     key = draft.evidence_id
-    if (
-        "INSUFFICIENT" in draft.view
-        or key not in evidence
-        or key not in corpus
-        or not MANIFEST["approved"]
-    ):
+    if key == "none":
+        if not life and CLAIM.search(draft.reply + draft.question):
+            return None
+        return None, life
+    if key not in evidence or key not in corpus or not MANIFEST["approved"]:
         return None
     item, row = evidence[key], corpus[key]
     if (
@@ -169,13 +188,11 @@ def validate(draft, evidence, corpus):
         or row["chunk_id"] != key
         or not item["quote"]
         or item["quote"] not in row["original_excerpt"]
-        or (draft.translation and not output_ok(draft.translation))
-        or not all(output_ok(s) for s in (draft.support, draft.view, draft.question))
     ):
         return None
     return {
         **MANIFEST,
         **row,
         "original_excerpt": item["quote"],
-        "ai_translation": item["ai_translation"] or draft.translation,
-    }
+        "ai_translation": item["ai_translation"] or draft.translation or None,
+    }, life

@@ -17,7 +17,13 @@ from parse_epub import ROOT
 
 from . import cloud, dialogue, safety, semantic
 from .search import Hybrid
-from .text_rules import CORE, LISTEN, LISTEN_AGAIN, LISTEN_FIRST, OFF_TOPIC_REPLY
+from .text_rules import (
+    CORE,
+    IDENTITY,
+    IDENTITY_REPLY,
+    OFF_TOPIC_REPLY,
+    UNANSWERED,
+)
 
 load_dotenv(ROOT / ".env")
 app = FastAPI(title="Philosophers’ Agora")
@@ -50,7 +56,7 @@ class ChatRequest(Input):
     philosopher_id: str = PROFILE["id"]
     language: Literal["zh-TW"] = "zh-TW"
     message: str = Field(min_length=1, max_length=1000)
-    history: list[Turn] = Field(default_factory=list, max_length=8)
+    history: list[Turn] = Field(default_factory=list, max_length=16)
 
 
 @app.middleware("http")
@@ -98,7 +104,7 @@ async def generate(req, engine, trace):
     evidence = {k: index[k] for k in hits}
     if not dialogue.blocked(req.message):
         query = req.message
-        if len(query) <= 25 and dialogue.FOLLOW.search(query):
+        if len(query) <= 25:  # Too short to search without its context.
             previous = next(
                 (t.content for t in reversed(req.history) if t.role == "user"), ""
             )
@@ -133,12 +139,14 @@ async def generate(req, engine, trace):
     if draft is None:
         trace["stage"] = "off_topic"
         return None
-    trace["stage"] = "model_abstained" if "INSUFFICIENT" in draft.view else "validation"
-    citation = dialogue.validate(draft, evidence, corpus)
-    if not citation:
+    trace.update(stage="validation", draft=draft.model_dump())
+    checked = dialogue.validate(
+        draft, evidence, corpus, "\n".join([req.message, *(t.content for t in req.history)])
+    )
+    if not checked:
         return None
     trace["stage"] = "ok"
-    return draft, citation
+    return draft, *checked
 
 
 @app.get("/health")
@@ -203,16 +211,15 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
     )
     missing = fallback(
         "insufficient_evidence",
-        "目前找不到足夠的原典依據。你願意換個說法，談談眼前最困擾你的事嗎？",
+        UNANSWERED,
     )
     try:
         support = safety.gate(req.message, req.history)
         if support:
             return fallback("safety_support", support)
-        if LISTEN.search(req.message.strip()):
-            trace["stage"] = "listening"
-            earlier = any(t.role == "user" for t in req.history)
-            return fallback("listening", LISTEN_AGAIN if earlier else LISTEN_FIRST)
+        if IDENTITY.search(req.message):
+            trace["stage"] = "about"
+            return fallback("about", IDENTITY_REPLY)
         trace["stage"] = "configuration"
         engine = resolve(req)
         if limiter is not None:
@@ -232,23 +239,26 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
             return fallback("off_topic", OFF_TOPIC_REPLY)
         if result is None:
             return missing
-        draft, citation = result
+        draft, citation, life = result
         if isinstance(engine, cloud.OpenAI):
             base.update(model=engine.resolved, usage=engine.usage)
         return dict(
             **base,
             status="ok",
             mode="philosophical_dialogue",
-            citations=[citation],
+            need=draft.need,
+            citations=[citation] if citation else [],
+            life=life,
             answer=[
-                {"kind": "support", "text": draft.support, "evidence_ids": []},
                 {
-                    "kind": "interpretation",
-                    "text": draft.view,
-                    "evidence_ids": [draft.evidence_id],
-                },
+                    "kind": "reply",
+                    "text": draft.reply,
+                    "evidence_ids": [draft.evidence_id] if citation else [],
+                }
             ],
-            follow_up_question=draft.question,
+            follow_up_question=None
+            if draft.reply.endswith(("？", "?"))
+            else draft.question or None,
         )
     except httpx.HTTPStatusError as error:
         trace["http_status"] = error.response.status_code

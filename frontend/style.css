@@ -100,3 +100,5 @@ nav a{text-decoration:none;white-space:nowrap}
   #sourcePanel h2{font-size:22px}
   #close{position:sticky;top:0;background:#20221f}
 }
+.life{margin:10px 0;padding:10px 14px;border:1px solid #63533b;border-radius:8px;font-size:14px;line-height:1.7}
+.life p{margin:8px 0 4px;font-size:14px}

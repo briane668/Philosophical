@@ -10,9 +10,10 @@ from backend.search import DIM, MODEL
 
 DRAFT = {
     "topic": "life",
+    "need": "advice",
+    "life_ids": [],
     "translation": "先看清楚這件事。",
-    "support": "這件事不容易。",
-    "view": "放在你這件事上，先做眼前這一步。",
+    "reply": "先做眼前這一步，其他的明天再說。",
     "question": "你想從哪裡開始？",
 }
 

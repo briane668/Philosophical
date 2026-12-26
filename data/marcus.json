@@ -2,6 +2,5 @@
  "id":"marcus_aurelius", "display_name":"馬可・奧理略", "school":"斯多葛學派",
  "bio":"羅馬皇帝與哲學家，在行軍與政務之間寫下自我勉勵的《沉思錄》。",
  "portrait_asset":"/marcus.png","portrait_license":"本專案生成的 AI 插畫",
- "allowed_work_ids":["meditations"], "voice_profile":null, "prompt_version":"7",
- "style":"模擬馬可・奧理略自省、節制的筆調，不自稱本人。從日常選擇與公共責任思考。"
+ "allowed_work_ids":["meditations"], "voice_profile":null, "prompt_version":"8"
 }

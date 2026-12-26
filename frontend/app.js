@@ -153,7 +153,7 @@ $('form').onsubmit = async event => {
   if (!$('#permission').hidden && !consent.checked && !device.screen(message, historyTurns)) return consent.focus();
   $('#welcome').hidden = true;
   add(log, 'p', message, 'user');
-  const article = add(log, 'article', '正在查閱原典…');
+  const article = add(log, 'article', '馬可正在想…');
   const controller = active = new AbortController();
   input.value = '';
   update();
@@ -165,13 +165,22 @@ $('form').onsubmit = async event => {
     });
     if (active !== controller) return;
     article.replaceChildren();
-    add(article, 'small', result.status === 'ok' ? '馬可・奧理略　·　AI 哲學詮釋' :
-      ({safety_support:'安全支持', listening:'先聽你說', insufficient_evidence:'原典依據不足', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
+    add(article, 'small', result.status === 'ok' ? '馬可・奧理略　·　AI 模擬' :
+      ({safety_support:'安全支持', about:'關於這個角色', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
     for (const part of result.answer) {
       add(article, 'p', part.text);
       for (const c of result.citations.filter(c => part.evidence_ids.includes(c.evidence_id))) {
         add(article, 'button', '查閱原典　' + locator(c), 'citation').onclick = () => read(c);
       }
+    }
+    for (const event of result.life || []) {
+      const note = add(article, 'details', '', 'life');
+      add(note, 'summary', '他的生平　' + event.title);
+      add(note, 'p', event.text);
+      const link = add(note, 'a', event.source + ' ↗');
+      link.href = event.url;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
     }
     if (result.follow_up_question) add(article, 'p', result.follow_up_question);
     log.querySelector('.followups')?.remove();
@@ -182,7 +191,9 @@ $('form').onsubmit = async event => {
     }
     if (result.status === 'ok') {
       const choices = add(article, 'div', '', 'followups');
-      const prompts = ['挑戰我的想法', '能舉例嗎？', '我不同意', '我想試試小練習'];
+      const prompts = result.need === 'comfort' ?
+        ['陪我想想接下來怎麼辦', '你經歷過類似的事嗎？'] :
+        ['給我具體的建議', '挑戰我的想法', '我不同意', '你經歷過類似的事嗎？'];
       for (const text of prompts) {
         if (message === text) continue;
         add(choices, 'button', text).onclick = () => {
@@ -203,7 +214,7 @@ $('form').onsubmit = async event => {
     }
     const response = [...result.answer.map(a => a.text), result.follow_up_question].join('\n');
     historyTurns = [...historyTurns, {role:'user', content:message},
-      {role:'assistant', content:response.trim()}].slice(-8);
+      {role:'assistant', content:response.trim()}].slice(-16);
   } catch (error) {
     if (active !== controller) return;
     const reason = error instanceof ApiError ? error.message : '顯示回覆時發生錯誤，請重新整理頁面。';

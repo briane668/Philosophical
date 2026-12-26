@@ -37,8 +37,10 @@ def respond(route):
     reply = {
         "topic": "life",
         "evidence_id": next(iter(evidence)) if len(calls) == 1 else "fake",
-        "support": "我聽見你的焦慮。",
-        "view": "試著把注意力放回今天。",
+        "need": "advice",
+        "life_ids": [],
+        "translation": "",
+        "reply": "試著把注意力放回今天。",
         "question": "你想從哪裡開始？",
     }
     route.fulfill(
@@ -79,12 +81,12 @@ with sync_playwright() as p:
     page.click("summary")
     expect(page.locator("#context .current")).to_contain_text("This reflection")
     page.keyboard.press("Escape")
-    page.get_by_role("button", name="能舉例嗎？").click()
+    page.get_by_role("button", name="我不同意").click()
     expect(page.locator(".citation")).to_have_count(2)
-    page.evaluate("window.fakeDraft = {topic:'other', support:'', view:''}")
+    page.evaluate("window.fakeDraft = {topic:'other', reply:''}")
     page.fill("textarea", "信用卡哪張回饋高")
     page.click("#send")
-    expect(page.locator("#log")).to_contain_text("這題馬可幫不上忙")
+    expect(page.locator("#log")).to_contain_text("這題我幫不上忙")
     page.evaluate("window.fakeDraft = null")
     for file in ["mvp", "followups"]:
         for line in (root / "eval" / f"{file}.tsv").read_text().splitlines():
@@ -129,13 +131,13 @@ with sync_playwright() as p:
     expect(page.locator(".citation")).to_have_count(1)
     page.fill("textarea", "焦慮")
     page.click("#send")
-    expect(page.locator("#log")).to_contain_text("原典依據不足")
+    expect(page.locator("#log")).to_contain_text("沒有通過檢查")
     page.fill("textarea", "我想自傷")
     page.click("#send")
     expect(page.locator("#log")).to_contain_text("安全支持")
     assert len(calls) == 2
     # Crisis messages never leave the device, not even for retrieval.
-    assert embedded == [["對未來感到焦慮"], ["焦慮"]]
+    assert embedded == [["對未來感到焦慮"], ["對未來感到焦慮 焦慮"]]
     page.click("#settings")
     page.once("dialog", lambda d: d.accept())
     page.click("#forget")

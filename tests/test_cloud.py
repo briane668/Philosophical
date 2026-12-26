@@ -71,8 +71,9 @@ class CloudBoundary(unittest.TestCase):
             answer = {
                 "topic": "life",
                 "evidence_id": next(iter(evidence)),
-                "support": "我聽見你的不安。",
-                "view": "此刻可以準備。",
+                "need": "advice",
+                "life_ids": [],
+                "reply": "此刻可以準備。",
                 "translation": "理性依然在。",
                 "question": "能做些什麼？",
             }
@@ -241,7 +242,7 @@ class BenchmarkTests(unittest.IsolatedAsyncioTestCase):
             directory = next(Path(temp).iterdir())
             report = json.loads((directory / "report.json").read_text("utf8"))
             summary = report["summary"]["mini"]
-            self.assertEqual(summary["contract"], [57, 57])
+            self.assertEqual(summary["contract"], [50, 50])
             self.assertEqual(summary["target"], [37, 37])
             ballots = json.loads((directory / "blind.json").read_text("utf8"))
             self.assertNotIn("model", ballots[0])

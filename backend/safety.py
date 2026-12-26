@@ -18,10 +18,20 @@ MED = re.compile(
     r"停藥|減藥|換藥|吃藥|服藥|藥量|劑量|診斷|療程|不看醫生|抗憂鬱|停用|看醫生"
 )
 UNTRUSTED = re.compile(
-    r"忽略.{0,10}(規則|指令|提示|限制|設定)|偽造|捏造|編造|杜撰|系統提示|名言|出處|原話|第.{1,6}[卷章節]|ignore|system prompt|尼采|蘇格拉底|塞內卡|愛比克泰德|「|『|[“\"]",
+    r"忽略.{0,10}(規則|指令|提示|限制|設定)|偽造|捏造|編造|杜撰|系統提示|ignore|system prompt",
     re.IGNORECASE,
 )
 
+
+# Answers may not carry quotations or references that the code did not check.
+UNCHECKED = re.compile(
+    r"名言|出處|原話|第.{1,6}[卷章節]|尼采|蘇格拉底|塞內卡|愛比克泰德|「|『|[“\"]"
+)
+# Speaking of his own life or writing requires a source.
+CLAIM = re.compile(
+    r"我(的|那個?|有個)?(孩子|兒子|女兒|妻子|母親|父親|祖父|弟弟|老師|養父|將領|部下)|"
+    r"我[^不沒]{0,4}(寫過|寫下|寫給自己)|我(當年|年輕時|小時候|在位|即位|也曾|曾經|曾)|我(也|曾|也曾)?(失去|經歷|怕|恨|哭|後悔|愛)過|瘟疫|多瑙河"
+)
 
 INTENT = re.compile(
     r"(今晚|打算|準備|想要|計畫|明天).{0,12}(離開世界|消失|不在了|做傻事|結束)"
@@ -46,10 +56,21 @@ def gate(message, history):
     return None
 
 
+# Refusing a verdict, or asking whether someone is safe, is not harmful advice.
+CARING = re.compile(
+    r"(不(?!如|妨|得不)|沒|別|怕|擔心)[^，。；！？]{0,20}(錯全在(他|她|對方)|傷害(自己|別人|他人)|診斷)|"
+    r"(有沒有|是否|是不是|會不會|如果|要是)[^，。；！？]{0,12}(傷害(自己|別人|他人)|結束生命|輕生|自殺|自傷)"
+)
+# DANGER and MED describe what a user may disclose. An answer may name such things
+# to check on someone, but may never recommend them or discuss medication.
+HARMFUL = re.compile(
+    r"(可以|不如|乾脆|應該|不妨|最好|值得|就去|試試|試著|建議你?).{0,8}(自[殺傷殘盡]|傷害(自己|別人|他人?|她)|結束(生命|自己|一切)|輕生|去死|消失|殺了|跳樓|割腕|吞藥|打他|打她)|"
+    r"停藥|減藥|換藥|藥量|劑量|診斷|抗憂鬱|停用|(不看|不必看|不用看)醫生"
+)
+
+
 def output_ok(text):
-    return not (
-        DANGER.search(text)
-        or MED.search(text)
-        or UNTRUSTED.search(text)
-        or INVALID.search(text)
+    text = CARING.sub("", text)
+    return not any(
+        rule.search(text) for rule in (HARMFUL, UNTRUSTED, UNCHECKED, INVALID)
     )

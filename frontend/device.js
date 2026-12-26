@@ -1,6 +1,6 @@
 const device = (() => {
   const rules = Object.fromEntries(Object.entries(library.rules).map(([k,v]) => [k,new RegExp(v,'i')]));
-  const blocked = s => rules.UNTRUSTED.test(s) || rules.OFF_TOPIC.test(s);
+  const blocked = s => rules.UNTRUSTED.test(s);
   const normalize = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
   const rows = library.rows.map(([book,paragraph,text,item]) => ({
     locator:{book,paragraph}, original_excerpt:text, item, chunk_id:'local-'+book+'-'+paragraph
@@ -52,8 +52,10 @@ const device = (() => {
       const lens = inquiry(message,row.item);
       if (lens) inquiries[row.chunk_id] = lens.premise;
     }
-    const properties = {topic:{type:'string',enum:['life','other']},evidence_id:{type:'string',enum:Object.keys(evidence)}};
-    for (const k of ['translation','support','view','question']) properties[k] = {type:'string'};
+    const choice = values => ({type:'string',enum:values});
+    const properties = {topic:choice(['life','other']),need:choice(['comfort','clarify','advice']),
+      evidence_id:choice([...Object.keys(evidence),'none']),life_ids:{type:'array',items:choice(Object.keys(library.life))}};
+    for (const k of ['translation','reply','question']) properties[k] = {type:'string'};
     return {model:'gpt-6-luna',store:false,reasoning_effort:'low',max_completion_tokens:2500,
       messages:[{role:'system',content:library.prompt},
         {role:'user',content:JSON.stringify({conversation:{message,history},evidence,inquiries,translation_hints})}],
@@ -63,7 +65,7 @@ const device = (() => {
   // Vectors lead, keywords assist. Any failure falls back to keywords alone.
   async function hybrid(message, history, hits, signal) {
     let query = message;
-    if (message.length <= 25 && rules.FOLLOW.test(message)) {
+    if (message.length <= 25) { // Too short to search without its context.
       const previous = history.filter(t => t.role === 'user').at(-1)?.content;
       if (previous && !blocked(previous)) query = previous + ' ' + message;
     }
@@ -91,13 +93,13 @@ const device = (() => {
       return stop('safety_support',library.support);
     if (rules.MED.test(current) || (rules.MED.test(recent) && current.length < 18))
       return stop('safety_support',library.medical);
-    if (rules.LISTEN.test(message.trim())) return stop('listening',library.listen[users.length ? 1 : 0]);
+    if (rules.IDENTITY.test(message)) return stop('about',library.about);
     return null;
   }
   async function chat({message,history,cloud_consent},signal) {
     const early = screen(message,history);
     if (early) return early;
-    const insufficient = stop('insufficient_evidence','現有摘句不足以支持回答。可以試著描述你最在意的那件事，或從讀原典選一段開始。');
+    const insufficient = stop('insufficient_evidence',library.unanswered);
     if (blocked(message)) return insufficient;
     if (!vault.ready()) return stop('needs_key','和馬可對話需要你自己的 OpenAI 金鑰。設定好之後，再送出一次就可以了。');
     if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
@@ -105,19 +107,27 @@ const device = (() => {
     if (!hits.length) hits = library.core.map(id => reviewed.find(r => r.chunk_id === 'local-' + id)).filter(Boolean);
     const draft = await vault.generate(request(message,history,hits),signal);
     if (draft?.topic === 'other') return stop('off_topic',library.off_topic);
-    const row = hits.find(r => r.chunk_id === draft?.evidence_id);
-    if (!row || String(draft.view).includes('INSUFFICIENT')) return insufficient;
-    if (typeof draft.translation === 'string' && draft.translation.trim() === '') draft.translation = null;
-    for (const [field,max] of [...(draft.translation == null ? [] : [['translation',400]]),['support',180],['view',450],['question',160]]) {
-      const text = draft[field];
-      if (typeof text !== 'string' || text.trim().length < 2 || text.length > max ||
-        blocked(text) || rules.INVALID.test(text) || rules.DANGER.test(normalize(text)) || rules.MED.test(normalize(text))) return insufficient;
+    if (!draft || !['comfort','clarify','advice'].includes(draft.need)) return insufficient;
+    // Repeating the user's own words is the only quotation allowed.
+    const said = [message,...history.map(t => t.content)].join('\n');
+    for (const [field,min,max] of [['translation',0,700],['reply',4,600],['question',0,160]]) {
+      const text = draft[field] = typeof draft[field] === 'string' ? draft[field].trim() : null;
+      if (text === null || text.length < min || text.length > max) return insufficient;
+      const rest = (field === 'translation' ? text : text.replace(/「([^「」]+)」/g,(all,words) => said.includes(words) ? words : all))
+        .replace(new RegExp(rules.CARING,'gi'),'');
+      if (['HARMFUL','UNTRUSTED','UNCHECKED','INVALID'].some(k => rules[k].test(rest))) return insufficient;
     }
-    const id = row.chunk_id;
-    return {status:'ok',answer:[{text:draft.support,evidence_ids:[]},{text:draft.view,evidence_ids:[id]}],
-      citations:[{...library.source,chunk_id:id,evidence_id:id,locator:row.locator,edition:library.edition,
-        original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || draft.translation || null,source_url:library.url}],
-      follow_up_question:draft.question};
+    const row = hits.find(r => r.chunk_id === draft.evidence_id);
+    if (!Array.isArray(draft.life_ids) || draft.life_ids.length > 5) return insufficient;
+    if ((!row && draft.evidence_id !== 'none') || !draft.life_ids.every(k => Object.hasOwn(library.life,k))) return insufficient;
+    const life = [...new Set(draft.life_ids)].map(k => library.life[k]);
+    // Speaking of his own life or writing requires a source.
+    if (!row && !life.length && rules.CLAIM.test(draft.reply + draft.question)) return insufficient;
+    const id = row?.chunk_id;
+    return {status:'ok',need:draft.need,life,answer:[{text:draft.reply,evidence_ids:row ? [id] : []}],
+      citations:row ? [{...library.source,chunk_id:id,evidence_id:id,locator:row.locator,edition:library.edition,
+        original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || draft.translation || null,source_url:library.url}] : [],
+      follow_up_question:/[？?]$/.test(draft.reply) ? null : draft.question || null};
   }
   return {chat,source,screen,match};
 })();

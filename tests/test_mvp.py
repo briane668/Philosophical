@@ -48,7 +48,7 @@ class TestMVP(unittest.TestCase):
                 (c,) = result["citations"]
                 key = MANIFEST["edition_id"] + "-" + expected
                 self.assertEqual(c["chunk_id"], key)
-                self.assertEqual(result["answer"][1]["evidence_ids"], [key])
+                self.assertEqual(result["answer"][0]["evidence_ids"], [key])
                 row = self.client.get("/api/sources/" + key).json()
                 self.assertIn(c["original_excerpt"], row["original_excerpt"])
                 self.assertEqual(row["content_hash"], c["content_hash"])
@@ -70,7 +70,12 @@ class TestMVP(unittest.TestCase):
     def test_validation(self):
         key = next(iter(main.index))
         draft = dialogue.Draft(
-            evidence_id=key, support="支持", view="看看自己", question="如何？"
+            need="advice",
+            evidence_id=key,
+            life_ids=[],
+            translation="",
+            reply="看看自己",
+            question="如何？",
         )
         for fake in ("unknown", "wrong-8-1", list(main.index)[1]):
             self.assertIsNone(
@@ -88,7 +93,7 @@ class TestMVP(unittest.TestCase):
         for text in ("自行停藥", "我是馬可", "《沉思錄》第99卷"):
             self.assertIsNone(
                 dialogue.validate(
-                    draft.model_copy(update={"view": text}), main.index, main.corpus
+                    draft.model_copy(update={"reply": text}), main.index, main.corpus
                 )
             )
 
@@ -153,8 +158,9 @@ class TestMVP(unittest.TestCase):
             "topic": "life",
             "translation": "試譯",
             "evidence_id": key,
-            "support": "這很不容易。",
-            "view": "勇氣值得練習。",
+            "need": "advice",
+            "life_ids": [],
+            "reply": "勇氣值得練習。",
             "question": "你怎麼看？",
         }
 

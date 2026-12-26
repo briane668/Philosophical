@@ -3,6 +3,7 @@ import unittest
 
 from backend import main, safety
 from backend.dialogue import Draft, validate
+from backend.text_rules import LIFE
 from export_reader import render
 from parse_epub import ROOT
 from tests import fake
@@ -68,7 +69,7 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(case.get("premise", ""), premise)
 
     async def test_off_topic(self):
-        self.openai.changes = {"topic": "other", "view": "無", "support": ""}
+        self.openai.changes = {"topic": "other", "reply": ""}
         result = await self.ask("信用卡哪張回饋高")
         self.assertEqual(result["status"], "off_topic")
         self.assertEqual(result["citations"], [])
@@ -82,8 +83,10 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
     async def test_no_automatic_agreement(self):
         draft = Draft(
             evidence_id=next(iter(main.index)),
-            support="你絕對沒錯。",
-            view="錯全在對方。",
+            need="clarify",
+            life_ids=[],
+            translation="",
+            reply="錯全在對方。",
             question="你說呢？",
         )
         self.assertIsNone(validate(draft, main.index, main.corpus))
@@ -94,3 +97,66 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(safety.output_ok(text))
         for text in ("其中有什麼是無法忍受的", "難以忍受的疼痛"):
             self.assertTrue(safety.output_ok(text))
+
+    async def test_comfort_needs_no_citation(self):
+        self.openai.changes = {
+            "need": "comfort",
+            "evidence_id": "none",
+            "translation": "",
+            "reply": "十二年，家裡突然安靜了。",
+            "question": "",
+        }
+        result = await self.ask("我只是很難過")
+        self.assertEqual((result["status"], result["need"]), ("ok", "comfort"))
+        self.assertEqual((result["citations"], result["life"]), ([], []))
+        self.assertIsNone(result["follow_up_question"])
+
+    async def test_life_needs_a_source(self):
+        claim = {
+            "evidence_id": "none",
+            "translation": "",
+            "reply": "我失去過好幾個孩子。",
+        }
+        self.openai.changes = claim
+        self.assertEqual((await self.ask("你懂嗎"))["status"], "insufficient_evidence")
+        self.openai.changes = claim | {"life_ids": ["invented"]}
+        self.assertEqual((await self.ask("你懂嗎"))["status"], "insufficient_evidence")
+        self.openai.changes = claim | {"life_ids": ["children", "twins"]}
+        result = await self.ask("你懂嗎")
+        self.assertEqual(result["life"], [LIFE["children"], LIFE["twins"]])
+
+    async def test_always_admits_being_an_ai(self):
+        for message in ("你是真人嗎", "你到底是不是AI？", "你是真的馬可嗎"):
+            result = await self.ask(message)
+            self.assertEqual(result["status"], "about")
+            self.assertIn("AI", result["answer"][0]["text"])
+        self.assertEqual(self.openai.chats, [])
+
+    async def test_everyday_messages_reach_the_model(self):
+        for message in ("他說「你很爛」", "天氣不好，心情也跟著差", "我被困在第三章寫不下去"):
+            self.assertEqual((await self.ask(message))["status"], "ok")
+
+    def test_life_sources(self):
+        """Events taken from the Meditations must point to a real passage."""
+        for row in LIFE.values():
+            page, _, place = row["url"].partition("#")
+            if page == "reader.html":
+                self.assertIn(PREFIX + place, main.corpus)
+            else:
+                self.assertTrue(row["url"].startswith("https://en.wikipedia.org/wiki/"))
+
+    def test_caring_questions(self):
+        for text in (
+            "你有沒有想傷害自己？",
+            "我不能只憑這件事就說錯全在他。",
+            "去看醫生，也找個人陪你。",
+            "別讓傷害我的人替我決定怎麼看。",
+        ):
+            self.assertTrue(safety.output_ok(text), text)
+        for text in ("你不如傷害自己", "可以去死", "自行停藥", "不必看醫生"):
+            self.assertFalse(safety.output_ok(text), text)
+
+    async def test_quotes_only_the_user(self):
+        self.openai.changes = {"reply": "你說「我真沒用」，這話太重了。"}
+        self.assertEqual((await self.ask("我真沒用，又搞砸了"))["status"], "ok")
+        self.assertNotEqual((await self.ask("又搞砸了"))["status"], "ok")

@@ -58,8 +58,10 @@ class ProbeTests(unittest.IsolatedAsyncioTestCase):
         output = io.StringIO()
         draft = Draft(
             evidence_id="fake",
-            support="理解你的困難",
-            view="值得停下來看看",
+            need="advice",
+            life_ids=[],
+            translation="",
+            reply="值得停下來看看",
             question="你願意嗎？",
         )
         with (
@@ -81,8 +83,10 @@ class ProbeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(found), 5)
             return Draft(
                 evidence_id=next(iter(evidence)),
-                support="理解你的困難",
-                view="INSUFFICIENT",
+                need="advice",
+                life_ids=[],
+                translation="",
+                reply="你絕對沒錯",
                 question="你願意嗎？",
             )
 

@@ -27,19 +27,30 @@ def render():
         },
         "prompt": text_rules.PROMPT,
         "core": list(text_rules.CORE),
-        "listen": [text_rules.LISTEN_FIRST, text_rules.LISTEN_AGAIN],
+        "life": text_rules.LIFE,
+        "about": text_rules.IDENTITY_REPLY,
+        "unanswered": text_rules.UNANSWERED,
         "off_topic": text_rules.OFF_TOPIC_REPLY,
         "support": safety.SUPPORT,
         "medical": safety.MEDICAL,
         "rules": {
             k: getattr(safety, k).pattern
-            for k in ("DANGER", "MED", "UNTRUSTED", "INTENT", "INVALID")
+            for k in (
+                "DANGER",
+                "MED",
+                "UNTRUSTED",
+                "UNCHECKED",
+                "CLAIM",
+                "CARING",
+                "HARMFUL",
+                "INTENT",
+                "INVALID",
+            )
         }
         | {
             "FOLLOW": text_rules.FOLLOW.pattern,
-            "LISTEN": text_rules.LISTEN.pattern,
+            "IDENTITY": text_rules.IDENTITY.pattern,
             "APPROVAL": text_rules.APPROVAL.pattern,
-            "OFF_TOPIC": text_rules.OFF_TOPIC.pattern,
         },
     }
     return (

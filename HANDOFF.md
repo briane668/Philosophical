@@ -68,6 +68,10 @@
 - 只存重點，不存對話全文。書桌與收藏的資料不會進入記憶。
 - 測試為 `python tests/memory.py`。
 
+### 個性出處（2026-12-26）
+
+- `docs/CHARACTER.md` 列出每項個性的依據，並區分自述與自勉。改 `data/persona.md` 的個性時要一併更新。書信尚待取得原文。
+
 ### 立繪與表情（2026-12-26 完成）
 
 - `frontend/portraits.webp` 為 5 欄 2 列，每格 520 像素。欄為 calm、warm、stern、glad、think，上列閉嘴，下列張嘴，think 欄下列是閉眼。順序與 `frontend/portrait.js` 的 `faces` 一致。

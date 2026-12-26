@@ -55,7 +55,7 @@ def main():
         parser.error("--allow-paid requires --check-openai")
     os.chdir(ROOT)
     if init_env(ROOT):
-        print("已建立 .env。填入 OPENAI_API_KEY 後儲存，留空可用本機引導模式。")
+        print("已建立 .env。填入 OPENAI_API_KEY 後儲存，也可以留空，改在網頁的「設定」輸入個人金鑰。")
     python = prepare(ROOT)
     if args.check_openai:
         command = [str(python), "-m", "eval.check_openai"]

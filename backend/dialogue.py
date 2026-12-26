@@ -56,15 +56,15 @@ def retrieve(message, history, index):
     # A bare request for approval refers to the claim made earlier.
     approval = len(hits) == 1 and APPROVAL.search(message)
     if blocked(message) or not (approval or (not hits and FOLLOW.search(message))):
-        return hits, False
+        return hits
     for turn in reversed(history):
         if turn.role == "user":
             previous = rank(turn.content)
             if previous and previous != hits:
-                return previous, True
+                return previous
             if not previous and not FOLLOW.search(turn.content):
                 break
-    return hits, False
+    return hits
 
 
 class Draft(BaseModel):
@@ -76,47 +76,29 @@ class Draft(BaseModel):
     question: str = Field(min_length=2, max_length=160)
 
 
+def parse(raw):
+    """Return None when the model judged the message outside life's concerns."""
+    data = json.loads(raw)
+    if data.pop("topic") == "other":
+        return None
+    return Draft.model_validate(data)
+
+
+def schema(evidence):
+    """Classify first, so an unrelated question is not answered by habit."""
+    properties = {"topic": {"type": "string", "enum": ["life", "other"]}}
+    properties |= {field: {"type": "string"} for field in Draft.model_fields}
+    properties["evidence_id"]["enum"] = list(evidence)
+    return {
+        "type": "object",
+        "properties": properties,
+        "additionalProperties": False,
+        "required": list(properties),
+    }
+
+
 class Provider(Protocol):
-    async def generate(self, request, evidence: dict, follow: bool) -> Draft: ...
-
-
-class Guided:
-    async def generate(self, request, evidence, follow):
-        key = next(iter(evidence))
-        item = evidence[key]
-        support, view, question = item["support"], item["view"], item["question"]
-        lens = inquiry(request.message, item)
-        if lens and "view" in lens:
-            support, view, question = lens["support"], lens["view"], lens["question"]
-        elif follow and request.message.startswith("挑戰我的想法"):
-            support = "讓我們把這個想法放到另一種情況下試試。"
-            view = "這段話提供了一個尺度。" + item["ai_translation"]
-            question = item["challenge"]
-        elif follow and APPROVAL.search(request.message):
-            support = "我先不急著判你對或錯，回到你剛才說的事。"
-            view = "馬可給自己留過這樣一句提醒。" + item["ai_translation"]
-            question = item["challenge"]
-        elif follow:
-            practice = item["practice"]
-            if re.search(
-                "不同意|不認同|不接受|不一定|換個角度|可是|但是", request.message
-            ):
-                support = "有保留很合理。讓我們看看這個觀點的界線。"
-                view = practice["objection"]
-                question = "這段話漏掉了你處境裡的哪個重要條件？"
-            elif re.search("為什麼|不懂|說明", request.message):
-                support = "我們可以從原文的意思讀起。"
-                view = item["ai_translation"] + " " + practice["example"]
-                question = "這個例子和你的情況有什麼不同？"
-            elif re.search("舉例|例子|比方", request.message):
-                support = "試想一個可能的場景。"
-                view = practice["example"]
-                question = practice["reflect"]
-            else:
-                support = "如果願意，可以先試一個小練習。"
-                view = practice["exercise"]
-                question = practice["reflect"]
-        return Draft(evidence_id=key, support=support, view=view, question=question)
+    async def generate(self, request, evidence: dict) -> Draft | None: ...
 
 
 def prompt_data(request, evidence):
@@ -138,7 +120,7 @@ def prompt_data(request, evidence):
 
 
 class Ollama:
-    async def generate(self, request, evidence, follow):
+    async def generate(self, request, evidence):
         prompt, data = prompt_data(request, evidence)
         model = os.environ["OLLAMA_MODEL"]
         if "cloud" in model.lower():
@@ -161,13 +143,13 @@ class Ollama:
                     "model": model,
                     "stream": False,
                     "system": prompt,
-                    "format": Draft.model_json_schema(),
+                    "format": schema(evidence),
                     "options": {"num_predict": 512, "temperature": 0.3},
                     "prompt": json.dumps(data, ensure_ascii=False),
                 },
             )
             response.raise_for_status()
-            return Draft.model_validate_json(response.json()["response"])
+            return parse(response.json()["response"])
 
 
 def validate(draft, evidence, corpus):

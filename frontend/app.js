@@ -4,12 +4,12 @@ const picker = $('#model'), consent = $('#consent');
 let models = [], available = false;
 function selectModel() {
   const model = models.find(m => m.id === picker.value);
+  const locked = model.id === 'personal' && !vault.ready();
   consent.checked = false;
-  $('#permission').hidden = !model.cloud;
-  $('#notice').hidden = model.status === 'baseline';
-  $('#mode').textContent = !available ? '原典暫時無法讀取' : model.cloud ?
-    (model.semantic ? 'OpenAI · 語意檢索' : 'OpenAI · 關鍵詞檢索') :
-    model.id === 'guided' ? '本機引導 · 非即時生成' : '本機 Ollama 生成';
+  $('#permission').hidden = !model.cloud || locked;
+  $('#needKey').hidden = !locked;
+  $('#mode').textContent = !available ? '原典暫時無法讀取' : locked ? '尚未設定金鑰' : model.cloud ?
+    (model.semantic ? 'OpenAI · 語意檢索' : 'OpenAI · 關鍵詞檢索') : '本機 Ollama 生成';
   update();
 }
 picker.onchange = () => {
@@ -63,18 +63,18 @@ async function api(url, options) {
 async function init() {
   try {
     const [health, profiles, options] = window.staticEdition ?
-      [{status:'ok'},[{bio:library.bio}],[{id:'guided',name:'本機引導',status:'baseline',available:true}]] :
+      [{status:'ok'},[{bio:library.bio}],[]] :
       await Promise.all([api('health'), api('philosophers'), api('models')]);
     $('#bio').textContent = profiles[0].bio;
     available = health.status === 'ok';
-    models = options;
+    models = [...options, {id:'personal', name:'個人金鑰 · gpt-6-luna', semantic:true, cloud:true, available:true}];
     for (const model of models) {
-      const label = (model.cloud ? 'OpenAI · ' : model.id === 'ollama' ? 'Ollama · ' : '') + model.name;
-      const option = add(picker, 'option', label + (model.available ? '' : '（缺少語意索引）'));
+      const label = (model.id === 'personal' ? '' : model.cloud ? 'OpenAI · ' : 'Ollama · ') + model.name;
+      const option = add(picker, 'option', label);
       option.value = model.id;
-      option.disabled = !model.available;
     }
-    picker.value = health.provider === 'Ollama' ? 'ollama' : 'guided';
+    picker.value = models[0].id;
+    $('.models').hidden = models.length === 1;
     ready = true;
     selectModel();
   } catch {
@@ -136,7 +136,7 @@ function update() {
   consent.disabled = Boolean(active);
   const allowed = $('#permission').hidden || consent.checked;
   for (const button of document.querySelectorAll('#ideas button')) button.disabled = !ready || !allowed;
-  send.disabled = (!allowed && !active) || !ready || (!active && !input.value.trim());
+  send.disabled = !ready || (!active && !input.value.trim());
   send.textContent = active ? '■' : '↑';
   send.setAttribute('aria-label', active ? '停止等待' : '送出');
   input.readOnly = Boolean(active);
@@ -148,7 +148,9 @@ $('form').onsubmit = async event => {
   event.preventDefault();
   if (active) return active.abort();
   const message = input.value.trim();
-  if (!message || !ready || (!$('#permission').hidden && !consent.checked)) return;
+  if (!message || !ready) return;
+  // Safety support is local, so it must not wait for consent.
+  if (!$('#permission').hidden && !consent.checked && !device.screen(message, historyTurns)) return consent.focus();
   $('#welcome').hidden = true;
   add(log, 'p', message, 'user');
   const article = add(log, 'article', '正在查閱原典…');
@@ -164,7 +166,7 @@ $('form').onsubmit = async event => {
     if (active !== controller) return;
     article.replaceChildren();
     add(article, 'small', result.status === 'ok' ? '馬可・奧理略　·　AI 哲學詮釋' :
-      ({safety_support:'安全支持', listening:'先聽你說', insufficient_evidence:'原典依據不足', unavailable:'服務暫時無法使用'})[result.status]);
+      ({safety_support:'安全支持', listening:'先聽你說', insufficient_evidence:'原典依據不足', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
     for (const part of result.answer) {
       add(article, 'p', part.text);
       for (const c of result.citations.filter(c => part.evidence_ids.includes(c.evidence_id))) {
@@ -173,6 +175,11 @@ $('form').onsubmit = async event => {
     }
     if (result.follow_up_question) add(article, 'p', result.follow_up_question);
     log.querySelector('.followups')?.remove();
+    if (result.status === 'needs_key') {
+      add(article, 'button', '設定金鑰', 'citation').onclick = () => $('#settings').click();
+      input.value = message;
+      return;
+    }
     if (result.status === 'ok') {
       const choices = add(article, 'div', '', 'followups');
       const prompts = ['挑戰我的想法', '能舉例嗎？', '我不同意', '我想試試小練習'];
@@ -231,6 +238,7 @@ $('#clear').onclick = () => {
   update();
   input.focus();
 };
+$('#setKey').onclick = () => $('#settings').click();
 $('#select').onclick = () => input.focus();
 $('#close').onclick = () => dialog.close();
 for (const button of document.querySelectorAll('#ideas button')) {
@@ -241,15 +249,13 @@ for (const button of document.querySelectorAll('#ideas button')) {
   };
 }
 function personalModel(enabled) {
+  if (!ready) return;
+  const draft = input.value;
   $('#clear').click();
-  models = models.filter(m => m.id !== 'personal');
-  picker.querySelector('[value="personal"]')?.remove();
-  if (enabled) {
-    models.push({id:'personal',cloud:true});
-    add(picker,'option','個人金鑰 · gpt-6-luna').value = 'personal';
-  }
-  picker.value = enabled ? 'personal' : 'guided';
+  picker.value = enabled ? 'personal' : models[0].id;
   selectModel();
+  input.value = draft;
+  update();
 }
 async function install() {
   $('#installation').hidden = false;
@@ -260,7 +266,7 @@ async function install() {
   try {
     await navigator.serviceWorker.register('./sw.js');
     await navigator.serviceWorker.ready;
-    $('#cacheState').textContent = '離線閱讀與本機引導已就緒。';
+    $('#cacheState').textContent = '離線閱讀與書桌已就緒。對話需要連網。';
   } catch {
     $('#cacheState').textContent = '無法啟用離線快取，請確認使用 HTTPS 並允許網站儲存資料。';
   }

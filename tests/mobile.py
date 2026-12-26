@@ -17,6 +17,7 @@ server = ThreadingHTTPServer(
 Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
 fake = "sk-" + "test" * 8
+fake_vault = (root / "tests/fake_vault.js").read_text("utf8")
 calls = []
 embedded = []
 
@@ -34,6 +35,7 @@ def respond(route):
     calls.append(req.url)
     evidence = json.loads(req.post_data_json["messages"][1]["content"])["evidence"]
     reply = {
+        "topic": "life",
         "evidence_id": next(iter(evidence)) if len(calls) == 1 else "fake",
         "support": "我聽見你的焦慮。",
         "view": "試著把注意力放回今天。",
@@ -57,13 +59,33 @@ with sync_playwright() as p:
     )
     page.context.set_offline(True)
     page.reload()
+    # Without a key nothing is sent, but safety support still appears.
+    expect(page.locator("#needKey")).to_be_visible()
+    expect(page.locator("#permission")).to_be_hidden()
+    page.click("#ideas button")
+    expect(page.locator("#log")).to_contain_text("需要金鑰")
+    expect(page.locator("textarea")).to_have_value("我已經 30 歲了，總覺得落後別人。")
+    page.get_by_role("button", name="設定金鑰").last.click()
+    expect(page.locator("#secret")).to_be_visible()
+    page.click("#done")
+    page.fill("textarea", "我想自傷")
+    page.click("#send")
+    expect(page.locator("#log")).to_contain_text("緊急服務")
+    page.click("#clear")
+    page.evaluate(fake_vault)
+    page.check("#consent")
     page.click("#ideas button")
     page.click(".citation")
     page.click("summary")
     expect(page.locator("#context .current")).to_contain_text("This reflection")
     page.keyboard.press("Escape")
     page.get_by_role("button", name="能舉例嗎？").click()
-    expect(page.locator("#log")).to_contain_text("同學剛升職")
+    expect(page.locator(".citation")).to_have_count(2)
+    page.evaluate("window.fakeDraft = {topic:'other', support:'', view:''}")
+    page.fill("textarea", "信用卡哪張回饋高")
+    page.click("#send")
+    expect(page.locator("#log")).to_contain_text("這題馬可幫不上忙")
+    page.evaluate("window.fakeDraft = null")
     for file in ["mvp", "followups"]:
         for line in (root / "eval" / f"{file}.tsv").read_text().splitlines():
             expected, *messages = line.split("\t")
@@ -71,7 +93,7 @@ with sync_playwright() as p:
                 """async messages => {
               const message = messages.pop();
               const history = messages.map(content=>({role:'user',content}));
-              const r = await device.chat({message,history,model_id:'guided'});
+              const r = await device.chat({message,history,cloud_consent:true});
               return r.citations[0]?.chunk_id.slice(6) || r.status;
             }""",
                 messages,
@@ -87,19 +109,21 @@ with sync_playwright() as p:
     page.check("#persist")
     page.fill("#phrase", "mock passphrase")
     page.click("#use")
-    expect(page.locator("#model")).to_have_value("personal")
+    expect(page.locator("#permission")).to_be_visible()
     assert fake not in page.evaluate("JSON.stringify(localStorage)")
     page.reload()
-    expect(page.locator("#model")).to_have_value("guided")
+    expect(page.locator("#needKey")).to_be_visible()
     page.click("#settings")
     page.fill("#phrase", "wrong passphrase")
     page.click("#use")
     expect(page.locator("#feedback")).to_contain_text("錯誤")
     page.fill("#phrase", "mock passphrase")
     page.click("#use")
-    expect(page.locator("#model")).to_have_value("personal")
+    expect(page.locator("#permission")).to_be_visible()
     page.fill("textarea", "對未來感到焦慮")
-    expect(page.locator("#send")).to_be_disabled()
+    page.click("#send")
+    expect(page.locator("#consent")).to_be_focused()
+    assert not calls and not embedded
     page.check("#consent")
     page.click("#send")
     expect(page.locator(".citation")).to_have_count(1)
@@ -115,7 +139,7 @@ with sync_playwright() as p:
     page.click("#settings")
     page.once("dialog", lambda d: d.accept())
     page.click("#forget")
-    expect(page.locator("#model")).to_have_value("guided")
+    expect(page.locator("#needKey")).to_be_visible()
     assert page.evaluate("localStorage.length") == 0
     browser.close()
     print(

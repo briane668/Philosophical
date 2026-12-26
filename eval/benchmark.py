@@ -206,7 +206,7 @@ if __name__ == "__main__":
     from pathlib import Path
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--models", nargs="+", default=["guided"])
+    parser.add_argument("--models", nargs="+", default=["mini"])
     parser.add_argument("--limit", type=int)
     parser.add_argument("--allow-paid", action="store_true")
     parser.add_argument("--score", type=Path)

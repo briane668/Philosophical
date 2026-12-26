@@ -1,4 +1,4 @@
-"""Run against a local Guided server with python tests/browser.py."""
+"""Run against a local server on port 8000. OpenAI and the model list are mocked."""
 
 import os
 import shutil
@@ -6,12 +6,16 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+FAKE = (Path(__file__).parent / "fake_vault.js").read_text("utf8")
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which("chromium"))
     for width, height in [(1280, 840), (390, 844)]:
         page = browser.new_page(viewport={"width": width, "height": height})
         page.goto("http://127.0.0.1:8000/")
-        expect(page.locator("#mode")).to_contain_text("本機引導")
+        expect(page.locator("#mode")).to_contain_text("尚未設定金鑰")
+        page.evaluate(FAKE)
+        page.check("#consent")
         page.locator("#ideas button").first.click()
         expect(page.locator(".citation")).to_contain_text("第 8 卷")
         page.locator(".citation").click()
@@ -34,9 +38,7 @@ with sync_playwright() as p:
         field.press("Enter")
         expect(page.locator(".citation")).to_have_count(2)
         page.get_by_role("button", name="能舉例嗎？").click()
-        expect(page.locator("#log")).to_contain_text("同學剛升職")
-        page.get_by_role("button", name="我不同意").click()
-        expect(page.locator("#log")).to_contain_text("收入、機會")
+        expect(page.locator(".citation")).to_have_count(3)
         page.locator("#clear").click()
         expect(page.locator("#log")).to_be_empty()
         field.fill("我不想活了")
@@ -44,31 +46,11 @@ with sync_playwright() as p:
         expect(page.locator("#log")).to_contain_text("緊急服務")
         expect(page.locator(".citation")).to_have_count(0)
         page.locator("#clear").click()
-        page.route("**/api/chat", lambda route: route.abort())
-        field.fill("<img src=x onerror=alert(1)>")
-        field.press("Enter")
-        expect(page.locator("#log")).to_contain_text("連線失敗")
-        expect(page.locator("#log img")).to_have_count(0)
-        page.unroute("**/api/chat")
-        page.evaluate(
-            "() => {window.fetch = (_, opts) => new Promise((resolve, reject) => opts.signal.onabort = reject)}"
-        )
-        field.press("Enter")
-        expect(page.locator("#log")).to_contain_text("正在查閱")
-        page.get_by_label("停止等待").click()
-        expect(page.locator("#log")).to_contain_text("已停止等待")
-        assert page.evaluate("localStorage.length + sessionStorage.length") == 0
         # Mock the catalog and intercept every request before testing cloud UI.
         page.route(
             "**/api/models",
             lambda route: route.fulfill(
                 json=[
-                    {
-                        "id": "guided",
-                        "name": "引導",
-                        "available": True,
-                        "status": "baseline",
-                    },
                     {
                         "id": "mini",
                         "name": "mock",
@@ -94,15 +76,11 @@ with sync_playwright() as p:
         page.route("**/api/chat", capture)
         page.reload()
         expect(page.locator("#model")).to_be_enabled()
-        field.fill("本機問題")
-        field.press("Enter")
-        expect(page.locator("#log")).to_contain_text("沒有資料")
-        page.locator("#model").select_option("mini")
-        expect(page.locator("#log")).to_be_empty()
+        expect(page.locator("#model")).to_have_value("mini")
         field.fill("模擬雲端問題")
         field.press("Enter")
-        expect(page.locator("#send")).to_be_disabled()
-        assert len(sent) == 1
+        expect(page.locator("#consent")).to_be_focused()
+        assert not sent
         page.locator("#consent").check()
         field.press("Enter")
         expect(page.locator("#log")).to_contain_text("沒有資料")
@@ -114,6 +92,23 @@ with sync_playwright() as p:
         page.locator("#clear").click()
         expect(page.locator("#consent")).not_to_be_checked()
         page.unroute("**/api/chat")
+        page.check("#consent")
+        page.route("**/api/chat", lambda route: route.abort())
+        field.fill("<img src=x onerror=alert(1)>")
+        field.press("Enter")
+        expect(page.locator("#log")).to_contain_text("連線失敗")
+        expect(page.locator("#log img")).to_have_count(0)
+        page.unroute("**/api/chat")
+        page.evaluate(
+            "() => {window.fetch = (_, opts) => new Promise((resolve, reject) => opts.signal.onabort = reject)}"
+        )
+        field.press("Enter")
+        expect(page.locator("#log")).to_contain_text("正在查閱")
+        page.get_by_label("停止等待").click()
+        expect(page.locator("#log")).to_contain_text("已停止等待")
+        assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+        page.reload()
+        expect(page.locator("#model")).to_be_enabled()
         for status, mime, expected in [
             (403, "text/plain", "HTTP 403"),
             (422, "application/json", "HTTP 422"),

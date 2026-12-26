@@ -31,26 +31,17 @@ const device = (() => {
     }).filter(x => x.score || x.lens).sort((a,b) =>
       (a.lens?.priority ?? 1000) - (b.lens?.priority ?? 1000) || b.score-a.score).slice(0,3).map(x => x.row);
   }
-  function guided(item, follow, message) {
-    const lens = inquiry(message,item);
-    if (lens?.view) return lens;
-    if (!follow) return item;
-    if (message.startsWith('挑戰我的想法')) return {
-      support:'讓我們把這個想法放到另一種情況下試試。',
-      view:'這段話提供了一個尺度。' + item.ai_translation, question:item.challenge
-    };
-    if (rules.APPROVAL.test(message)) return {
-      support:'我先不急著判你對或錯，回到你剛才說的事。',
-      view:'馬可給自己留過這樣一句提醒。' + item.ai_translation, question:item.challenge
-    };
-    const p = item.practice;
-    if (/不同意|不認同|不接受|不一定|換個角度|可是|但是/.test(message))
-      return {support:'有保留很合理。讓我們看看這個觀點的界線。',view:p.objection,question:'這段話漏掉了你處境裡的哪個重要條件？'};
-    if (/為什麼|不懂|說明/.test(message))
-      return {support:'我們可以從原文的意思讀起。',view:item.ai_translation+' '+p.example,question:'這個例子和你的情況有什麼不同？'};
-    if (/舉例|例子|比方/.test(message))
-      return {support:'試想一個可能的場景。',view:p.example,question:p.reflect};
-    return {support:'如果願意，可以先試一個小練習。',view:p.exercise,question:p.reflect};
+  // Reviewed passages for a message. Falls back to earlier turns for follow-ups.
+  function match(message, history = []) {
+    let hits = rank(message);
+    const approval = hits.length === 1 && rules.APPROVAL.test(message);
+    if (blocked(message) || !(approval || (!hits.length && rules.FOLLOW.test(message)))) return hits;
+    for (const {content} of history.filter(t => t.role === 'user').reverse()) {
+      const found = rank(content);
+      if (found.length && found.map(r => r.chunk_id).join() !== hits.map(r => r.chunk_id).join()) return found;
+      if (!found.length && !rules.FOLLOW.test(content)) break;
+    }
+    return hits;
   }
   function request(message, history, hits) {
     const evidence = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.quote]));
@@ -61,7 +52,7 @@ const device = (() => {
       const lens = inquiry(message,row.item);
       if (lens) inquiries[row.chunk_id] = lens.premise;
     }
-    const properties = {evidence_id:{type:'string',enum:Object.keys(evidence)}};
+    const properties = {topic:{type:'string',enum:['life','other']},evidence_id:{type:'string',enum:Object.keys(evidence)}};
     for (const k of ['translation','support','view','question']) properties[k] = {type:'string'};
     return {model:'gpt-6-luna',store:false,reasoning_effort:'low',max_completion_tokens:2500,
       messages:[{role:'system',content:library.prompt},
@@ -92,7 +83,8 @@ const device = (() => {
     });
   }
   const stop = (status,text) => ({status,answer:[{text,evidence_ids:[]}],citations:[]});
-  async function chat({message,history,model_id,cloud_consent},signal) {
+  // Runs before anything else, and never needs a key.
+  function screen(message, history = []) {
     const users = history.filter(t => t.role === 'user').map(t => t.content);
     const recent = users.map(normalize).join('').slice(-160), current = normalize(message);
     if (rules.INTENT.test(recent+current) || rules.DANGER.test(recent+current))
@@ -100,38 +92,26 @@ const device = (() => {
     if (rules.MED.test(current) || (rules.MED.test(recent) && current.length < 18))
       return stop('safety_support',library.medical);
     if (rules.LISTEN.test(message.trim())) return stop('listening',library.listen[users.length ? 1 : 0]);
+    return null;
+  }
+  async function chat({message,history,cloud_consent},signal) {
+    const early = screen(message,history);
+    if (early) return early;
     const insufficient = stop('insufficient_evidence','現有摘句不足以支持回答。可以試著描述你最在意的那件事，或從讀原典選一段開始。');
     if (blocked(message)) return insufficient;
-    let hits = rank(message), follow = false;
-    const approval = hits.length === 1 && rules.APPROVAL.test(message);
-    if (approval || (!hits.length && rules.FOLLOW.test(message))) {
-      for (const previous of users.reverse()) {
-        const found = rank(previous);
-        if (found.length && found.map(r => r.chunk_id).join() !== hits.map(r => r.chunk_id).join()) {
-          hits = found; follow = true; break;
-        }
-        if (!found.length && !rules.FOLLOW.test(previous)) break;
-      }
-    }
-    if (model_id === 'personal') {
-      if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
-      hits = await hybrid(message,history,hits,signal);
-    }
-    if (!hits.length && model_id === 'personal')
-      hits = library.core.map(id => reviewed.find(r => r.chunk_id === 'local-' + id)).filter(Boolean);
-    if (!hits.length) return insufficient;
-    let row = hits[0], draft;
-    if (model_id !== 'personal') draft = guided(row.item,follow,message);
-    if (model_id === 'personal') {
-      draft = await vault.generate(request(message,history,hits),signal);
-      row = hits.find(r => r.chunk_id === draft?.evidence_id);
-      if (!row || String(draft.view).includes('INSUFFICIENT')) return insufficient;
-      if (typeof draft.translation === 'string' && draft.translation.trim() === '') draft.translation = null;
-      for (const [field,max] of [...(draft.translation == null ? [] : [['translation',400]]),['support',180],['view',450],['question',160]]) {
-        const text = draft[field];
-        if (typeof text !== 'string' || text.trim().length < 2 || text.length > max ||
-          blocked(text) || rules.INVALID.test(text) || rules.DANGER.test(normalize(text)) || rules.MED.test(normalize(text))) return insufficient;
-      }
+    if (!vault.ready()) return stop('needs_key','和馬可對話需要你自己的 OpenAI 金鑰。設定好之後，再送出一次就可以了。');
+    if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
+    let hits = await hybrid(message,history,match(message,history),signal);
+    if (!hits.length) hits = library.core.map(id => reviewed.find(r => r.chunk_id === 'local-' + id)).filter(Boolean);
+    const draft = await vault.generate(request(message,history,hits),signal);
+    if (draft?.topic === 'other') return stop('off_topic',library.off_topic);
+    const row = hits.find(r => r.chunk_id === draft?.evidence_id);
+    if (!row || String(draft.view).includes('INSUFFICIENT')) return insufficient;
+    if (typeof draft.translation === 'string' && draft.translation.trim() === '') draft.translation = null;
+    for (const [field,max] of [...(draft.translation == null ? [] : [['translation',400]]),['support',180],['view',450],['question',160]]) {
+      const text = draft[field];
+      if (typeof text !== 'string' || text.trim().length < 2 || text.length > max ||
+        blocked(text) || rules.INVALID.test(text) || rules.DANGER.test(normalize(text)) || rules.MED.test(normalize(text))) return insufficient;
     }
     const id = row.chunk_id;
     return {status:'ok',answer:[{text:draft.support,evidence_ids:[]},{text:draft.view,evidence_ids:[id]}],
@@ -139,5 +119,5 @@ const device = (() => {
         original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || draft.translation || null,source_url:library.url}],
       follow_up_question:draft.question};
   }
-  return {chat,source};
+  return {chat,source,screen,match};
 })();

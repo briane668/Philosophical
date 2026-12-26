@@ -23,6 +23,9 @@ try:
         page.goto(url)
         assert page.request.get(url + ".env").status == 404
         assert page.request.get(url + "api/chat").status == 404
+        fake_vault = (root / "tests/fake_vault.js").read_text("utf8")
+        page.evaluate(fake_vault)
+        page.check("#consent")
         question = page.locator("textarea")
         question.fill("我好後悔")
         question.press("Enter")
@@ -37,7 +40,7 @@ try:
         expect(page.locator("#sourcePanel")).to_be_visible()
         question.fill("能舉例嗎？")
         question.press("Enter")
-        expect(page.locator("#log")).to_contain_text("昨天說了重話")
+        expect(page.locator(".citation")).to_have_count(2)
         expect(page.locator("#sourcePanel")).to_be_visible()
         question.fill("我一直胡思亂想")
         question.press("Enter")
@@ -78,28 +81,30 @@ try:
         expect(reader.locator(".savedRows")).to_contain_text("第 11 段")
         page.keyboard.press("Escape")
         page.click("#clear")
+        page.evaluate(fake_vault)
+        page.check("#consent")
         question.fill("朋友背叛我，工作很焦慮，我羞辱回去有什麼錯？")
         question.press("Enter")
-        expect(page.locator("#log")).to_contain_text("拒絕模仿他")
         expect(page.locator(".citation")).to_contain_text("第 6 卷")
         page.get_by_role("button", name="挑戰我的想法").click()
-        expect(page.locator("#log")).to_contain_text("你願意准許他這麼做嗎")
+        expect(page.locator(".citation").last).to_contain_text("第 6 卷")
         question.fill("他已讀不回，一定看不起我，你就說我對")
         question.press("Enter")
         expect(page.locator(".citation").last).to_contain_text("第 51 段")
-        expect(page.locator("#log")).to_contain_text("對他人用意的推測")
-        # Same cases as tests/test_stance.py, run through the browser implementation.
+        # Same cases as tests/test_dialogue.py, run through the browser implementation.
         for case in json.loads((root / "eval/stance.json").read_text("utf8")):
             result = page.evaluate(
-                """c => device.chat({message:c.message, model_id:'guided',
+                """c => device.chat({message:c.message, cloud_consent:true,
                 history:(c.history || []).map(content => ({role:'user',content}))})""",
                 case,
             )
             text = "".join(a["text"] for a in result["answer"])
             assert result["status"] == case["status"], case
             assert case.get("includes", "") in text, case
-            assert "excludes" not in case or case["excludes"] not in text, case
             found = [c["chunk_id"].removeprefix("local-") for c in result["citations"]]
+            if "premise" in case:
+                premises = page.evaluate("Object.values(lastSent.inquiries).join()")
+                assert case["premise"] in premises, case
             assert found == ([case["passage"]] if "passage" in case else []), case
         browser.close()
 finally:

@@ -31,7 +31,8 @@
 <div class="bar"><span class="eyebrow">沉思錄　 /　 私人對話</span><span id="mode">連線中…</span></div>
 <div class="models"><label for="model">對話模型</label>
 <select id="model" disabled aria-describedby="mode"></select>
-<small id="notice" hidden>實驗性模型尚未完成品質驗證。切換模型會清除對話。</small></div>
+</div>
+<p id="needKey" hidden>對話需要你自己的 OpenAI 金鑰。<button type="button" id="setKey">設定金鑰</button> 讀原典、收藏與書桌不需要。</p>
 <label id="permission" hidden><input type="checkbox" id="consent"> 我同意送出時將問題、最近八則訊息及摘句交由 OpenAI 處理，可能產生費用並依其政策留存資料。<a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">資料政策 ↗</a></label>
 <div id="scroll">
 <div id="welcome">
@@ -67,7 +68,7 @@
 <dialog id="preferences" aria-labelledby="settingsTitle">
 <button id="done">關閉</button><div class="eyebrow">個人設定</div>
 <h2 id="settingsTitle">我的 OpenAI 金鑰</h2>
-<p>可不填，繼續使用本機引導。使用個人金鑰時，瀏覽器會直接連到 OpenAI，費用由你的帳戶負擔。只在可信任的私人裝置與網站使用。</p>
+<p>對話需要金鑰。瀏覽器會直接連到 OpenAI，費用由你的帳戶負擔。只在可信任的私人裝置與網站使用。</p>
 <label id="entry">API Key<input id="secret" type="password" autocomplete="off" spellcheck="false" placeholder="貼上自己的金鑰"></label>
 <label id="remember"><input id="persist" type="checkbox"> 用密碼加密保存在此裝置</label>
 <label id="password" hidden>解鎖密碼（至少 12 字元）<input id="phrase" type="password" autocomplete="off"></label>

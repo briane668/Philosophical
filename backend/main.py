@@ -17,11 +17,10 @@ from parse_epub import ROOT
 
 from . import cloud, dialogue, safety, semantic
 from .search import Hybrid
-from .text_rules import CORE, LISTEN, LISTEN_AGAIN, LISTEN_FIRST
+from .text_rules import CORE, LISTEN, LISTEN_AGAIN, LISTEN_FIRST, OFF_TOPIC_REPLY
 
 load_dotenv(ROOT / ".env")
 app = FastAPI(title="Philosophers’ Agora")
-provider = dialogue.Ollama() if os.getenv("OLLAMA_MODEL") else dialogue.Guided()
 try:
     corpus, index = build()
 except (ValueError, OSError, KeyError):
@@ -46,7 +45,7 @@ class Turn(Input):
 
 
 class ChatRequest(Input):
-    model_id: Literal["guided", "ollama", "mini", "quality"] | None = None
+    model_id: Literal["ollama", "mini", "quality"] = "mini"
     cloud_consent: bool = Field(default=False, strict=True)
     philosopher_id: str = PROFILE["id"]
     language: Literal["zh-TW"] = "zh-TW"
@@ -72,7 +71,7 @@ def catalog():
             "id": key,
             "name": name,
             "cloud": key in cloud.CANDIDATES,
-            "status": "baseline" if key == "guided" else "experimental",
+            "status": "experimental",
             "semantic": key in cloud.CANDIDATES
             and dense_enabled
             and bool(search.vectors),
@@ -83,10 +82,6 @@ def catalog():
 
 
 def resolve(req):
-    if req.model_id is None:
-        return provider
-    if req.model_id == "guided":
-        return dialogue.Guided()
     options = cloud.models()
     if req.model_id not in options:
         raise HTTPException(404, "模型未啟用")
@@ -99,9 +94,9 @@ def resolve(req):
 
 async def generate(req, engine, trace):
     trace["stage"] = "retrieval"
-    hits, follow = dialogue.retrieve(req.message, req.history, index)
+    hits = dialogue.retrieve(req.message, req.history, index)
     evidence = {k: index[k] for k in hits}
-    if not isinstance(engine, dialogue.Guided) and not dialogue.blocked(req.message):
+    if not dialogue.blocked(req.message):
         query = req.message
         if len(query) <= 25 and dialogue.FOLLOW.search(query):
             previous = next(
@@ -134,7 +129,10 @@ async def generate(req, engine, trace):
     if not evidence:
         return None
     trace["stage"] = "generation"
-    draft = await engine.generate(req, evidence, follow)
+    draft = await engine.generate(req, evidence)
+    if draft is None:
+        trace["stage"] = "off_topic"
+        return None
     trace["stage"] = "model_abstained" if "INSUFFICIENT" in draft.view else "validation"
     citation = dialogue.validate(draft, evidence, corpus)
     if not citation:
@@ -148,7 +146,6 @@ async def generate(req, engine, trace):
 def health():
     return {
         "status": "ok" if index else "unavailable",
-        "provider": type(provider).__name__,
         "paragraphs": len(corpus),
     }
 
@@ -231,6 +228,8 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
             raise HTTPException(429, "服務忙碌中")
         async with slots:
             result = await asyncio.wait_for(generate(req, engine, trace), timeout=95)
+        if trace["stage"] == "off_topic":
+            return fallback("off_topic", OFF_TOPIC_REPLY)
         if result is None:
             return missing
         draft, citation = result

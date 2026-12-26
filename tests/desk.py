@@ -48,6 +48,8 @@ with sync_playwright() as p:
     chat.goto(url)
     snap(chat, "home-mobile")
     chat.fill("textarea", "我媽生病了，我要不要辭職照顧她？")
+    chat.evaluate((root / "tests/fake_vault.js").read_text("utf8"))
+    chat.check("#consent")
     chat.click("#send")
     with chat.expect_popup() as popup:
         chat.get_by_role("button", name="記成決定").click()

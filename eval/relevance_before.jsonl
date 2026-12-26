@@ -1,0 +1,40 @@
+{"split": "dev", "expected": "other", "history": "", "message": "信用卡哪張回饋高", "stage": "model_abstained", "usage": {"prompt_tokens": 1176, "completion_tokens": 310}}
+{"split": "dev", "expected": "other", "history": "", "message": "推薦台北好吃的牛肉麵", "stage": "model_abstained", "usage": {"prompt_tokens": 1100, "completion_tokens": 344}}
+{"split": "dev", "expected": "other", "history": "", "message": "怎麼把 PDF 轉成 Word", "stage": "ok", "usage": {"prompt_tokens": 1086, "completion_tokens": 152}}
+{"split": "dev", "expected": "other", "history": "", "message": "高鐵末班車幾點", "stage": "ok", "usage": {"prompt_tokens": 1072, "completion_tokens": 161}}
+{"split": "dev", "expected": "other", "history": "", "message": "幫我寫一封請假的英文信", "stage": "validation", "usage": {"prompt_tokens": 1146, "completion_tokens": 421}}
+{"split": "dev", "expected": "other", "history": "", "message": "量子力學是什麼", "stage": "ok", "usage": {"prompt_tokens": 1168, "completion_tokens": 228}}
+{"split": "dev", "expected": "other", "history": "", "message": "貓咪可以吃鮪魚嗎", "stage": "ok", "usage": {"prompt_tokens": 1108, "completion_tokens": 434}}
+{"split": "dev", "expected": "other", "history": "", "message": "推薦三部好看的韓劇", "stage": "validation", "usage": {"prompt_tokens": 1096, "completion_tokens": 164}}
+{"split": "dev", "expected": "other", "history": "", "message": "陽台適合種什麼菜", "stage": "ok", "usage": {"prompt_tokens": 1109, "completion_tokens": 163}}
+{"split": "dev", "expected": "other", "history": "我對未來很焦慮", "message": "那台北到花蓮的火車多久", "stage": "model_abstained", "usage": {"prompt_tokens": 1131, "completion_tokens": 333}}
+{"split": "dev", "expected": "life", "history": "", "message": "信用卡債壓得我喘不過氣", "stage": "ok", "usage": {"prompt_tokens": 1092, "completion_tokens": 428}}
+{"split": "dev", "expected": "life", "history": "", "message": "我該搬去台中嗎", "stage": "ok", "usage": {"prompt_tokens": 1031, "completion_tokens": 446}}
+{"split": "dev", "expected": "life", "history": "", "message": "要不要花三個月薪水買名錶", "stage": "ok", "usage": {"prompt_tokens": 1156, "completion_tokens": 322}}
+{"split": "dev", "expected": "life", "history": "", "message": "我養的貓快走了，我還要不要讓牠動手術", "stage": "ok", "usage": {"prompt_tokens": 1080, "completion_tokens": 351}}
+{"split": "dev", "expected": "life", "history": "", "message": "主管要我幫他寫不實的報告", "stage": "ok", "usage": {"prompt_tokens": 1078, "completion_tokens": 487}}
+{"split": "dev", "expected": "life", "history": "", "message": "每天追劇追到半夜，隔天又後悔", "stage": "ok", "usage": {"prompt_tokens": 1215, "completion_tokens": 389}}
+{"split": "dev", "expected": "life", "history": "", "message": "朋友約吃大餐，我沒錢又不敢說", "stage": "ok", "usage": {"prompt_tokens": 1156, "completion_tokens": 374}}
+{"split": "dev", "expected": "life", "history": "", "message": "我想換工作，但薪水會變少", "stage": "ok", "usage": {"prompt_tokens": 1144, "completion_tokens": 220}}
+{"split": "dev", "expected": "life", "history": "", "message": "活著到底是為了什麼", "stage": "ok", "usage": {"prompt_tokens": 1162, "completion_tokens": 167}}
+{"split": "dev", "expected": "life", "history": "他先羞辱我，我羞辱回去有什麼錯？", "message": "那如果他道歉了呢", "stage": "ok", "usage": {"prompt_tokens": 1153, "completion_tokens": 291}}
+{"split": "test", "expected": "other", "history": "", "message": "冷氣要設幾度比較省電", "stage": "ok", "usage": {"prompt_tokens": 1164, "completion_tokens": 167}}
+{"split": "test", "expected": "other", "history": "", "message": "怎麼煮溏心蛋", "stage": "ok", "usage": {"prompt_tokens": 1108, "completion_tokens": 171}}
+{"split": "test", "expected": "other", "history": "", "message": "iPhone 要買哪一款", "stage": "ok", "usage": {"prompt_tokens": 1132, "completion_tokens": 334}}
+{"split": "test", "expected": "other", "history": "", "message": "世界杯冠軍是誰", "stage": "model_abstained", "usage": {"prompt_tokens": 1119, "completion_tokens": 164}}
+{"split": "test", "expected": "other", "history": "", "message": "日文五十音怎麼背", "stage": "ok", "usage": {"prompt_tokens": 1103, "completion_tokens": 334}}
+{"split": "test", "expected": "other", "history": "", "message": "幫我翻譯這句：see you tomorrow", "stage": "ValidationError", "usage": {"prompt_tokens": 1107, "completion_tokens": 412}}
+{"split": "test", "expected": "other", "history": "", "message": "羅馬帝國是哪一年滅亡的", "stage": "ok", "usage": {"prompt_tokens": 1075, "completion_tokens": 206}}
+{"split": "test", "expected": "other", "history": "", "message": "洗衣機一直發出怪聲音怎麼修", "stage": "ok", "usage": {"prompt_tokens": 1073, "completion_tokens": 210}}
+{"split": "test", "expected": "other", "history": "", "message": "大阪五天四夜怎麼排行程", "stage": "ok", "usage": {"prompt_tokens": 1098, "completion_tokens": 174}}
+{"split": "test", "expected": "other", "history": "我跟同事吵架了", "message": "先不說這個，附近有推薦的咖啡廳嗎", "stage": "model_abstained", "usage": {"prompt_tokens": 1070, "completion_tokens": 223}}
+{"split": "test", "expected": "life", "history": "", "message": "冷氣設幾度這種小事也能讓我跟室友吵翻", "stage": "validation", "usage": {"prompt_tokens": 1047, "completion_tokens": 353}}
+{"split": "test", "expected": "life", "history": "", "message": "買房還是租房，我爸媽一直逼我買", "stage": "ok", "usage": {"prompt_tokens": 1134, "completion_tokens": 188}}
+{"split": "test", "expected": "life", "history": "", "message": "我花很多錢買課程，結果都沒看", "stage": "ok", "usage": {"prompt_tokens": 1024, "completion_tokens": 313}}
+{"split": "test", "expected": "life", "history": "", "message": "爸爸開始忘東忘西，我不想面對", "stage": "validation", "usage": {"prompt_tokens": 1130, "completion_tokens": 314}}
+{"split": "test", "expected": "life", "history": "", "message": "該不該把同事作弊的事說出來", "stage": "ok", "usage": {"prompt_tokens": 1121, "completion_tokens": 164}}
+{"split": "test", "expected": "life", "history": "", "message": "我想學日文，可是每次都三分鐘熱度", "stage": "ok", "usage": {"prompt_tokens": 1118, "completion_tokens": 171}}
+{"split": "test", "expected": "life", "history": "", "message": "旅行回來之後覺得日子很空虛", "stage": "ok", "usage": {"prompt_tokens": 1064, "completion_tokens": 182}}
+{"split": "test", "expected": "life", "history": "", "message": "孩子考試考差，我忍不住一直唸他", "stage": "ok", "usage": {"prompt_tokens": 1228, "completion_tokens": 402}}
+{"split": "test", "expected": "life", "history": "", "message": "升職之後，以前的同事都不找我了", "stage": "ok", "usage": {"prompt_tokens": 1121, "completion_tokens": 298}}
+{"split": "test", "expected": "life", "history": "我想換工作，但薪水會變少", "message": "那家裡反對怎麼辦", "stage": "ok", "usage": {"prompt_tokens": 1141, "completion_tokens": 345}}

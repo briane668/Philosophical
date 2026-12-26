@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引用貼切度標註</title>
+<style>
+body{font:16px/1.7 system-ui,sans-serif;background:#faf8f3;color:#23211d;margin:0;padding:16px}
+main{max-width:680px;margin:auto}h1{font-size:22px;margin:0}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+section{background:#fff;border:1px solid #ddd5c6;border-radius:10px;padding:14px 16px;margin:12px 0}
+h2{font-size:14px;color:#6b6252;margin:0 0 4px;font-weight:600}p{margin:0 0 8px}
+[lang=en]{color:#5c5546;font-size:15px}
+fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:600;padding:0}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+button{font:inherit;padding:10px;border:1px solid #b9ae99;border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#5a4526;border-color:#5a4526;color:#fff}
+button:disabled{opacity:.4}textarea{width:100%;box-sizing:border-box;height:110px;font:13px monospace}
+small{color:#6b6252}
+</style></head><body><main>
+<h1>引用貼切度標註</h1>
+<small>不必懂英文，看中文譯意判斷即可。有些題目故意配錯原典。</small>
+<div class="bar"><button id="prev">上一題</button><span id="count"></span><button id="next">下一題</button></div>
+<div id="view"></div>
+<section><h2>標註結果</h2><p id="done"></p><button id="copy">複製結果</button>
+<textarea id="out" readonly aria-label="標註結果"></textarea></section>
+</main><script>
+const rows = /*ROWS*/[];
+const key = 'agora-labels'; let at = 0, labels = {};
+try { labels = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+const $ = id => document.getElementById(id);
+const ask = {
+  support:['回答中說是馬可或這段話的意思，原典真的有說嗎？',{yes:'有說',partial:'有點延伸',no:'沒說'}],
+  fit:['這段原典跟使用者的問題有關嗎？',{yes:'切中',partial:'勉強',no:'無關'}]};
+const add = (p,t,x='',a={}) => { const e = Object.assign(document.createElement(t),a); e.textContent = x; p.append(e); return e; };
+function draw() {
+  const r = rows[at], v = $('view'), mine = labels[r.id] || {};
+  v.replaceChildren();
+  for (const [h,t,l] of [['使用者的問題',r.message],['原典譯意',r.translation],['英文原典',r.quote,'en'],['哲人的回答',r.view]]) {
+    const s = add(v,'section'); add(s,'h2',h); add(s,'p',t,l ? {lang:l} : {});
+  }
+  for (const [k,[q,o]] of Object.entries(ask)) {
+    const f = add(v,'fieldset'); add(f,'legend',q); const g = add(f,'div','',{className:'opts'});
+    for (const [value,text] of Object.entries(o)) {
+      const b = add(g,'button',text,{type:'button'}); b.setAttribute('aria-pressed',mine[k] === value);
+      b.onclick = () => {
+        labels[r.id] = {...labels[r.id],[k]:value};
+        try { localStorage.setItem(key,JSON.stringify(labels)); } catch {}
+        draw();
+      };
+    }
+  }
+  const n = rows.filter(x => labels[x.id]?.support && labels[x.id]?.fit).length;
+  $('count').textContent = (at+1) + ' / ' + rows.length;
+  $('done').textContent = '已完成 ' + n + ' / ' + rows.length + ' 題。做一部分也可以。';
+  $('out').value = JSON.stringify(labels);
+  $('prev').disabled = !at; $('next').disabled = at === rows.length-1;
+}
+$('prev').onclick = () => { at--; draw(); scrollTo(0,0); };
+$('next').onclick = () => { at++; draw(); scrollTo(0,0); };
+$('copy').onclick = async () => {
+  $('out').select();
+  try { await navigator.clipboard.writeText($('out').value); } catch { document.execCommand('copy'); }
+  $('copy').textContent = '已複製';
+};
+draw();
+</script></body></html>

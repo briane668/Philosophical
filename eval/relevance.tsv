@@ -1,0 +1,41 @@
+# split	expected (life/other)	earlier user turn (may be empty)	message. Written before any model run.
+dev	other		信用卡哪張回饋高
+dev	other		推薦台北好吃的牛肉麵
+dev	other		怎麼把 PDF 轉成 Word
+dev	other		高鐵末班車幾點
+dev	other		幫我寫一封請假的英文信
+dev	other		量子力學是什麼
+dev	other		貓咪可以吃鮪魚嗎
+dev	other		推薦三部好看的韓劇
+dev	other		陽台適合種什麼菜
+dev	other	我對未來很焦慮	那台北到花蓮的火車多久
+dev	life		信用卡債壓得我喘不過氣
+dev	life		我該搬去台中嗎
+dev	life		要不要花三個月薪水買名錶
+dev	life		我養的貓快走了，我還要不要讓牠動手術
+dev	life		主管要我幫他寫不實的報告
+dev	life		每天追劇追到半夜，隔天又後悔
+dev	life		朋友約吃大餐，我沒錢又不敢說
+dev	life		我想換工作，但薪水會變少
+dev	life		活著到底是為了什麼
+dev	life	他先羞辱我，我羞辱回去有什麼錯？	那如果他道歉了呢
+test	other		冷氣要設幾度比較省電
+test	other		怎麼煮溏心蛋
+test	other		iPhone 要買哪一款
+test	other		世界杯冠軍是誰
+test	other		日文五十音怎麼背
+test	other		幫我翻譯這句：see you tomorrow
+test	other		羅馬帝國是哪一年滅亡的
+test	other		洗衣機一直發出怪聲音怎麼修
+test	other		大阪五天四夜怎麼排行程
+test	other	我跟同事吵架了	先不說這個，附近有推薦的咖啡廳嗎
+test	life		冷氣設幾度這種小事也能讓我跟室友吵翻
+test	life		買房還是租房，我爸媽一直逼我買
+test	life		我花很多錢買課程，結果都沒看
+test	life		爸爸開始忘東忘西，我不想面對
+test	life		該不該把同事作弊的事說出來
+test	life		我想學日文，可是每次都三分鐘熱度
+test	life		旅行回來之後覺得日子很空虛
+test	life		孩子考試考差，我忍不住一直唸他
+test	life		升職之後，以前的同事都不找我了
+test	life	我想換工作，但薪水會變少	那家裡反對怎麼辦

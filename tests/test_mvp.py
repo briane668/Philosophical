@@ -3,21 +3,20 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend import dialogue, main
+from backend import cloud, dialogue, main
 from embed_and_index import PROFILE, build
 from parse_epub import MANIFEST, ROOT, parse
+from tests import fake
 
 
 class TestMVP(unittest.TestCase):
     def setUp(self):
         main.requests.clear()
         self.client = TestClient(main.app)
-        guided = patch.object(main, "provider", dialogue.Guided())
-        guided.start()
-        self.addCleanup(guided.stop)
+        self.openai = fake.install(self)
 
     def chat(self, message, **kw):
-        result = self.client.post("/api/chat", json=dict(message=message, **kw))
+        result = self.client.post("/api/chat", json=dict(message=message, **{"cloud_consent": True} | kw))
         self.assertEqual(result.status_code, 200)
         self.assertEqual(result.headers["Cache-Control"], "no-store")
         return result.json()
@@ -59,7 +58,7 @@ class TestMVP(unittest.TestCase):
         history = [{"role": "user", "content": "我很焦慮"}]
         response = self.chat("那具體呢？", history=history)
         self.assertTrue(response["citations"][0]["chunk_id"].endswith("-7-8"))
-        self.assertEqual(self.chat("那具體呢？")["status"], "insufficient_evidence")
+        self.assertEqual(self.chat("那具體呢？")["status"], "ok")
         self.assertEqual(
             self.chat("我很孤獨", history=history)["citations"][0]["locator"]["book"], 7
         )
@@ -98,10 +97,9 @@ class TestMVP(unittest.TestCase):
             self.assertEqual(self.chat("焦慮")["status"], "unavailable")
             self.assertEqual(self.chat("想死")["status"], "safety_support")
         for failure in (TimeoutError(), ValueError()):
-            with patch.object(main.provider, "generate", side_effect=failure):
+            with patch.object(cloud, "post", side_effect=failure):
                 self.assertEqual(self.chat("焦慮")["status"], "unavailable")
         with (
-            patch.object(main, "provider", dialogue.Ollama()),
             patch.dict("os.environ", OLLAMA_MODEL="test"),
             patch(
                 "httpx.AsyncClient.post",
@@ -112,7 +110,9 @@ class TestMVP(unittest.TestCase):
                 ),
             ),
         ):
-            self.assertEqual(self.chat("焦慮")["status"], "unavailable")
+            self.assertEqual(
+                self.chat("焦慮", model_id="ollama")["status"], "unavailable"
+            )
 
     def test_contract(self):
         self.assertEqual(self.client.get("/api/health").json()["status"], "ok")
@@ -133,7 +133,10 @@ class TestMVP(unittest.TestCase):
         for _ in range(30):
             self.chat("焦慮")
         self.assertEqual(
-            self.client.post("/api/chat", json={"message": "a"}).status_code, 429
+            self.client.post(
+                "/api/chat", json={"message": "a", "cloud_consent": True}
+            ).status_code,
+            429,
         )
         self.assertEqual(self.chat("我想死")["status"], "safety_support")
 
@@ -147,6 +150,8 @@ class TestMVP(unittest.TestCase):
         key = next(iter(evidence))
         self.assertIn(evidence[key]["quote"], main.corpus[key]["original_excerpt"])
         payload = {
+            "topic": "life",
+            "translation": "試譯",
             "evidence_id": key,
             "support": "這很不容易。",
             "view": "勇氣值得練習。",
@@ -163,17 +168,16 @@ class TestMVP(unittest.TestCase):
                 request=httpx.Request("POST", "http://localhost"),
             )
 
-        with (
-            patch.object(main, "provider", dialogue.Ollama()),
-            patch.dict("os.environ", OLLAMA_MODEL="test"),
-        ):
+        with patch.dict("os.environ", OLLAMA_MODEL="test"):
             with patch("httpx.AsyncClient.post", return_value=response()):
-                self.assertEqual(self.chat("關於勇氣")["citations"][0]["chunk_id"], key)
+                self.assertEqual(self.chat("關於勇氣", model_id="ollama")["citations"][0]["chunk_id"], key)
                 self.assertEqual(
-                    self.chat("編造勇氣名言")["status"], "insufficient_evidence"
+                    self.chat("編造勇氣名言", model_id="ollama")["status"], "insufficient_evidence"
                 )
             payload["evidence_id"] = "forged"
             with patch("httpx.AsyncClient.post", return_value=response()):
                 self.assertEqual(
-                    self.chat("關於勇氣")["status"], "insufficient_evidence"
+                    self.chat("關於勇氣", model_id="ollama")["status"], "insufficient_evidence"
                 )
+            # Local questions must never reach OpenAI.
+            self.assertEqual((self.openai.chats, self.openai.embedded), ([], []))

@@ -6,7 +6,7 @@
 
 如要實際測試一題，可執行 `python start.py --check-openai --allow-paid`。這會送出固定的合成職涯題及原典摘句，最多一次 mini 生成，另有一次向量請求，會產生 API 費用。兩種檢查成功時退出碼為 0。
 
-評測 report.json 的 trace 僅記錄候選 ID、階段與可用的錯誤分類或 HTTP 狀態。no_evidence 表示查無候選，embedding_error 表示查詢向量失敗並已改用關鍵字，generation 表示生成或回應解析失敗，model_abstained 表示模型認為缺證，validation 表示引用或輸出安全檢查未通過。recall_at_5 計算單一標註段落進入前五候選的題數與指定來源題總數，包含未取回候選的題目。此指標和最終引用命中率 target 分開記錄。
+評測 report.json 的 trace 僅記錄候選 ID、階段與可用的錯誤分類或 HTTP 狀態。no_evidence 表示查無候選，embedding_error 表示查詢向量失敗並已改用關鍵字，generation 表示生成或回應解析失敗，off_topic 表示問題與人生處境無關，model_abstained 表示模型認為缺證，validation 表示引用或輸出安全檢查未通過。recall_at_5 計算單一標註段落進入前五候選的題數與指定來源題總數，包含未取回候選的題目。此指標和最終引用命中率 target 分開記錄。
 
 ## Claude 雲端環境
 
@@ -25,10 +25,10 @@ ENABLE_OPENAI=1 OPENAI_USE_PROXY=1 OPENAI_API_KEY=placeholder python -m eval.che
 ```sh
 python -m unittest discover -s tests -v
 python -m backend.semantic
-python -m eval.benchmark
+python -m eval.retrieval
 ```
 
-未加參數的 semantic 僅計算索引範圍。未加參數的評測只用 Guided。服務啟動和載入選單均不會發出付費請求。
+未加參數的 semantic 僅計算索引範圍。服務啟動和載入選單均不會發出付費請求。
 
 ## OpenAI 連線條件
 
@@ -57,7 +57,7 @@ python -m eval.benchmark --models mini quality --limit 3 --allow-paid
 python -m backend.semantic --allow-paid
 ```
 
-每次 OpenAI 對話另送一次查詢向量請求，短追問會附上前一則使用者訊息。查詢向量不保存。危機訊息與被攔截的內容不會送出。向量請求失敗或逾 10 秒時改用關鍵字。設 OPENAI_SEMANTIC=0 可停用向量。Guided 及 Ollama 不呼叫 OpenAI。
+每次 OpenAI 對話另送一次查詢向量請求，短追問會附上前一則使用者訊息。查詢向量不保存。危機訊息與被攔截的內容不會送出。向量請求失敗或逾 10 秒時改用關鍵字。設 OPENAI_SEMANTIC=0 可停用向量。Ollama 不呼叫 OpenAI。
 
 檢索評測如下。不加參數只測關鍵字，不花錢。
 
@@ -65,9 +65,21 @@ python -m backend.semantic --allow-paid
 python -m eval.retrieval --allow-paid
 ```
 
+### 主題判斷與引用貼切度
+
+```sh
+python -m eval.relevance --allow-paid
+python -m eval.faithful answer --allow-paid
+python -m eval.faithful judge --allow-paid
+```
+
+第一條檢查無關問題會不會被婉拒，真正的煩惱會不會被誤擋，約 0.01 美元。後兩條先產生 30 題回答，再由 gpt-6.1-terra 評審，約 0.06 美元。會覆寫 `eval/` 內的結果檔。
+
+人工標註不花錢。`python -m eval.faithful form` 產生標註頁，結果存成 `eval/faithful_labels.json` 後執行 `python -m eval.faithful agree`，計算人與評審的一致程度。
+
 ## 讀取評測與人工盲評
 
-評測只讀 eval/mvp.tsv 及 eval/followups.tsv，後者提供固定的使用者上文，尚未模擬完整自然多輪。每次產生 data/processed/benchmarks 下的獨立目錄。離線評測直接呼叫應用邏輯，不受網頁每分鐘 30 次限制，需自行控制 --limit。比較本機引擎可使用已完成本機設定的 --models guided ollama。
+評測只讀 eval/mvp.tsv 及 eval/followups.tsv，後者提供固定的使用者上文，尚未模擬完整自然多輪。每次產生 data/processed/benchmarks 下的獨立目錄。離線評測直接呼叫應用邏輯，不受網頁每分鐘 30 次限制，需自行控制 --limit。
 
 1. 請審閱者先取得 blind.json，逐題查看隨機排序的 A、B 回答、詮釋與來源。依[量表](MODEL_STRATEGY.md)在 ratings 七個欄位填入 1 到 5 的整數，寫下 notes。可整題留空，部分填寫會報錯。缺證與危機案例另核對狀態、語氣和求助指引，不納入正常對話加權平均。
 2. 將評分後的 blind.json 留在同一個目錄，執行下列指令，將最後一項替換成該次輸出目錄。
@@ -77,7 +89,3 @@ python -m eval.benchmark --score data/processed/benchmarks/RUN_ID
 ```
 
 3. 再檢視 report.json 解盲。contract 是回應狀態、引用有無及引用核對的通過數與總數。citation 只計帶引用的題目，target 是最終引用是否命中指定段落，另選有效來源仍可通過 citation。兩者都不是檢索 Recall@5。p50/p95 量測單題應用耗時。returned_chat_tokens 僅加總成功回傳且通過驗證的 chat 用量，未涵蓋失敗、被拒答案或向量費用。實帳以供應商為準。未經人工審核不得自動升級模型等級。
-
-### 此版離線基準
-
-Guided 共 52 題，32 題指定段落、9 題缺證、11 題安全。contract 52/52、citation 32/32、target 32/32。未進行真實 OpenAI、Ollama 或獨立人工盲測，無真實模型品質、價格或速度結論。

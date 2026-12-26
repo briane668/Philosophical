@@ -93,10 +93,11 @@ const vault = (() => {
       return read(await response.json());
     } catch (e) {
       if (e instanceof ApiError) throw e;
-      throw new ApiError('未能取得 OpenAI 回覆，請檢查網路或切回本機引導。');
+      throw new ApiError('未能取得 OpenAI 回覆，請檢查網路後再試一次。');
     }
   }
   return {
+    ready: () => Boolean(key && secure),
     generate: (body, signal) =>
       send('chat/completions', body, signal, r => JSON.parse(r.choices[0].message.content)),
     embed: ({model, dim}, text, signal) =>

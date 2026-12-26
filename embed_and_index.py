@@ -72,4 +72,4 @@ if __name__ == "__main__":
     path = ROOT / "data/processed/index.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps([corpus, index], ensure_ascii=False), "utf8")
-    print(len(corpus), "paragraphs,", len(index), "guided readings")
+    print(len(corpus), "paragraphs,", len(index), "annotated readings")

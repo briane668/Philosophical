@@ -28,6 +28,7 @@ def render():
         "prompt": text_rules.PROMPT,
         "core": list(text_rules.CORE),
         "listen": [text_rules.LISTEN_FIRST, text_rules.LISTEN_AGAIN],
+        "off_topic": text_rules.OFF_TOPIC_REPLY,
         "support": safety.SUPPORT,
         "medical": safety.MEDICAL,
         "rules": {

@@ -6,7 +6,7 @@ import re
 
 import httpx
 
-from .dialogue import Draft, prompt_data
+from .dialogue import parse, prompt_data, schema
 
 CANDIDATES = {
     "mini": ("OPENAI_MINI_MODEL", "gpt-6-luna"),
@@ -26,7 +26,7 @@ def use_proxy():
 
 
 def models():
-    result = {"guided": "本機引導"}
+    result = {}
     if os.getenv("OLLAMA_MODEL"):
         result["ollama"] = os.environ["OLLAMA_MODEL"]
     if enabled():
@@ -55,17 +55,8 @@ class OpenAI:
         self.usage = {}
         self.resolved = None
 
-    async def generate(self, request, evidence, follow):
+    async def generate(self, request, evidence):
         prompt, data = prompt_data(request, evidence)
-        # Only send JSON schema features supported by strict structured outputs.
-        properties = {field: {"type": "string"} for field in Draft.model_fields}
-        properties["evidence_id"]["enum"] = list(evidence)
-        schema = {
-            "type": "object",
-            "properties": properties,
-            "additionalProperties": False,
-            "required": list(properties),
-        }
         # Reasoning tokens count toward the completion limit.
         reasoning = (
             {"reasoning_effort": "low", "max_completion_tokens": 2500}
@@ -87,7 +78,7 @@ class OpenAI:
                     "json_schema": {
                         "name": "reflection",
                         "strict": True,
-                        "schema": schema,
+                        "schema": schema(evidence),
                     },
                 },
             },
@@ -100,4 +91,4 @@ class OpenAI:
         }
         if choice["finish_reason"] != "stop" or choice["message"].get("refusal"):
             raise ValueError("Incomplete response")
-        return Draft.model_validate_json(choice["message"]["content"])
+        return parse(choice["message"]["content"])

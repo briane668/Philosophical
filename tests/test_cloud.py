@@ -4,7 +4,6 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from hashlib import shake_256
 from pathlib import Path
 from unittest.mock import patch
 
@@ -15,6 +14,8 @@ from backend import cloud, main, semantic
 from backend.search import DIM, EXCLUDED, MODEL, Hybrid
 from eval import retrieval
 from parse_epub import ROOT
+from tests import fake
+from tests.fake import vectors as fake_vectors
 
 
 class CloudBoundary(unittest.TestCase):
@@ -53,7 +54,7 @@ class CloudBoundary(unittest.TestCase):
                 ],
                 "insufficient_evidence",
             )
-            self.assertEqual(self.send(model_id="guided").json()["status"], "ok")
+            self.assertEqual(self.send(model_id="guided").status_code, 422)
             with patch.dict(os.environ, ENABLE_OPENAI="0"):
                 self.assertEqual(self.send(cloud_consent=True).status_code, 404)
                 self.assertFalse(
@@ -68,6 +69,7 @@ class CloudBoundary(unittest.TestCase):
             self.assertNotIn("placeholder", str(body))
             evidence = json.loads(body["messages"][1]["content"])["evidence"]
             answer = {
+                "topic": "life",
                 "evidence_id": next(iter(evidence)),
                 "support": "我聽見你的不安。",
                 "view": "此刻可以準備。",
@@ -95,11 +97,6 @@ class CloudBoundary(unittest.TestCase):
             response = self.send(cloud_consent=True)
             self.assertNotIn("private", response.text)
             self.assertEqual(response.json()["status"], "unavailable")
-
-
-def fake_vectors(texts):
-    """Deterministic, text-dependent vectors. No network."""
-    return [[x - 127.5 for x in shake_256(t.encode()).digest(DIM)] for t in texts]
 
 
 class SemanticTest(unittest.IsolatedAsyncioTestCase):
@@ -237,13 +234,13 @@ class BenchmarkTests(unittest.IsolatedAsyncioTestCase):
         with (
             tempfile.TemporaryDirectory() as temp,
             patch.object(benchmark, "OUT", Path(temp)),
-            patch.object(cloud, "post") as post,
             contextlib.redirect_stdout(io.StringIO()),
         ):
-            await benchmark.run(["guided"], False, None)
+            openai = fake.install(self)
+            await benchmark.run(["mini"], True, None)
             directory = next(Path(temp).iterdir())
             report = json.loads((directory / "report.json").read_text("utf8"))
-            summary = report["summary"]["guided"]
+            summary = report["summary"]["mini"]
             self.assertEqual(summary["contract"], [57, 57])
             self.assertEqual(summary["target"], [37, 37])
             ballots = json.loads((directory / "blind.json").read_text("utf8"))
@@ -251,9 +248,7 @@ class BenchmarkTests(unittest.IsolatedAsyncioTestCase):
             ballots[0]["ratings"] = dict.fromkeys(benchmark.WEIGHTS, 5)
             benchmark.write(directory / "blind.json", ballots)
             benchmark.score(directory)
-            with (
-                patch.dict(os.environ, ENABLE_OPENAI="1", OPENAI_API_KEY="placeholder"),
-                self.assertRaises(SystemExit),
-            ):
+            calls = len(openai.chats)
+            with self.assertRaises(SystemExit):
                 await benchmark.run(["mini"], False, 1)
-            post.assert_not_called()
+            self.assertEqual(len(openai.chats), calls)

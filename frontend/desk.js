@@ -92,10 +92,10 @@
     });
   }
   // The same safety rules as the chat. Nothing here is sent anywhere.
-  async function screen(text) {
+  function screen(text) {
     for (let i = 0; i < Math.max(text.length,1); i += 900) {
-      const r = await device.chat({message:text.slice(i,i+1000) || ' ', history:[], model_id:'guided'});
-      if (r.status === 'safety_support') return {text:r.answer[0].text, danger:r.answer[0].text === library.support};
+      const r = device.screen(text.slice(i,i+1000) || ' ');
+      if (r?.status === 'safety_support') return {text:r.answer[0].text, danger:r.answer[0].text === library.support};
     }
     return null;
   }
@@ -114,10 +114,10 @@
     const item = passage(id);
     const answer = field(view,item.challenge,{value:saved?.text, rows:4, placeholder:'一兩句就夠了'});
     const actions = node(view,'div','','actions');
-    button(actions,saved ? '更新回答' : '寫下回答',async () => {
+    button(actions,saved ? '更新回答' : '寫下回答',() => {
       const text = answer.value.trim();
       if (!text) { status.textContent = '先寫一句話，再儲存。'; return answer.focus(); }
-      const check = await screen(text);
+      const check = screen(text);
       if (check?.danger) return support(check);
       if (save(d => { d.daily[date] = {passage:id, text, time:Date.now()}; },'今天的回答已儲存。')) today();
     },'primary');
@@ -163,19 +163,17 @@
     const subject = field(form,'你在決定什麼？',{value:title.slice(0,200), rows:0, max:200, required:true, placeholder:'例如：要不要接下外派的機會'});
     const reason = field(form,'你目前傾向怎麼做？最有力的理由是什麼？',{required:true});
     const actions = node(form,'div','','actions');
-    const next = node(actions,'button','請馬可反問','primary');
+    node(actions,'button','請馬可反問','primary');
     button(actions,'返回',() => leave(decisions));
-    form.onsubmit = async event => {
+    form.onsubmit = event => {
       event.preventDefault();
       const values = [subject,reason].map(i => i.value.trim());
       if (!values.every(Boolean)) { status.textContent = '兩個欄位都需要填寫。'; return; }
-      next.disabled = true;
-      const check = await screen(values.join('\n'));
-      const match = check ? null : await device.chat({message:values[0], history:[], model_id:'guided'});
-      next.disabled = false;
+      const check = screen(values.join('\n'));
+      const match = check ? null : device.match(values[0])[0];
       if (check) support(check);
       if (check?.danger) return;
-      const id = match?.citations[0]?.chunk_id.replace('local-','');
+      const id = match?.chunk_id.replace('local-','');
       form.remove();
       view.querySelector('.lead').remove();
       examine(values[0],values[1],readings.has(id) ? id : null);
@@ -204,11 +202,11 @@
     const actions = node(form,'div','','actions');
     node(actions,'button','存成決定卡','primary');
     button(actions,'放棄',() => leave(decisions));
-    form.onsubmit = async event => {
+    form.onsubmit = event => {
       event.preventDefault();
       const values = Object.fromEntries(Object.entries({answer,worry,change,choice}).map(([k,i]) => [k,i.value.trim()]));
       if (!values.choice) { status.textContent = '請先寫下你現在的決定。'; return choice.focus(); }
-      const check = await screen(Object.values(values).join('\n'));
+      const check = screen(Object.values(values).join('\n'));
       if (check?.danger) return support(check);
       const d = {id:crypto.randomUUID?.() || Date.now() + '-' + Math.random(), title, reason, passage:id, challenge, ...values,
         confidence:Number(range.value), created:desk.day(), review:desk.day(Number(when())), outcome:null, time:Date.now()};
@@ -256,11 +254,11 @@
     const actions = node(form,'div','','actions');
     node(actions,'button','完成回顧','primary');
     button(actions,'返回',() => leave(() => show(d.id)));
-    form.onsubmit = async event => {
+    form.onsubmit = event => {
       event.preventDefault();
       const outcome = {date:desk.day(), worry:worry(), again:again(), learned:learned.value.trim()};
       if (!outcome.worry || !outcome.again) { status.textContent = '請先回答前兩題。'; return; }
-      const check = await screen(outcome.learned);
+      const check = screen(outcome.learned);
       if (check?.danger) return support(check);
       if (save(data => {
         const target = data.decisions.find(x => x.id === d.id);
@@ -289,10 +287,10 @@
       node(view,'p',item.practice.exercise);
       const text = field(view,item.practice.reflect,{rows:4, placeholder:'寫一兩句今天的觀察'});
       const actions = node(view,'div','','actions');
-      button(actions,'完成這一天',async () => {
+      button(actions,'完成這一天',() => {
         const value = text.value.trim();
         if (!value) { status.textContent = '寫下一句觀察，再完成這一天。'; return text.focus(); }
-        const check = await screen(value);
+        const check = screen(value);
         if (check?.danger) return support(check);
         if (save(d => {
           const w = d.weeks[id] ||= {notes:[],time:0};

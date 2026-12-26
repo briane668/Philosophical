@@ -74,7 +74,7 @@ class ProbeTests(unittest.IsolatedAsyncioTestCase):
 
         output = io.StringIO()
 
-        async def abstain(request, evidence, follow):
+        async def abstain(request, evidence):
             found = [key.split("20260521-")[-1] for key in evidence]
             self.assertEqual(found[0], "8-1")
             self.assertIn("3-4", found)

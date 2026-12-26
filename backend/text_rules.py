@@ -37,3 +37,5 @@ PROMPT = (
     + "\nlife:\n"
     + "".join(f"{key}：{row['text']}\n" for key, row in LIFE.items())
 )
+# Added only when the user has turned memory on.
+MEMORY = (ROOT / "data/memory.md").read_text("utf8")

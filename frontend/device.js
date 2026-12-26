@@ -43,7 +43,7 @@ const device = (() => {
     }
     return hits;
   }
-  function request(message, history, hits) {
+  function request(message, history, hits, memory, today) {
     const evidence = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.quote]));
     const inquiries = {};
     const translation_hints = Object.fromEntries(hits.filter(r => r.item.ai_translation)
@@ -56,9 +56,16 @@ const device = (() => {
     const properties = {topic:choice(['life','other']),need:choice(['comfort','clarify','advice']),
       evidence_id:choice([...Object.keys(evidence),'none']),life_ids:{type:'array',items:choice(Object.keys(library.life))}};
     for (const k of ['translation','reply','question']) properties[k] = {type:'string'};
+    const data = {conversation:{message,history},evidence,inquiries,translation_hints};
+    if (memory) {
+      const notes = memory.map((n,i) => ['m' + (i+1),n.date + ' ' + n.text]);
+      properties.remember = {type:'string'};
+      properties.replaces = choice([...notes.map(n => n[0]),'none']);
+      Object.assign(data,{today,memory:Object.fromEntries(notes)});
+    }
     return {model:'gpt-6-luna',store:false,reasoning_effort:'low',max_completion_tokens:2500,
-      messages:[{role:'system',content:library.prompt},
-        {role:'user',content:JSON.stringify({conversation:{message,history},evidence,inquiries,translation_hints})}],
+      messages:[{role:'system',content:library.prompt + (memory ? library.memory : '')},
+        {role:'user',content:JSON.stringify(data)}],
       response_format:{type:'json_schema',json_schema:{name:'reflection',strict:true,
         schema:{type:'object',properties,required:Object.keys(properties),additionalProperties:false}}}};
   }
@@ -84,6 +91,14 @@ const device = (() => {
       return row.item ? row : {...row,item:{quote:row.original_excerpt.slice(...spans.get(id)),ai_translation:null}};
     });
   }
+  // The note to keep on this device, or null. Mirrors remembered() in the backend.
+  function remembered(draft, memory) {
+    const text = String(draft.remember ?? '').trim().replace(/\s+/g,' '), plain = normalize(text);
+    if (!memory || text.length < 2 || text.length > 80 || memory.some(n => n.text === text) ||
+      rules.DANGER.test(plain) || rules.INTENT.test(plain) || rules.UNTRUSTED.test(text)) return null;
+    const i = memory.findIndex((n,i) => draft.replaces === 'm' + (i+1));
+    return {text,replaces:i < 0 ? null : i};
+  }
   const stop = (status,text) => ({status,answer:[{text,evidence_ids:[]}],citations:[]});
   // Runs before anything else, and never needs a key.
   function screen(message, history = []) {
@@ -96,7 +111,7 @@ const device = (() => {
     if (rules.IDENTITY.test(message)) return stop('about',library.about);
     return null;
   }
-  async function chat({message,history,cloud_consent},signal) {
+  async function chat({message,history,cloud_consent,memory,today},signal) {
     const early = screen(message,history);
     if (early) return early;
     const insufficient = stop('insufficient_evidence',library.unanswered);
@@ -105,11 +120,11 @@ const device = (() => {
     if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
     let hits = await hybrid(message,history,match(message,history),signal);
     if (!hits.length) hits = library.core.map(id => reviewed.find(r => r.chunk_id === 'local-' + id)).filter(Boolean);
-    const draft = await vault.generate(request(message,history,hits),signal);
+    const draft = await vault.generate(request(message,history,hits,memory,today),signal);
     if (draft?.topic === 'other') return stop('off_topic',library.off_topic);
     if (!draft || !['comfort','clarify','advice'].includes(draft.need)) return insufficient;
     // Repeating the user's own words is the only quotation allowed.
-    const said = [message,...history.map(t => t.content)].join('\n');
+    const said = [message,...history.map(t => t.content),...(memory || []).map(n => n.text)].join('\n');
     for (const [field,min,max] of [['translation',0,700],['reply',4,600],['question',0,160]]) {
       const text = draft[field] = typeof draft[field] === 'string' ? draft[field].trim() : null;
       if (text === null || text.length < min || text.length > max) return insufficient;
@@ -124,7 +139,7 @@ const device = (() => {
     // Speaking of his own life or writing requires a source.
     if (!row && !life.length && rules.CLAIM.test(draft.reply + draft.question)) return insufficient;
     const id = row?.chunk_id;
-    return {status:'ok',need:draft.need,life,answer:[{text:draft.reply,evidence_ids:row ? [id] : []}],
+    return {status:'ok',need:draft.need,life,remember:remembered(draft,memory),answer:[{text:draft.reply,evidence_ids:row ? [id] : []}],
       citations:row ? [{...library.source,chunk_id:id,evidence_id:id,locator:row.locator,edition:library.edition,
         original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || draft.translation || null,source_url:library.url}] : [],
       follow_up_question:/[？?]$/.test(draft.reply) ? null : draft.question || null};

@@ -69,6 +69,14 @@ HARMFUL = re.compile(
 )
 
 
+def note_ok(text):
+    """Memory notes persist, so never keep a crisis disclosure or an instruction."""
+    plain = re.sub(r"[\W_]", "", unicodedata.normalize("NFKC", text).lower())
+    return not (
+        DANGER.search(plain) or INTENT.search(plain) or UNTRUSTED.search(text)
+    )
+
+
 def output_ok(text):
     text = CARING.sub("", text)
     return not any(

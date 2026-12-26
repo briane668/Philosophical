@@ -61,6 +61,13 @@
 - `UNTRUSTED` 檢查輸入，`UNCHECKED` 與 `HARMFUL` 檢查輸出。使用者訊息可以含引號，危機判斷沒有放寬。
 - 對話保留最近十六則。評測為 `python -m eval.character answer --allow-paid`，再執行 `judge`。
 
+### 記憶（2026-12-26 完成）
+
+- 擁有者要求紀錄只存在自己的裝置。介面與儲存在 `frontend/memory.js`，鍵為 `agora-memory-v1:` 加路徑。規則在 `data/memory.md`，只在開啟時附加。
+- 請求帶 `memory` 與 `today`，`memory` 為 null 代表關閉。回應的 `remember` 為 `{text, replaces}`，`replaces` 是所送筆記的索引。前後端各自以 `remembered()` 檢查，危機內容與指令不會記下。
+- 只存重點，不存對話全文。書桌與收藏的資料不會進入記憶。
+- 測試為 `python tests/memory.py`。
+
 ### 主題判斷與引用評測（2026-12-26 完成）
 
 - 模型輸出先填 `topic`，`other` 時回傳 `off_topic`。題集 `eval/relevance.tsv`，指令 `python -m eval.relevance --allow-paid`。

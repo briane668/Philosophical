@@ -102,3 +102,13 @@ nav a{text-decoration:none;white-space:nowrap}
 }
 .life{margin:10px 0;padding:10px 14px;border:1px solid #63533b;border-radius:8px;font-size:14px;line-height:1.7}
 .life p{margin:8px 0 4px;font-size:14px}
+#memoryBar{display:flex;align-items:center;gap:8px;margin:0;padding:0 0 10px;font:12px/1.6 system-ui;color:#d9c6a8}
+#memoryBar button,.remembered button{border:1px solid #695b47;border-radius:7px;background:#242624;color:var(--gold);padding:3px 10px;font-size:12px}
+.remembered{font-size:13px;color:#b4afa6}
+#memoryClose{float:right}
+#memoryPanel p,#memoryPanel label{display:block;margin:12px 0}
+#memoryPanel input[type=checkbox]{accent-color:var(--gold)}
+#memoryList div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #3a352b}
+#memoryList small{width:100%}
+#memoryList input{flex:1;min-width:0;background:#111312;color:inherit;font:inherit;padding:8px;border:1px solid #63533b;border-radius:8px}
+.memoryActions{display:flex;flex-wrap:wrap;gap:8px}

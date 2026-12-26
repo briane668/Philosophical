@@ -154,14 +154,15 @@ $('form').onsubmit = async event => {
   $('#welcome').hidden = true;
   add(log, 'p', message, 'user');
   const article = add(log, 'article', '馬可正在想…');
-  const controller = active = new AbortController();
+  const controller = active = new AbortController(), sent = memory.notes();
   input.value = '';
   update();
   bottom();
   try {
     const result = await api('chat', {
       method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({message, model_id:picker.value, cloud_consent:consent.checked, history:historyTurns, philosopher_id:'marcus_aurelius'})
+      body:JSON.stringify({message, model_id:picker.value, cloud_consent:consent.checked, history:historyTurns, philosopher_id:'marcus_aurelius',
+        memory:sent && sent.map(({date,text}) => ({date,text})), today:desk.day()})
     });
     if (active !== controller) return;
     article.replaceChildren();
@@ -183,6 +184,11 @@ $('form').onsubmit = async event => {
       link.rel = 'noreferrer';
     }
     if (result.follow_up_question) add(article, 'p', result.follow_up_question);
+    const undo = result.remember && memory.keep(result.remember,sent);
+    if (undo) {
+      const note = add(article, 'p', '已記下：' + result.remember.text + ' ', 'remembered');
+      add(note, 'button', '不要記').onclick = () => { if (undo()) note.textContent = '已取消，沒有記下。'; };
+    }
     log.querySelector('.followups')?.remove();
     if (result.status === 'needs_key') {
       add(article, 'button', '設定金鑰', 'citation').onclick = () => $('#settings').click();
@@ -249,6 +255,20 @@ $('#clear').onclick = () => {
   update();
   input.focus();
 };
+// Offer to pick up the most recent thing he remembers. Costs nothing until pressed.
+memory.onchange = latest => {
+  $('#resume')?.remove();
+  if (!latest) return;
+  const button = add($('#ideas'), 'button', '接著上次：' + latest.text);
+  button.id = 'resume';
+  button.onclick = () => {
+    input.value = '想接著聊上次的事：' + latest.text;
+    update();
+    $('form').requestSubmit();
+  };
+  $('#ideas').prepend(button);
+  update();
+};
 $('#setKey').onclick = () => $('#settings').click();
 $('#select').onclick = () => input.focus();
 $('#close').onclick = () => dialog.close();
@@ -290,5 +310,6 @@ function remind() {
   } catch { /* The desk page explains unreadable records. */ }
 }
 remind();
+memory.draw();
 window.addEventListener('focus', remind);
 init();

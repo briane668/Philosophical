@@ -12,6 +12,7 @@
 python -m unittest discover -s tests
 python tests/mobile.py
 python tests/desk.py
+python tests/memory.py
 python tests/desktop_browser.py
 ```
 

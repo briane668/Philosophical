@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [mobile, desk, desktop_browser, browser]
+        test: [mobile, desk, desktop_browser, memory, browser]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6

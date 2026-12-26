@@ -1,6 +1,7 @@
 import json
 import os
 import re
+from datetime import date
 from typing import Literal, Protocol
 
 import httpx
@@ -8,8 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from embed_and_index import MANIFEST, PROFILE
 
-from .safety import CLAIM, UNTRUSTED, output_ok
-from .text_rules import APPROVAL, FOLLOW, LIFE, PROMPT
+from .safety import CLAIM, UNTRUSTED, note_ok, output_ok
+from .text_rules import APPROVAL, FOLLOW, LIFE, MEMORY, PROMPT
 
 
 def blocked(query):
@@ -75,6 +76,8 @@ class Draft(BaseModel):
     translation: str = Field(max_length=700)
     reply: str = Field(min_length=4, max_length=600)
     question: str = Field(max_length=160)
+    remember: str = ""
+    replaces: str = "none"
 
 
 def parse(raw):
@@ -85,10 +88,15 @@ def parse(raw):
     return Draft.model_validate(data)
 
 
-def schema(evidence):
+def schema(evidence, memory=None):
     """Classify first, so an unrelated question is not answered by habit."""
     properties = {"topic": {"type": "string", "enum": ["life", "other"]}}
     properties |= {field: {"type": "string"} for field in Draft.model_fields}
+    if memory is None:
+        del properties["remember"], properties["replaces"]
+    else:
+        keys = [f"m{i}" for i in range(1, len(memory) + 1)]
+        properties["replaces"]["enum"] = [*keys, "none"]
     properties["need"]["enum"] = ["comfort", "clarify", "advice"]
     properties["evidence_id"]["enum"] = [*evidence, "none"]
     properties["life_ids"] = {
@@ -122,7 +130,25 @@ def prompt_data(request, evidence):
             if v.get("ai_translation")
         },
     }
-    return PROMPT, data
+    if request.memory is None:
+        return PROMPT, data
+    data["today"] = str(request.today or date.today())
+    data["memory"] = {
+        f"m{i}": f"{note.date} {note.text}" for i, note in enumerate(request.memory, 1)
+    }
+    return PROMPT + MEMORY, data
+
+
+def remembered(draft, memory):
+    """The note to keep on the user's device, or None. Nothing is stored here."""
+    text = " ".join(draft.remember.split())
+    if memory is None or not 2 <= len(text) <= 80 or not note_ok(text):
+        return None
+    if any(note.text == text for note in memory):
+        return None
+    keys = [f"m{i}" for i in range(1, len(memory) + 1)]
+    known = draft.replaces in keys
+    return {"text": text, "replaces": keys.index(draft.replaces) if known else None}
 
 
 class Ollama:
@@ -149,7 +175,7 @@ class Ollama:
                     "model": model,
                     "stream": False,
                     "system": prompt,
-                    "format": schema(evidence),
+                    "format": schema(evidence, request.memory),
                     "options": {"num_predict": 512, "temperature": 0.3},
                     "prompt": json.dumps(data, ensure_ascii=False),
                 },

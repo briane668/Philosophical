@@ -2,6 +2,7 @@ import asyncio
 import os
 import time
 from collections import deque
+from datetime import date as Date
 from typing import Literal
 from uuid import uuid4
 
@@ -50,6 +51,11 @@ class Turn(Input):
     content: str = Field(min_length=1, max_length=1200)
 
 
+class Note(Input):
+    date: Date
+    text: str = Field(min_length=1, max_length=80)
+
+
 class ChatRequest(Input):
     model_id: Literal["ollama", "mini", "quality"] = "mini"
     cloud_consent: bool = Field(default=False, strict=True)
@@ -57,6 +63,9 @@ class ChatRequest(Input):
     language: Literal["zh-TW"] = "zh-TW"
     message: str = Field(min_length=1, max_length=1000)
     history: list[Turn] = Field(default_factory=list, max_length=16)
+    # Notes kept by the browser. None means the user has not turned memory on.
+    memory: list[Note] | None = Field(default=None, max_length=40)
+    today: Date | None = None
 
 
 @app.middleware("http")
@@ -141,7 +150,7 @@ async def generate(req, engine, trace):
         return None
     trace.update(stage="validation", draft=draft.model_dump())
     checked = dialogue.validate(
-        draft, evidence, corpus, "\n".join([req.message, *(t.content for t in req.history)])
+        draft, evidence, corpus, "\n".join([req.message, *(t.content for t in req.history), *(n.text for n in req.memory or ())])
     )
     if not checked:
         return None
@@ -249,6 +258,7 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
             need=draft.need,
             citations=[citation] if citation else [],
             life=life,
+            remember=dialogue.remembered(draft, req.memory),
             answer=[
                 {
                     "kind": "reply",

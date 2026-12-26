@@ -78,7 +78,7 @@ class OpenAI:
                     "json_schema": {
                         "name": "reflection",
                         "strict": True,
-                        "schema": schema(evidence),
+                        "schema": schema(evidence, request.memory),
                     },
                 },
             },

@@ -12,7 +12,7 @@
 <script src="search.js" defer></script><script src="device.js" defer></script>
 <script src="vault.js" defer></script>
 <script src="desk-core.js" defer></script>
-<script src="app.js" defer></script>
+<script src="memory.js" defer></script><script src="app.js" defer></script>
 <link rel="stylesheet" href="notes.css">
 <script src="notes.js" defer></script>
 </head>
@@ -33,7 +33,8 @@
 <select id="model" disabled aria-describedby="mode"></select>
 </div>
 <p id="needKey" hidden>對話需要你自己的 OpenAI 金鑰。<button type="button" id="setKey">設定金鑰</button> 讀原典、收藏與書桌不需要。</p>
-<label id="permission" hidden><input type="checkbox" id="consent"> 我同意送出時將問題、最近十六則訊息及摘句交由 OpenAI 處理，可能產生費用並依其政策留存資料。<a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">資料政策 ↗</a></label>
+<label id="permission" hidden><input type="checkbox" id="consent"> 我同意送出時將問題、最近十六則訊息、摘句及已開啟的記憶筆記交由 OpenAI 處理，可能產生費用並依其政策留存資料。<a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">資料政策 ↗</a></label>
+<p id="memoryBar"><span></span> <button type="button"></button></p>
 <div id="scroll">
 <div id="welcome">
 <div class="ornament">✧</div>
@@ -51,7 +52,7 @@
 <textarea aria-label="你的問題" placeholder="寫下此刻的想法…（Shift + Enter 換行）" rows="2" maxlength="1000" required autocomplete="off"></textarea>
 <button id="send" aria-label="送出" disabled>↑</button>
 </form>
-<footer>AI 模擬與詮釋，僅供反思，無法取代專業醫療。本站不儲存對話，重新整理即可清除本頁紀錄。</footer>
+<footer>AI 模擬與詮釋，僅供反思，無法取代專業醫療。對話不會儲存，重新整理就會清除。</footer>
 </section>
 <dialog id="sourcePanel" aria-labelledby="title">
 <button id="close" aria-label="關閉原典">×</button>
@@ -78,5 +79,15 @@
 <div id="installation" hidden><h3>安裝到手機</h3>
 <p>iPhone 用 Safari 分享 → 加入主畫面。Android 用 Chrome 選單 → 安裝應用程式或加到主畫面。安裝後連網開啟一次。</p>
 <small id="cacheState"></small></div>
+</dialog>
+<dialog id="memoryPanel" aria-labelledby="memoryTitle">
+<button id="memoryClose">關閉</button><div class="eyebrow">記憶</div>
+<h2 id="memoryTitle">馬可記得的事</h2>
+<label><input type="checkbox" id="memoryOn"> 讓馬可記得我說過的事</label>
+<p>開啟後，他會把重要的事記成一句話，最多 40 則，滿了會先移除最舊的。筆記只存在這個瀏覽器，未加密，共用裝置請勿開啟。你每次提問時，筆記會跟著問題一起傳給 OpenAI，讓他能接著聊。</p>
+<div id="memoryList"></div>
+<p role="status" id="memoryStatus"></p>
+<div class="memoryActions"><button id="memoryExport">匯出備份</button><button id="memoryImport">匯入備份</button><button id="memoryErase">全部刪除</button></div>
+<input type="file" id="memoryFile" accept="application/json,.json" hidden aria-label="記憶備份檔">
 </dialog>
 </body></html>

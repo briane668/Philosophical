@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const prefix = 'agora:' + scope + ':';
-const version = prefix + '9';
-const assets = ['index.html','notes.js','notes.css','style.css','runtime.js','reader-data.js','search.js','device.js','vault.js','app.js',
+const version = prefix + '10';
+const assets = ['index.html','notes.js','notes.css','style.css','runtime.js','reader-data.js','search.js','device.js','vault.js','memory.js','app.js',
   'desk.html','desk.css','desk.js','desk-core.js','reader.html','reader.css','reader.js','marcus.png','manifest.webmanifest','icon-192.png','icon-512.png']
   .map(file => new URL(file, scope).href);
 self.oninstall = event => event.waitUntil(caches.open(version).then(cache => cache.addAll(assets)));

@@ -26,6 +26,7 @@ def render():
             k: MANIFEST[k] for k in ("author", "translator", "work", "edition_id")
         },
         "prompt": text_rules.PROMPT,
+        "memory": text_rules.MEMORY,
         "core": list(text_rules.CORE),
         "life": text_rules.LIFE,
         "about": text_rules.IDENTITY_REPLY,

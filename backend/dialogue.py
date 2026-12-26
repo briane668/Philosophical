@@ -71,6 +71,7 @@ def retrieve(message, history, index):
 class Draft(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     need: Literal["comfort", "clarify", "advice"]
+    mood: Literal["calm", "warm", "stern", "glad"] = "calm"
     evidence_id: str
     life_ids: list[str] = Field(max_length=5)
     translation: str = Field(max_length=700)
@@ -98,6 +99,7 @@ def schema(evidence, memory=None):
         keys = [f"m{i}" for i in range(1, len(memory) + 1)]
         properties["replaces"]["enum"] = [*keys, "none"]
     properties["need"]["enum"] = ["comfort", "clarify", "advice"]
+    properties["mood"]["enum"] = ["calm", "warm", "stern", "glad"]
     properties["evidence_id"]["enum"] = [*evidence, "none"]
     properties["life_ids"] = {
         "type": "array",

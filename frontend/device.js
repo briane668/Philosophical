@@ -54,6 +54,7 @@ const device = (() => {
     }
     const choice = values => ({type:'string',enum:values});
     const properties = {topic:choice(['life','other']),need:choice(['comfort','clarify','advice']),
+      mood:choice(['calm','warm','stern','glad']),
       evidence_id:choice([...Object.keys(evidence),'none']),life_ids:{type:'array',items:choice(Object.keys(library.life))}};
     for (const k of ['translation','reply','question']) properties[k] = {type:'string'};
     const data = {conversation:{message,history},evidence,inquiries,translation_hints};
@@ -139,7 +140,7 @@ const device = (() => {
     // Speaking of his own life or writing requires a source.
     if (!row && !life.length && rules.CLAIM.test(draft.reply + draft.question)) return insufficient;
     const id = row?.chunk_id;
-    return {status:'ok',need:draft.need,life,remember:remembered(draft,memory),answer:[{text:draft.reply,evidence_ids:row ? [id] : []}],
+    return {status:'ok',need:draft.need,mood:draft.mood,life,remember:remembered(draft,memory),answer:[{text:draft.reply,evidence_ids:row ? [id] : []}],
       citations:row ? [{...library.source,chunk_id:id,evidence_id:id,locator:row.locator,edition:library.edition,
         original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || draft.translation || null,source_url:library.url}] : [],
       follow_up_question:/[？?]$/.test(draft.reply) ? null : draft.question || null};

@@ -68,6 +68,12 @@
 - 只存重點，不存對話全文。書桌與收藏的資料不會進入記憶。
 - 測試為 `python tests/memory.py`。
 
+### 立繪與表情（2026-12-26 完成）
+
+- `frontend/portraits.webp` 為 5 欄 2 列，每格 520 像素。欄為 calm、warm、stern、glad、think，上列閉嘴，下列張嘴，think 欄下列是閉眼。順序與 `frontend/portrait.js` 的 `faces` 一致。
+- 模型在 `mood` 選表情，規則在 `data/persona.md`。沉思用於等待，眨眼只在平靜時出現。安全支持不播動畫，直接顯示全文。
+- 新增表情時，從 `marcus.png` 的 (110, 190) 到 (930, 1010) 裁切後改圖，再對齊合成。作法見 `docs/MODEL_LOG.md` 實驗八。書桌、閱讀頁與引文卡片仍用 `marcus.png`。
+
 ### 主題判斷與引用評測（2026-12-26 完成）
 
 - 模型輸出先填 `topic`，`other` 時回傳 `off_topic`。題集 `eval/relevance.tsv`，指令 `python -m eval.relevance --allow-paid`。

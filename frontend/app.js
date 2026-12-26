@@ -156,6 +156,7 @@ $('form').onsubmit = async event => {
   const article = add(log, 'article', '馬可正在想…');
   const controller = active = new AbortController(), sent = memory.notes();
   input.value = '';
+  portrait.face('think');
   update();
   bottom();
   try {
@@ -168,8 +169,9 @@ $('form').onsubmit = async event => {
     article.replaceChildren();
     add(article, 'small', result.status === 'ok' ? '馬可・奧理略　·　AI 模擬' :
       ({safety_support:'安全支持', about:'關於這個角色', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
+    const lines = [];
     for (const part of result.answer) {
-      add(article, 'p', part.text);
+      lines.push(add(article, 'p', part.text));
       for (const c of result.citations.filter(c => part.evidence_ids.includes(c.evidence_id))) {
         add(article, 'button', '查閱原典　' + locator(c), 'citation').onclick = () => read(c);
       }
@@ -183,7 +185,10 @@ $('form').onsubmit = async event => {
       link.target = '_blank';
       link.rel = 'noreferrer';
     }
-    if (result.follow_up_question) add(article, 'p', result.follow_up_question);
+    if (result.follow_up_question) lines.push(add(article, 'p', result.follow_up_question));
+    // Safety support appears at once, without any performance.
+    if (result.status === 'ok') portrait.speak(article, lines, result.mood);
+    else portrait.face(result.status === 'safety_support' ? 'warm' : 'calm');
     const undo = result.remember && memory.keep(result.remember,sent);
     if (undo) {
       const note = add(article, 'p', '已記下：' + result.remember.text + ' ', 'remembered');
@@ -223,6 +228,7 @@ $('form').onsubmit = async event => {
       {role:'assistant', content:response.trim()}].slice(-16);
   } catch (error) {
     if (active !== controller) return;
+    portrait.face('calm');
     const reason = error instanceof ApiError ? error.message : '顯示回覆時發生錯誤，請重新整理頁面。';
     article.textContent = controller.signal.aborted ? '已停止等待。' :
       reason + ' 若有立即危險，請直接聯絡所在地緊急服務。';
@@ -247,6 +253,7 @@ $('#clear').onclick = () => {
   dialog.close();
   active?.abort();
   active = null;
+  portrait.face('calm');
   historyTurns = [];
   consent.checked = false;
   log.replaceChildren();

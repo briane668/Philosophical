@@ -256,6 +256,7 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
             status="ok",
             mode="philosophical_dialogue",
             need=draft.need,
+            mood=draft.mood,
             citations=[citation] if citation else [],
             life=life,
             remember=dialogue.remembered(draft, req.memory),

@@ -129,6 +129,46 @@ with sync_playwright() as p:
     expect(page.locator("article").last).to_contain_text("先做眼前這一步")
     assert page.evaluate("Object.values(localStorage)[0]") == "{oops"
 
+    # The portrait thinks, speaks with the chosen face, and always ends with closed lips.
+    page.evaluate("localStorage.clear()")
+    start()
+    face = page.locator("#portrait")
+    page.evaluate(
+        """() => { window.fakeDraft = {mood:'glad', reply:'很好。'.repeat(20)};
+        window.positions = new Set();
+        new MutationObserver(() => positions.add(portraitPosition())).observe(
+          document.querySelector('#portrait'), {attributes:true});
+        window.portraitPosition = () => document.querySelector('#portrait').style.backgroundPosition; }"""
+    )
+    page.fill("textarea", "我考上了")
+    page.click("#send")
+    expect(page.locator(".speaking")).to_be_visible()
+    expect(page.locator("article p").first).to_have_text("很好。" * 20)
+    # The page's security policy forbids wait_for_function, so poll instead.
+    for _ in range(40):
+        if page.evaluate("positions.has('75% 100%') && positions.has('75% 0%')"):
+            break
+        page.wait_for_timeout(50)
+    else:
+        raise AssertionError("The lips never moved")
+    page.locator("article p").first.click()  # Skips to the end.
+    expect(page.locator(".speaking")).to_have_count(0)
+    expect(page.locator(".unsaid")).to_have_count(0)
+    expect(face).to_have_attribute("data-mood", "glad")
+    assert page.evaluate("portraitPosition()") == "75% 0%"
+    say("說話", mood="unknown")
+    expect(face).to_have_attribute("data-mood", "calm")
+    say("我不想活了")
+    expect(face).to_have_attribute("data-mood", "warm")
+    expect(page.locator(".speaking")).to_have_count(0)
+    page.click("#clear")
+    expect(face).to_have_attribute("data-mood", "calm")
+    page.emulate_media(reduced_motion="reduce")
+    start()
+    say("嗨", mood="stern")
+    expect(face).to_have_attribute("data-mood", "stern")
+    expect(page.locator(".speaking")).to_have_count(0)
+
     assert not errors, errors
     assert not outside, outside
     browser.close()

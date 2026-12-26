@@ -18,12 +18,19 @@ Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}/"
 fake = "sk-" + "test" * 8
 calls = []
+embedded = []
 
 
 def respond(route):
     req = route.request
     assert req.headers["authorization"] == "Bearer " + fake
     assert fake not in req.post_data
+    if req.url.endswith("/embeddings"):
+        embedded.append(req.post_data_json["input"])
+        return route.fulfill(
+            json={"data": [{"embedding": [1] * 256}]},
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
     calls.append(req.url)
     evidence = json.loads(req.post_data_json["messages"][1]["content"])["evidence"]
     reply = {
@@ -74,7 +81,7 @@ with sync_playwright() as p:
     expect(page.locator("#topic")).to_have_text("職涯與比較")
     page.context.set_offline(False)
     page.goto(url)
-    page.route("https://api.openai.com/v1/chat/completions", respond)
+    page.route("https://api.openai.com/v1/**", respond)
     page.click("#settings")
     page.fill("#secret", fake)
     page.check("#persist")
@@ -103,6 +110,8 @@ with sync_playwright() as p:
     page.click("#send")
     expect(page.locator("#log")).to_contain_text("安全支持")
     assert len(calls) == 2
+    # Crisis messages never leave the device, not even for retrieval.
+    assert embedded == [["對未來感到焦慮"], ["焦慮"]]
     page.click("#settings")
     page.once("dialog", lambda d: d.accept())
     page.click("#forget")

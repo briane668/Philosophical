@@ -147,7 +147,7 @@ P0 = MVP 必須完成；P1 = 第二階段，P2 = 未來方向。
 
 第一版採簡單、可替換、低成本的模組化單體。
 
-**目前實作**：前端為原生 HTML、CSS 與 JavaScript，可作為離線 PWA。後端為 Python 與 FastAPI。檢索採精選主題詞、五組主張規則與 BM25，向量檢索為選用功能，文字索引使用記憶體內的 SQLite，向量存為 JSON 檔。模型可選本機引導、OpenAI 或 Ollama。測試使用 unittest 與 Playwright。未使用 React、Qdrant、LangGraph 或 TTS。
+**目前實作**：前端為原生 HTML、CSS 與 JavaScript，可作為離線 PWA。後端為 Python 與 FastAPI。呼叫 OpenAI 時採混合檢索，向量為主，中文 BM25 與主題詞為輔，另有五組主張規則。索引是單一 JSON 檔，在記憶體內計算。模型可選本機引導、OpenAI 或 Ollama。測試使用 unittest 與 Playwright。未使用 React、Qdrant、LangGraph 或 TTS。
 
 下表與架構圖保留初始建議，供規模擴大時參考，不代表現況。
 

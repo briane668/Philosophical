@@ -1,31 +1,20 @@
-"""Build only on explicit CLI request. No user data goes into the cache."""
+"""Embeddings for hybrid retrieval. Build only on explicit CLI request.
+
+The index holds public-domain text, machine-written notes and their vectors.
+User questions are embedded one at a time and never stored.
+"""
 
 import argparse
 import asyncio
-import hashlib
 import json
-import math
-from pathlib import Path
 
 from dotenv import load_dotenv
 
-from embed_and_index import MANIFEST, build
+from embed_and_index import build
 from parse_epub import ROOT
 
 from . import cloud
-from .search import PassageSearch
-
-MODEL = "text-embedding-3-small"
-DIM = 256
-PATH = ROOT / "data/processed/semantic.json"
-MIN_SCORE = 0.40
-
-
-def normalize(vector):
-    length = math.hypot(*vector)
-    if len(vector) != DIM or not math.isfinite(length) or not length:
-        raise ValueError("Invalid embedding")
-    return [x / length for x in vector]
+from .search import DIM, MODEL, Hybrid
 
 
 async def embed(texts):
@@ -37,65 +26,29 @@ async def embed(texts):
         "model"
     ) != MODEL:
         raise ValueError("Embedding batch mismatch")
-    return [normalize(row["embedding"]) for row in rows]
+    return [row["embedding"] for row in rows]
 
 
-class Semantic:
-    def __init__(self, search, path: Path = PATH):
-        self.path = path
-        self.rows = search.db.execute(
-            "SELECT id, sentence FROM passages ORDER BY rowid"
-        ).fetchall()
-        version = [MODEL, DIM, MANIFEST["sha256"], MANIFEST["index_version"], self.rows]
-        self.signature = hashlib.sha256(json.dumps(version).encode()).hexdigest()
-        self.vectors = []
-
-    def load(self):
-        data = json.loads(self.path.read_text("utf8"))
-        if (
-            data["signature"] != self.signature
-            or len(data["vectors"]) != len(self.rows)
-            or not self.rows
-        ):
-            raise ValueError("Rebuild semantic index")
-        self.vectors = [normalize(v) for v in data["vectors"]]
-
-    async def build(self):
-        if self.path.exists():
-            try:
-                self.load()
-                return
-            except (KeyError, ValueError, TypeError):
-                pass
-        vectors = []
-        for offset in range(0, len(self.rows), 64):
-            vectors.extend(
-                await embed([text for _, text in self.rows[offset : offset + 64]])
-            )
-        self.path.parent.mkdir(exist_ok=True, parents=True)
-        temp = self.path.with_suffix(".tmp")
-        temp.write_text(
-            json.dumps({"signature": self.signature, "vectors": vectors}), "utf8"
-        )
-        temp.replace(self.path)
-        self.load()
-
-    async def search(self, query):
-        if not self.vectors:
-            raise ValueError("Index not ready")
-        (vector,) = await embed([query])
-        scores = [
-            sum(a * b for a, b in zip(vector, v, strict=True)) for v in self.vectors
-        ]
-        found = {}
-        for i in sorted(range(len(scores)), key=scores.__getitem__, reverse=True)[:15]:
-            if scores[i] < MIN_SCORE:
-                break
-            key, sentence = self.rows[i]
-            found.setdefault(key, {"quote": sentence, "ai_translation": None})
-            if len(found) == 3:
-                break
-        return found
+async def build_index(index):
+    """Return False when the existing file already matches."""
+    try:
+        index.load()
+        return False
+    except (OSError, KeyError, ValueError, TypeError):
+        pass
+    texts, vectors = list(index.units()), []
+    for offset in range(0, len(texts), 256):
+        vectors += await embed(texts[offset : offset + 256])
+    temp = index.path.with_suffix(".tmp")
+    temp.write_text(
+        json.dumps(
+            index.payload(vectors), ensure_ascii=False, separators=(",", ":")
+        ),
+        "utf8",
+    )
+    temp.replace(index.path)
+    index.load()
+    return True
 
 
 if __name__ == "__main__":
@@ -103,8 +56,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--allow-paid", action="store_true")
     args = parser.parse_args()
-    index = Semantic(PassageSearch(build()[0]))
-    print(len(index.rows), "sentences", MODEL, index.signature[:12])
+    hybrid = Hybrid(build()[0])
+    print(len(hybrid.keys), "passages", sum(1 for _ in hybrid.units()), "texts", MODEL)
     if args.allow_paid:
-        asyncio.run(index.build())
-        print("Index ready")
+        print("Built" if asyncio.run(build_index(hybrid)) else "Already up to date")

@@ -15,9 +15,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from embed_and_index import MANIFEST, PROFILE, build
 from parse_epub import ROOT
 
-from . import cloud, dialogue, safety
-from .search import PassageSearch
-from .semantic import Semantic
+from . import cloud, dialogue, safety, semantic
+from .search import Hybrid
 from .text_rules import CORE, LISTEN, LISTEN_AGAIN, LISTEN_FIRST
 
 load_dotenv(ROOT / ".env")
@@ -27,14 +26,12 @@ try:
     corpus, index = build()
 except (ValueError, OSError, KeyError):
     corpus, index = {}, {}
-search = PassageSearch(corpus)
-semantic = Semantic(search)
-dense_enabled = os.getenv("OPENAI_SEMANTIC") == "1"
-if dense_enabled and cloud.enabled():
-    try:
-        semantic.load()
-    except (ValueError, OSError, TypeError, KeyError):
-        pass
+search = Hybrid(corpus)
+dense_enabled = os.getenv("OPENAI_SEMANTIC") != "0"
+try:
+    search.load()
+except (ValueError, OSError, TypeError, KeyError):
+    pass  # Keywords still work without vectors.
 requests = deque()
 slots = asyncio.Semaphore(2)
 
@@ -76,10 +73,10 @@ def catalog():
             "name": name,
             "cloud": key in cloud.CANDIDATES,
             "status": "baseline" if key == "guided" else "experimental",
-            "semantic": key in cloud.CANDIDATES and dense_enabled,
-            "available": key not in cloud.CANDIDATES
-            or not dense_enabled
-            or bool(semantic.vectors),
+            "semantic": key in cloud.CANDIDATES
+            and dense_enabled
+            and bool(search.vectors),
+            "available": True,
         }
         for key, name in cloud.models().items()
     ]
@@ -106,25 +103,26 @@ async def generate(req, engine, trace):
     evidence = {k: index[k] for k in hits}
     if not isinstance(engine, dialogue.Guided) and not dialogue.blocked(req.message):
         query = req.message
-        extra = search.search(query)
-        if not extra and dialogue.FOLLOW.search(query):
+        if len(query) <= 25 and dialogue.FOLLOW.search(query):
             previous = next(
                 (t.content for t in reversed(req.history) if t.role == "user"), ""
             )
             if previous and not dialogue.blocked(previous):
-                if not evidence:
-                    extra = search.search(previous)
                 query = previous + " " + query
-        dense = {}
-        if isinstance(engine, cloud.OpenAI) and dense_enabled:
+        vector = None
+        if isinstance(engine, cloud.OpenAI) and dense_enabled and search.vectors:
             trace["stage"] = "embedding"
-            dense = await semantic.search(query)
-        # Keep reviewed excerpts on duplicate IDs, reserving room for both retrieval paths.
-        combined = evidence.copy()
-        for group in (dense, extra):
-            for key, row in group.items():
-                combined.setdefault(key, row)
-        evidence = dict(list(combined.items())[:5])
+            try:
+                (vector,) = await asyncio.wait_for(semantic.embed([query]), timeout=10)
+            except (httpx.HTTPError, TimeoutError, ValueError, KeyError):
+                trace["embedding_error"] = True
+        # Keep the best reviewed passage, plus any whose inquiry rule matched.
+        pinned = hits[:1] + [
+            k for k in hits[1:] if dialogue.inquiry(req.message, index[k])
+        ]
+        found = search.search(query, vector, hits)
+        order = dict.fromkeys([*pinned, *found, *hits])
+        evidence = {k: index.get(k) or found[k] for k in list(order)[:5]}
         if not evidence:
             # The model may still abstain when none of these principles apply.
             evidence = {

@@ -55,7 +55,8 @@ const device = (() => {
   function request(message, history, hits) {
     const evidence = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.quote]));
     const inquiries = {};
-    const translation_hints = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.ai_translation]));
+    const translation_hints = Object.fromEntries(hits.filter(r => r.item.ai_translation)
+      .map(r => [r.chunk_id,r.item.ai_translation]));
     for (const row of hits) {
       const lens = inquiry(message,row.item);
       if (lens) inquiries[row.chunk_id] = lens.premise;
@@ -67,6 +68,28 @@ const device = (() => {
         {role:'user',content:JSON.stringify({conversation:{message,history},evidence,inquiries,translation_hints})}],
       response_format:{type:'json_schema',json_schema:{name:'reflection',strict:true,
         schema:{type:'object',properties,required:Object.keys(properties),additionalProperties:false}}}};
+  }
+  // Vectors lead, keywords assist. Any failure falls back to keywords alone.
+  async function hybrid(message, history, hits, signal) {
+    let query = message;
+    if (message.length <= 25 && rules.FOLLOW.test(message)) {
+      const previous = history.filter(t => t.role === 'user').at(-1)?.content;
+      if (previous && !blocked(previous)) query = previous + ' ' + message;
+    }
+    const ids = hits.map(r => r.chunk_id.slice(6));
+    let found = [];
+    try {
+      const index = await retrieval.load();
+      let vector = null;
+      try { vector = await vault.embed(index,query,signal); } catch { /* keywords only */ }
+      found = retrieval.search(index,query,vector,ids);
+    } catch { /* index unavailable */ }
+    const pinned = hits.filter((r,i) => !i || inquiry(message,r.item)).map(r => r.chunk_id.slice(6));
+    const spans = new Map(found.map(f => [f.id,f.span]));
+    return [...new Set([...pinned,...spans.keys(),...ids])].slice(0,5).map(id => {
+      const row = rows.find(r => r.chunk_id === 'local-' + id);
+      return row.item ? row : {...row,item:{quote:row.original_excerpt.slice(...spans.get(id)),ai_translation:null}};
+    });
   }
   const stop = (status,text) => ({status,answer:[{text,evidence_ids:[]}],citations:[]});
   async function chat({message,history,model_id,cloud_consent},signal) {
@@ -90,16 +113,21 @@ const device = (() => {
         if (!found.length && !rules.FOLLOW.test(previous)) break;
       }
     }
+    if (model_id === 'personal') {
+      if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
+      hits = await hybrid(message,history,hits,signal);
+    }
     if (!hits.length && model_id === 'personal')
       hits = library.core.map(id => reviewed.find(r => r.chunk_id === 'local-' + id)).filter(Boolean);
     if (!hits.length) return insufficient;
-    let row = hits[0], draft = guided(row.item,follow,message);
+    let row = hits[0], draft;
+    if (model_id !== 'personal') draft = guided(row.item,follow,message);
     if (model_id === 'personal') {
-      if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
       draft = await vault.generate(request(message,history,hits),signal);
       row = hits.find(r => r.chunk_id === draft?.evidence_id);
       if (!row || String(draft.view).includes('INSUFFICIENT')) return insufficient;
-      for (const [field,max] of [['support',180],['view',450],['question',160]]) {
+      if (typeof draft.translation === 'string' && draft.translation.trim() === '') draft.translation = null;
+      for (const [field,max] of [...(draft.translation == null ? [] : [['translation',400]]),['support',180],['view',450],['question',160]]) {
         const text = draft[field];
         if (typeof text !== 'string' || text.trim().length < 2 || text.length > max ||
           blocked(text) || rules.INVALID.test(text) || rules.DANGER.test(normalize(text)) || rules.MED.test(normalize(text))) return insufficient;
@@ -108,7 +136,7 @@ const device = (() => {
     const id = row.chunk_id;
     return {status:'ok',answer:[{text:draft.support,evidence_ids:[]},{text:draft.view,evidence_ids:[id]}],
       citations:[{...library.source,chunk_id:id,evidence_id:id,locator:row.locator,edition:library.edition,
-        original_excerpt:row.item.quote,ai_translation:row.item.ai_translation,source_url:library.url}],
+        original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || draft.translation || null,source_url:library.url}],
       follow_up_question:draft.question};
   }
   return {chat,source};

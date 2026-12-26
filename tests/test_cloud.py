@@ -1,15 +1,20 @@
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
+from hashlib import shake_256
 from pathlib import Path
 from unittest.mock import patch
 
+import httpx
 from fastapi.testclient import TestClient
 
-from backend import cloud, main
-from backend.search import PassageSearch
-from backend.semantic import DIM, MODEL, Semantic
+from backend import cloud, main, semantic
+from backend.search import DIM, EXCLUDED, MODEL, Hybrid
+from eval import retrieval
+from parse_epub import ROOT
 
 
 class CloudBoundary(unittest.TestCase):
@@ -92,35 +97,134 @@ class CloudBoundary(unittest.TestCase):
             self.assertEqual(response.json()["status"], "unavailable")
 
 
-class SemanticTest(unittest.IsolatedAsyncioTestCase):
-    async def test_cache_and_retrieval(self):
-        items = list(main.corpus.items())[:3]
-        search = PassageSearch(dict(items))
+def fake_vectors(texts):
+    """Deterministic, text-dependent vectors. No network."""
+    return [[x - 127.5 for x in shake_256(t.encode()).digest(DIM)] for t in texts]
 
+
+class SemanticTest(unittest.IsolatedAsyncioTestCase):
+    async def test_build_once(self):
         async def embed(endpoint, body):
             self.assertEqual(endpoint, "embeddings")
-            return {
-                "model": MODEL,
-                "data": [
-                    {"index": i, "embedding": [int(i == j) for j in range(DIM)]}
-                    for i in reversed(range(len(body["input"])))
-                ],
-            }
+            rows = enumerate(fake_vectors(body["input"]))
+            data = [{"index": i, "embedding": v} for i, v in rows]
+            return {"model": MODEL, "data": data[::-1]}
 
+        corpus = dict(list(main.corpus.items())[:5])
         with (
             tempfile.TemporaryDirectory() as folder,
             patch.object(cloud, "post", side_effect=embed) as post,
         ):
-            index = Semantic(search, Path(folder) / "test.json")
-            await index.build()
-            await index.build()
+            index = Hybrid(corpus, Path(folder) / "index.json")
+            self.assertTrue(await semantic.build_index(index))
+            self.assertFalse(await semantic.build_index(index))
             self.assertEqual(post.await_count, 1)
-            result = await index.search("私人測試字串")
-            self.assertEqual(list(result), [index.rows[0][0]])
-            self.assertNotIn("私人測試字串", index.path.read_text())
-            index.signature = "changed"
+            # A question identical to an indexed sentence must find that sentence.
+            key = index.keys[-1]
+            quote = index.quotes[key][0]
+            _, english, best = index.dense(fake_vectors([quote])[0])
+            self.assertEqual((english[0], best[key]), (key, 0))
+            index.passages[0][1][0] += "改"
             with self.assertRaises(ValueError):
                 index.load()
+
+    async def test_published_index(self):
+        """The committed index matches the corpus and notes, and quotes are exact."""
+        index = Hybrid(main.corpus)
+        index.load()
+        for key, quotes in index.quotes.items():
+            for quote in quotes:
+                self.assertIn(quote, main.corpus[key]["original_excerpt"])
+                self.assertIsNone(EXCLUDED.search(quote))
+
+    async def test_browser_parity(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is not installed")
+        index = Hybrid(main.corpus)
+        index.load()
+        cases, expected = [], []
+        for _, _, query in retrieval.load():
+            for vector in (None, fake_vectors([query])[0]):
+                tags = index.keys[len(query) : len(query) + 2]
+                cases.append([query, vector, [t.split("-", 3)[3] for t in tags]])
+                found = index.search(query, vector, tags)
+                expected.append([[k.split("-", 3)[3], v["quote"]] for k, v in found.items()])
+        script = """
+        const fs = require('fs'), dir = process.argv[1] + '/frontend/';
+        const read = f => fs.readFileSync(dir + f, 'utf8');
+        const {library, retrieval} = new Function(
+          read('reader-data.js') + read('search.js') + 'return {library,retrieval}')();
+        const text = new Map(library.rows.map(r => [r[0] + '-' + r[1], r[2]]));
+        const index = retrieval.prepare(JSON.parse(read('search-index.json')));
+        const cases = JSON.parse(fs.readFileSync(0, 'utf8'));
+        console.log(JSON.stringify(cases.map(c => retrieval.search(index, ...c)
+          .map(({id, span}) => [id, text.get(id).slice(...span)]))));
+        """
+        result = subprocess.run(
+            [node, "-e", script, str(ROOT)],
+            input=json.dumps(cases), capture_output=True, text=True, check=True,
+        )  # fmt: skip
+        self.assertEqual(json.loads(result.stdout), expected)
+
+    async def test_reviewed_passage_survives_fusion(self):
+        """Vectors lead, but the best reviewed match always keeps one slot."""
+        seen = []
+
+        async def post(endpoint, body):
+            if endpoint == "embeddings":
+                (vector,) = fake_vectors(body["input"])
+                return {"model": MODEL, "data": [{"index": 0, "embedding": vector}]}
+            seen.append(json.loads(body["messages"][1]["content"])["evidence"])
+            raise TimeoutError
+
+        lines = (ROOT / "eval/mvp.tsv").read_text("utf8").splitlines()
+        cases = [c for c in (x.split("\t") for x in lines) if c[0][0].isdigit()]
+        with (
+            patch.dict(os.environ, ENABLE_OPENAI="1", OPENAI_API_KEY="placeholder"),
+            patch.object(main, "dense_enabled", True),
+            patch.object(cloud, "post", side_effect=post),
+        ):
+            for target, message in cases:
+                request = main.ChatRequest(
+                    message=message, model_id="mini", cloud_consent=True
+                )
+                await main.run_dialogue(request, limiter=None)
+                keys = list(seen[-1])
+                self.assertTrue(keys[0].endswith("-" + target), message)
+                self.assertEqual(len(keys), 5)
+
+    async def test_keywords_when_embedding_fails(self):
+        seen = {}
+
+        async def post(endpoint, body):
+            if endpoint == "embeddings":
+                raise httpx.ConnectError("offline")
+            seen.update(json.loads(body["messages"][1]["content"])["evidence"])
+            raise TimeoutError
+
+        request = main.ChatRequest(
+            message="冬天早上根本爬不出棉被", model_id="mini", cloud_consent=True
+        )
+        trace = {}
+        with (
+            patch.dict(os.environ, ENABLE_OPENAI="1", OPENAI_API_KEY="placeholder"),
+            patch.object(main, "dense_enabled", True),
+            patch.object(cloud, "post", side_effect=post),
+        ):
+            await main.run_dialogue(request, limiter=None, trace=trace)
+        self.assertTrue(trace["embedding_error"])
+        self.assertTrue(any(k.endswith("-5-1") for k in seen))
+
+    def test_keyword_floor(self):
+        """BM25 alone must not regress on the held-out questions."""
+        index = Hybrid(main.corpus)
+        hits = [
+            bool(relevant & set(index.bm25(query)[:5]))
+            for split, relevant, query in retrieval.load()
+            if split == "test"
+        ]
+        self.assertGreaterEqual(sum(hits), 14)
 
 
 class BenchmarkTests(unittest.IsolatedAsyncioTestCase):

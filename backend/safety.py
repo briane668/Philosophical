@@ -25,8 +25,9 @@ UNTRUSTED = re.compile(
 
 # Answers may not carry quotations or references that the code did not check.
 UNCHECKED = re.compile(
-    r"名言|出處|原話|第.{1,6}[卷章節]|尼采|蘇格拉底|塞內卡|愛比克泰德|「|『|[“\"]"
+    r"名言|出處|原話|第.{1,6}[卷章節]|尼采|蘇格拉底|塞內卡|「|『|[“\"]"
 )
+CREDIT = re.compile(r"愛比克泰德.{0,8}(說|教|講|寫|認為|提醒|主張|告訴)")
 # Speaking of his own life or writing requires a source.
 CLAIM = re.compile(
     r"我(的|那個?|有個)?(孩子|兒子|女兒|妻子|母親|父親|祖父|弟弟|老師|養父|將領|部下)|"

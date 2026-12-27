@@ -1,0 +1,922 @@
+{
+ "author": "Epictetus",
+ "translator": "George Long",
+ "license": "US public domain per publisher, editorial contributions CC0 1.0. Check local rights outside US.",
+ "works": {
+  "手冊": {
+   "url": "https://standardebooks.org/ebooks/epictetus/short-works/george-long",
+   "commit": "af6a11c4151291f9c7ba5e6bb4d16f8dbee6dc59"
+  },
+  "語錄": {
+   "url": "https://standardebooks.org/ebooks/epictetus/discourses/george-long",
+   "commit": "2ef441dd7aac17140a4f8b101ea13503636f2c74"
+  }
+ },
+ "rows": [
+  {
+   "id": "epictetus-h1",
+   "work": "手冊",
+   "label": "第 1 章",
+   "quote": "Of things some are in our power, and others are not. In our power are opinion (ὑπόληψις), movement towards a thing (ὁρμή), desire, aversion (ἔκκλισις, turning from a thing); and in a word, whatever are our own acts: not in our power are the body, property, reputation, offices (magisterial power), and in a word, whatever are not our own acts.",
+   "text": "Of things some are in our power, and others are not. In our power are opinion (ὑπόληψις), movement towards a thing (ὁρμή), desire, aversion (ἔκκλισις, turning from a thing); and in a word, whatever are our own acts: not in our power are the body, property, reputation, offices (magisterial power), and in a word, whatever are not our own acts. And the things in our power are by nature free, not subject to restraint nor hindrance: but the things not in our power are weak, slavish, subject to restraint, in the power of others. Remember then that if you think the things which are by nature slavish to be free, and the things which are in the power of others to be your own, you will be hindered, you will lament, you will be disturbed, you will blame both gods and men: but if you think that only which is your own to be your own, and if you think that what is another’s, as it really is, belongs to another, no man will ever compel you, no man will hinder you, you will never blame any man, you will accuse no man, you will do nothing involuntarily (against your will), no man will harm you, you will have no enemy, for you will not suffer any harm.",
+   "gist": "有些事在我們手裡，有些不在。判斷、選擇、想要什麼、避開什麼是自己的；身體、財產、名聲、職位不是。",
+   "asks": [
+    "什麼是控制二分法？",
+    "什麼是斯多葛主義？",
+    "愛比克泰德是誰？",
+    "哪些事我能控制，哪些不能？",
+    "我一直想控制結果，好累",
+    "公司裁員我什麼都做不了，怎麼辦？",
+    "事情不受我控制，我很無力"
+   ]
+  },
+  {
+   "id": "epictetus-h1b",
+   "work": "手冊",
+   "label": "第 1 章",
+   "quote": "Straightway then practise saying to every harsh appearance, You are an appearance, and in no manner what you appear to be.",
+   "text": "If then you desire (aim at) such great things, remember that you must not (attempt to) lay hold of them with a small effort; but you must leave alone some things entirely, and postpone others for the present. But if you wish for these things also (such great things), and power (office) and wealth, perhaps you will not gain even these very things (power and wealth) because you aim also at those former things (such great things): certainly you will fail in those things through which alone happiness and freedom are secured. Straightway then practise saying to every harsh appearance, You are an appearance, and in no manner what you appear to be. Then examine it by the rules which you possess, and by this first and chiefly, whether it relates to the things which are in our power or to things which are not in our power: and if it relates to anything which is not in our power, be ready to say, that it does not concern you.",
+   "gist": "難受的念頭冒出來時，先對它說：你只是一個念頭，不一定是你看起來的樣子，再檢查它談的是不是自己管得到的事。",
+   "asks": [
+    "我腦中一直冒出很糟的念頭",
+    "我總是往最壞的地方想",
+    "胡思亂想停不下來怎麼辦？",
+    "一個念頭就讓我整天心情不好",
+    "我怎麼分辨想法是不是真的？",
+    "晚上睡不著，腦子停不下來",
+    "焦慮到失眠"
+   ]
+  },
+  {
+   "id": "epictetus-h4",
+   "work": "手冊",
+   "label": "第 4 章",
+   "quote": "When you are going to take in hand any act, remind yourself what kind of an act it is. If you are going to bathe, place before yourself what happens in the bath: some splashing the water, others pushing against one another, others abusing one another, and some stealing: and thus with more safety you will undertake the matter, if you say to yourself, I now intend to bathe, and to maintain my will in a manner conformable to nature.",
+   "text": "When you are going to take in hand any act, remind yourself what kind of an act it is. If you are going to bathe, place before yourself what happens in the bath: some splashing the water, others pushing against one another, others abusing one another, and some stealing: and thus with more safety you will undertake the matter, if you say to yourself, I now intend to bathe, and to maintain my will in a manner conformable to nature. And so you will do in every act: for thus if any hindrance to bathing shall happen, let this thought be ready: it was not this only that I intended, but I intended also to maintain my will in a way conformable to nature; but I shall not maintain it so, if I am vexed at what happens.",
+   "gist": "做一件事以前，先想清楚過程中會遇到哪些煩人的狀況，並記得除了把事做成，也要守住自己的心。",
+   "asks": [
+    "要回家過年，一定又會被親戚煩",
+    "明天要開一個很煩的會",
+    "出門總是被別人的行為惹毛",
+    "跟難相處的人合作前怎麼準備？",
+    "事情一不順我就失控",
+    "要跟老闆談加薪"
+   ]
+  },
+  {
+   "id": "epictetus-h5",
+   "work": "手冊",
+   "label": "第 5 章",
+   "quote": "Men are disturbed not by the things which happen, but by the opinions about the things",
+   "text": "Men are disturbed not by the things which happen, but by the opinions about the things",
+   "gist": "擾亂人的不是發生的事，而是人對那件事的看法。",
+   "asks": [
+    "為什麼同一件事別人沒事我卻很難過？",
+    "他一句話就讓我崩潰",
+    "我是不是想太多？",
+    "被拒絕後覺得自己很糟",
+    "怎麼不被事情影響心情？"
+   ]
+  },
+  {
+   "id": "epictetus-h8",
+   "work": "手冊",
+   "label": "第 8 章",
+   "quote": "Seek not that the things which happen should happen as you wish; but wish the things which happen to be as they are, and you will have a tranquil flow of life.",
+   "text": "Seek not that the things which happen should happen as you wish; but wish the things which happen to be as they are, and you will have a tranquil flow of life.",
+   "gist": "不要要求事情照你的意思發生，願意讓發生的事就是那樣，日子才會順暢。",
+   "asks": [
+    "計畫一直被打亂，我很生氣",
+    "事情總是不如我的意",
+    "我接受不了現實",
+    "為什麼事情不能照我想的走？",
+    "行程臨時改變讓我很煩"
+   ]
+  },
+  {
+   "id": "epictetus-h9",
+   "work": "手冊",
+   "label": "第 9 章",
+   "quote": "Disease is an impediment to the body, but not to the will, unless the will itself chooses. Lameness is an impediment to the leg, but not to the will.",
+   "text": "Disease is an impediment to the body, but not to the will, unless the will itself chooses. Lameness is an impediment to the leg, but not to the will. And add this reflection on the occasion of everything that happens; for you will find it an impediment to something else, but not to yourself.",
+   "gist": "生病妨礙的是身體，不是意志。每次遇到阻礙，都可以問它到底擋住了什麼，又有什麼沒被擋住。",
+   "asks": [
+    "我生病了什麼都做不了",
+    "受傷後不能運動，很沮喪",
+    "身體不好讓我覺得自己沒用",
+    "慢性病一直限制我的生活",
+    "身體的限制怎麼面對？"
+   ]
+  },
+  {
+   "id": "epictetus-h10",
+   "work": "手冊",
+   "label": "第 10 章",
+   "quote": "On the occasion of every accident (event) that befalls you, remember to turn to yourself and inquire what power you have for turning it to use.",
+   "text": "On the occasion of every accident (event) that befalls you, remember to turn to yourself and inquire what power you have for turning it to use. If you see a fair man or a fair woman, you will find that the power to resist is temperance (continence). If labour (pain) be presented to you, you will find that it is endurance.",
+   "gist": "每件事落到頭上時，轉向自己，問問手上有什麼能力可以用來應對。遇到辱罵有耐心，遇到辛苦有堅忍。",
+   "asks": [
+    "突然遇到壞事，我該怎麼應對？",
+    "壓力很大，我撐得住嗎？",
+    "我覺得自己沒有能力處理",
+    "被罵的時候怎麼忍住不回嘴？",
+    "這件倒楣事有什麼用？"
+   ]
+  },
+  {
+   "id": "epictetus-h12",
+   "work": "手冊",
+   "label": "第 12 章",
+   "quote": "Begin then from little things. Is the oil spilled? Is a little wine stolen? Say on the occasion, at such price is sold freedom from perturbation; at such price is sold tranquillity, but nothing is got for nothing",
+   "text": "Begin then from little things. Is the oil spilled? Is a little wine stolen? Say on the occasion, at such price is sold freedom from perturbation; at such price is sold tranquillity, but nothing is got for nothing . And when you call your slave, consider that it is possible that he does not hear; and if he does hear, that he will do nothing which you wish. But matters are not so well with him, but altogether well with you, that it should be in his power for you to be not disturbed.",
+   "gist": "從小事開始練。油灑了、東西被偷了，就對自己說：這是買平靜要付的價錢，沒有東西是白來的。",
+   "asks": [
+    "為了一點小事就生氣",
+    "東西弄丟了很懊惱",
+    "被騙了一點錢，一直放不下",
+    "小孩打翻東西我就爆炸",
+    "我想練習不生氣，從哪裡開始？"
+   ]
+  },
+  {
+   "id": "epictetus-h13",
+   "work": "手冊",
+   "label": "第 13 章",
+   "quote": "If you would improve, submit to be considered without sense and foolish with respect to externals.",
+   "text": "If you would improve, submit to be considered without sense and foolish with respect to externals. Wish to be considered to know nothing: and if you shall seem to some to be a person of importance, distrust yourself. For you should know that it is not easy both to keep your will in a condition conformable to nature and (to secure) external things: but if a man is careful about the one, it is an absolute necessity that he will neglect the other.",
+   "gist": "想要進步，就得願意在外在的事上被當成傻或不懂。",
+   "asks": [
+    "我怕問問題被笑",
+    "新工作什麼都不會，怕丟臉",
+    "轉行從頭學，別人覺得我很傻",
+    "學新東西怕被看不起",
+    "我不敢承認自己不懂"
+   ]
+  },
+  {
+   "id": "epictetus-h14",
+   "work": "手冊",
+   "label": "第 14 章",
+   "quote": "Whoever then wishes to be free, let him neither wish for anything nor avoid anything which depends on others",
+   "text": "Practise then this which you are able to do. He is the master of every man who has the power over the things, which another person wishes or does not wish, the power to confer them on him or to take them away. Whoever then wishes to be free, let him neither wish for anything nor avoid anything which depends on others : if he does not observe this rule, he must be a slave.",
+   "gist": "想要自由的人，就別把想要和害怕的東西押在別人手上，否則誰握有那些東西，誰就是你的主人。",
+   "asks": [
+    "我一直看主管臉色",
+    "我的快樂都靠他給",
+    "太在意他愛不愛我",
+    "為了升遷什麼都忍，覺得很不自由",
+    "我離不開他，很依賴",
+    "老公外遇，我離不開他",
+    "女友提分手，我求他留下"
+   ]
+  },
+  {
+   "id": "epictetus-h15",
+   "work": "手冊",
+   "label": "第 15 章",
+   "quote": "Remember that in life you ought to behave as at a banquet. Suppose that something is carried round and is opposite to you. Stretch out your hand and take a portion with decency. Suppose that it passes by you. Do not detain it. Suppose that it is not yet come to you. Do not send your desire forward to it, but wait till it is opposite to you.",
+   "text": "Remember that in life you ought to behave as at a banquet. Suppose that something is carried round and is opposite to you. Stretch out your hand and take a portion with decency. Suppose that it passes by you. Do not detain it. Suppose that it is not yet come to you. Do not send your desire forward to it, but wait till it is opposite to you. Do so with respect to children, so with respect to a wife, so with respect to magisterial offices, so with respect to wealth, and you will be some time a worthy partner of the banquets of the gods. But if you take none of the things which are set before you, and even despise them, then you will be not only a fellow banqueter with the gods, but also a partner with them in power.",
+   "gist": "人生像赴宴。菜傳到面前就有禮地取一份，傳過去了不要拉住，還沒到就不要急著伸手。",
+   "asks": [
+    "還沒結婚很焦慮",
+    "別人都有孩子了，我還沒有",
+    "錯過了那個機會很後悔",
+    "什麼時候才輪到我？",
+    "我很急著成功",
+    "等結果等得好煩",
+    "等不到好消息"
+   ]
+  },
+  {
+   "id": "epictetus-h17",
+   "work": "手冊",
+   "label": "第 17 章",
+   "quote": "For this is your duty, to act well the part that is given to you; but to select the part, belongs to another.",
+   "text": "Remember that thou art an actor in a play, of such a kind as the teacher (author) may choose; if short, of a short one; if long, of a long one: if he wishes you to act the part of a poor man, see that you act the part naturally; if the part of a lame man, of a magistrate, of a private person, (do the same). For this is your duty, to act well the part that is given to you; but to select the part, belongs to another.",
+   "gist": "人像戲裡的演員。角色不由你選，把分到的角色演好才是你的事。",
+   "asks": [
+    "為什麼我出生在這樣的家庭？",
+    "人生很不公平",
+    "我不想當照顧爸媽的那一個",
+    "這個職位不是我想要的",
+    "我抱怨自己的命不好"
+   ]
+  },
+  {
+   "id": "epictetus-h19",
+   "work": "手冊",
+   "label": "第 19 章",
+   "quote": "Take care then when you observe a man honoured before others or possessed of great power or highly esteemed for any reason, not to suppose him happy, and be not carried away by the appearance.",
+   "text": "You can be invincible, if you enter into no contest in which it is not in your power to conquer. Take care then when you observe a man honoured before others or possessed of great power or highly esteemed for any reason, not to suppose him happy, and be not carried away by the appearance. For if the nature of the good is in our power, neither envy nor jealousy will have a place in us. But you yourself will not wish to be a general or senator (πρύτανις) or consul, but a free man: and there is only one way to this, to despise (care not for) the things which are not in our power.",
+   "gist": "看到別人受人敬重、有權有勢，不要馬上以為他就幸福，也不要被表面帶走。",
+   "asks": [
+    "看到朋友混得很好，我很嫉妒",
+    "同學都買房了，我很羨慕",
+    "滑社群看別人過得好就難過",
+    "別人比我成功，我很不甘心",
+    "有錢人是不是比較快樂？"
+   ]
+  },
+  {
+   "id": "epictetus-h20",
+   "work": "手冊",
+   "label": "第 20 章",
+   "quote": "When then a man irritates you, you must know that it is your own opinion which has irritated you. Therefore especially try not to be carried away by the appearance. For if you once gain time and delay, you will more easily master yourself.",
+   "text": "Remember that it is not he who reviles you or strikes you, who insults you, but it is your opinion about these things as being insulting. When then a man irritates you, you must know that it is your own opinion which has irritated you. Therefore especially try not to be carried away by the appearance. For if you once gain time and delay, you will more easily master yourself.",
+   "gist": "被人激怒時，要知道是自己的看法激怒了自己。只要先爭取一點時間、拖一下，就比較容易管住自己。",
+   "asks": [
+    "他激怒我，我想馬上回嗆",
+    "我一生氣就講出後悔的話",
+    "吵架時怎麼冷靜？",
+    "被挑釁了忍不住",
+    "想傳訊息罵他"
+   ]
+  },
+  {
+   "id": "epictetus-h24",
+   "work": "手冊",
+   "label": "第 24 章",
+   "quote": "And how will you be nobody nowhere, when you ought to be somebody in those things only which are in your power, in which indeed it is permitted to you to be a man of the greatest worth?",
+   "text": "By no means. How then can this be want of honor (dishonor)? And how will you be nobody nowhere, when you ought to be somebody in those things only which are in your power, in which indeed it is permitted to you to be a man of the greatest worth? But your friends will be without assistance! What do you mean by being without assistance?",
+   "gist": "不必怕自己一輩子默默無聞。在自己作得了主的事上，你可以是很有分量的人。",
+   "asks": [
+    "我覺得自己是個沒用的人",
+    "我怕一輩子平凡",
+    "沒有成就，覺得自己什麼都不是",
+    "我好像對社會沒有貢獻",
+    "沒人看重我",
+    "媽媽嫌我沒出息",
+    "活得沒有意義"
+   ]
+  },
+  {
+   "id": "epictetus-h25",
+   "work": "手冊",
+   "label": "第 25 章",
+   "quote": "If then a man gives up the obolus, and receives the lettuces, and if you do not give up the obolus and do not obtain the lettuces, do not suppose that you receive less than he who has got the lettuces; for as he has the lettuces, so you have the obolus which you did not give.",
+   "text": "Well, what is the price of lettuces? An obolus perhaps. If then a man gives up the obolus, and receives the lettuces, and if you do not give up the obolus and do not obtain the lettuces, do not suppose that you receive less than he who has got the lettuces; for as he has the lettuces, so you have the obolus which you did not give. In the same way then in the other matter also you have not been invited to a man’s feast, for you did not give to the host the price at which the supper is sold; but he sells it for praise (flattery), he sells it for personal attention. Give then the price, if it is for your interest, for which it is sold.",
+   "gist": "別人付了代價才得到那樣東西。你沒付，也就還留著沒付出去的那份，不算吃虧。",
+   "asks": [
+    "同事拍馬屁升官，我沒有",
+    "沒被邀請，覺得被排擠",
+    "我不想應酬，卻羨慕別人的人脈",
+    "他加班換到升遷，我覺得不公平",
+    "主管偏心別人",
+    "同事搶我功勞",
+    "朋友借錢不還"
+   ]
+  },
+  {
+   "id": "epictetus-h28",
+   "work": "手冊",
+   "label": "第 28 章",
+   "quote": "If any person was intending to put your body in the power of any man whom you fell in with on the way, you would be vexed: but that you put your understanding in the power of any man whom you meet, so that if he should revile you, it is disturbed and troubled, are you not ashamed at this?",
+   "text": "If any person was intending to put your body in the power of any man whom you fell in with on the way, you would be vexed: but that you put your understanding in the power of any man whom you meet, so that if he should revile you, it is disturbed and troubled, are you not ashamed at this?",
+   "gist": "你不會讓路人隨便支配你的身體，卻讓每個遇到的人用一句話攪亂你的心。",
+   "asks": [
+    "別人一句批評我就難過好幾天",
+    "網友的留言讓我很受傷",
+    "陌生人的態度影響我一整天",
+    "為什麼我那麼容易被別人影響？",
+    "我很玻璃心"
+   ]
+  },
+  {
+   "id": "epictetus-h29",
+   "work": "手冊",
+   "label": "第 29 章",
+   "quote": "In every act observe the things which come first, and those which follow it; and so proceed to the act. If you do not, at first you will approach it with alacrity, without having thought of the things which will follow; but afterwards, when certain base (ugly) things have shown themselves, you will be ashamed.",
+   "text": "In every act observe the things which come first, and those which follow it; and so proceed to the act. If you do not, at first you will approach it with alacrity, without having thought of the things which will follow; but afterwards, when certain base (ugly) things have shown themselves, you will be ashamed. A man wishes to conquer at the Olympic games. I also wish indeed, for it is a fine thing.",
+   "gist": "動手以前，先看清楚前面要付出什麼、後面會跟著什麼，再決定要不要做，不然熱度過了就會難堪地放棄。",
+   "asks": [
+    "我想創業，該不該做？",
+    "我總是三分鐘熱度",
+    "要不要離職去念研究所？",
+    "我想轉行但不確定",
+    "一時衝動想辭職",
+    "辭職前要想什麼？"
+   ]
+  },
+  {
+   "id": "epictetus-h30",
+   "work": "手冊",
+   "label": "第 30 章",
+   "quote": "Does a brother wrong you? Maintain then your own position towards him, and do not examine what he is doing, but what you must do that your will shall be conformable to nature.",
+   "text": "Were you then by nature made akin to a good father? No; but to a father. Does a brother wrong you? Maintain then your own position towards him, and do not examine what he is doing, but what you must do that your will shall be conformable to nature. For another will not damage you, unless you choose: but you will be damaged then when you shall think that you are damaged. In this way then you will discover your duty from the relation of a neighbour, from that of a citizen, from that of a general, if you are accustomed to contemplate the relations.",
+   "gist": "兄弟對你不公，先守住你自己這邊的位置。不要盯著他在做什麼，要看你該怎麼做。",
+   "asks": [
+    "兄弟姊妹分家產不公平",
+    "手足不照顧爸媽，只有我在做",
+    "家人對我不好，我該怎麼對他？",
+    "跟姊姊吵架很久沒聯絡",
+    "他先對不起我，我還要對他好嗎？",
+    "媽媽一直嫌我沒出息",
+    "爸媽偏心"
+   ]
+  },
+  {
+   "id": "epictetus-h33",
+   "work": "手冊",
+   "label": "第 33 章",
+   "quote": "If a man has reported to you, that a certain person speaks ill of you, do not make any defence (answer) to what has been told you: but reply, The man did not know the rest of my faults, for he would not have mentioned these only.",
+   "text": "If a man has reported to you, that a certain person speaks ill of you, do not make any defence (answer) to what has been told you: but reply, The man did not know the rest of my faults, for he would not have mentioned these only.",
+   "gist": "有人說你壞話，不必辯解，只要說：他還不知道我其他的缺點，不然不會只講這些。",
+   "asks": [
+    "同事在背後說我壞話",
+    "聽說有人在傳我的八卦",
+    "被人誤會要不要解釋？",
+    "有人在群組裡酸我",
+    "別人中傷我怎麼辦？",
+    "同事搶功又講我壞話"
+   ]
+  },
+  {
+   "id": "epictetus-h34",
+   "work": "手冊",
+   "label": "第 34 章",
+   "quote": "If you have received the impression (φαντασίαν) of any pleasure, guard yourself against being carried away by it; but let the thing wait for you, and allow yourself a certain delay on your own part. Then think of both times, of the time when you will enjoy the pleasure, and of the time after the enjoyment of the pleasure when you will repent and will reproach yourself.",
+   "text": "If you have received the impression (φαντασίαν) of any pleasure, guard yourself against being carried away by it; but let the thing wait for you, and allow yourself a certain delay on your own part. Then think of both times, of the time when you will enjoy the pleasure, and of the time after the enjoyment of the pleasure when you will repent and will reproach yourself. And set against these things how you will rejoice if you have abstained from the pleasure, and how you will commend yourself. But if it seem to you seasonable to undertake (do) the thing, take care that the charm of it, and the pleasure, and the attraction of it shall not conquer you: but set on the other side the consideration how much better it is to be conscious that you have gained this victory.",
+   "gist": "誘惑來的時候先讓它等一等，再想想兩個時刻：享受的那一刻，和事後懊悔責怪自己的那一刻。",
+   "asks": [
+    "我忍不住一直滑手機",
+    "又熬夜了，停不下來",
+    "控制不了想買東西",
+    "減肥時忍不住吃宵夜",
+    "戒不掉遊戲",
+    "明知道不好還是想做",
+    "存不到錢，一直亂花"
+   ]
+  },
+  {
+   "id": "epictetus-h35",
+   "work": "手冊",
+   "label": "第 35 章",
+   "quote": "When you have decided that a thing ought to be done and are doing it, never avoid being seen doing it, though the many shall form an unfavourable opinion about it. For if it is not right to do it, avoid doing the thing; but if it is right, why are you afraid of those who shall find fault wrongly?",
+   "text": "When you have decided that a thing ought to be done and are doing it, never avoid being seen doing it, though the many shall form an unfavourable opinion about it. For if it is not right to do it, avoid doing the thing; but if it is right, why are you afraid of those who shall find fault wrongly?",
+   "gist": "決定這件事該做而且正在做，就別怕被人看見。不對就別做，若是對的，何必怕那些錯怪你的人？",
+   "asks": [
+    "我想做的事大家都反對",
+    "家人不支持我的選擇",
+    "怕別人怎麼看我",
+    "我不敢跟別人說我的決定",
+    "做對的事卻被批評"
+   ]
+  },
+  {
+   "id": "epictetus-h37",
+   "work": "手冊",
+   "label": "第 37 章",
+   "quote": "If you have assumed a character above your strength, you have both acted in this matter in an unbecoming way, and you have neglected that which you might have fulfilled.",
+   "text": "If you have assumed a character above your strength, you have both acted in this matter in an unbecoming way, and you have neglected that which you might have fulfilled.",
+   "gist": "硬扛超過自己力量的角色，不但做不好，也耽誤了本來做得好的那一份。",
+   "asks": [
+    "我答應太多事，快撐不住了",
+    "我不敢拒絕別人",
+    "主管一直塞工作給我",
+    "什麼都想做好，結果都做不好",
+    "我硬撐著當大家的依靠",
+    "工作量太大，壓力好大",
+    "每天加班，好累"
+   ]
+  },
+  {
+   "id": "epictetus-h42",
+   "work": "手冊",
+   "label": "第 42 章",
+   "quote": "When any person treats you ill or speaks ill of you, remember that he does this or says this because he thinks that it is his duty. It is not possible then for him to follow that which seems right to you, but that which seems right to himself.",
+   "text": "When any person treats you ill or speaks ill of you, remember that he does this or says this because he thinks that it is his duty. It is not possible then for him to follow that which seems right to you, but that which seems right to himself. Accordingly if he is wrong in his opinion, he is the person who is hurt, for he is the person who has been deceived; for if a man shall suppose the true conjunction to be false, it is not the conjunction which is hindered, but the man who has been deceived about it. If you proceed then from these opinions, you will be mild in temper to him who reviles you: for say on each occasion, It seemed so to him.",
+   "gist": "別人對你不好，是因為他覺得自己這樣做沒錯。他只能照他以為對的去做，不會照你以為對的去做。",
+   "asks": [
+    "他為什麼要這樣對我？",
+    "我不懂他怎麼能那麼過分",
+    "對方完全不覺得自己有錯",
+    "跟觀念不同的爸媽溝通",
+    "婆婆說話很傷人",
+    "媽媽老是嫌我",
+    "老公外遇卻說是我的問題"
+   ]
+  },
+  {
+   "id": "epictetus-h43",
+   "work": "手冊",
+   "label": "第 43 章",
+   "quote": "Everything has two handles, the one by which it may be borne, the other by which it may not. If your brother acts unjustly, do not lay hold of the act by that handle wherein he acts unjustly, for this is the handle which cannot be borne: but lay hold of the other, that he is your brother, that he was nurtured with you, and you will lay hold of the thing by that handle by which it can be borne.",
+   "text": "Everything has two handles, the one by which it may be borne, the other by which it may not. If your brother acts unjustly, do not lay hold of the act by that handle wherein he acts unjustly, for this is the handle which cannot be borne: but lay hold of the other, that he is your brother, that he was nurtured with you, and you will lay hold of the thing by that handle by which it can be borne.",
+   "gist": "每件事都有兩個把手，一個提得起來，一個提不起來。兄弟做錯事，別抓住他的錯那一邊，抓住他是你兄弟那一邊。",
+   "asks": [
+    "跟好朋友鬧翻了",
+    "我跟弟弟吵架，要不要和好？",
+    "另一半犯了錯，我還想跟他走下去",
+    "家人關係很僵，怎麼開始？",
+    "我只看得到他的缺點"
+   ]
+  },
+  {
+   "id": "epictetus-h44",
+   "work": "手冊",
+   "label": "第 44 章",
+   "quote": "These reasonings do not cohere: I am richer than you, therefore I am better than you; I am more eloquent than you, therefore I am better than you. On the contrary these rather cohere, I am richer than you, therefore my possessions are greater than yours: I am more eloquent than you, therefore my speech is superior to yours. But you are neither possession nor speech.",
+   "text": "These reasonings do not cohere: I am richer than you, therefore I am better than you; I am more eloquent than you, therefore I am better than you. On the contrary these rather cohere, I am richer than you, therefore my possessions are greater than yours: I am more eloquent than you, therefore my speech is superior to yours. But you are neither possession nor speech.",
+   "gist": "我比你有錢，所以我比你好，這個推論不成立。那只表示我的財產比較多，而人既不是財產，也不是口才。",
+   "asks": [
+    "薪水比同學低，覺得自己比較差",
+    "學歷不好很自卑",
+    "他看不起我，因為他有錢",
+    "我用收入衡量自己",
+    "口才不好覺得比不上別人"
+   ]
+  },
+  {
+   "id": "epictetus-h46",
+   "work": "手冊",
+   "label": "第 46 章",
+   "quote": "For even sheep do not vomit up their grass and show to the shepherds how much they have eaten; but when they have internally digested the pasture, they produce externally wool and milk.",
+   "text": "Accordingly if any conversation should arise among uninstructed persons about any theorem, generally be silent; for there is great danger that you will immediately vomit up what you have not digested. And when a man shall say to you, that you know nothing, and you are not vexed, then be sure that you have begun the work (of philosophy). For even sheep do not vomit up their grass and show to the shepherds how much they have eaten; but when they have internally digested the pasture, they produce externally wool and milk. Do you also show not your theorems to the uninstructed, but show the acts which come from their digestion.",
+   "gist": "羊不會吐出草來證明自己吃了多少，牠把草消化了，長出羊毛和奶。學到的道理也要用做的給人看。",
+   "asks": [
+    "道理我都懂，就是做不到",
+    "讀了很多書還是沒變",
+    "我很愛跟別人講道理",
+    "看了很多心靈書籍卻沒用",
+    "怎麼把學到的用出來？"
+   ]
+  },
+  {
+   "id": "epictetus-h50",
+   "work": "手冊",
+   "label": "第 50 章",
+   "quote": "And whatever any man shall say about you, do not attend to it: for this is no affair of yours.",
+   "text": "Whatever things (rules) are proposed to you [for the conduct of life] abide by them, as if they were laws, as if you would be guilty of impiety if you transgressed any of them. And whatever any man shall say about you, do not attend to it: for this is no affair of yours.",
+   "gist": "定下的原則就守住，別人怎麼說你，不必理會，那不歸你管。",
+   "asks": [
+    "別人說我變了",
+    "朋友笑我太認真",
+    "我戒酒被朋友虧",
+    "想堅持原則卻被說難搞",
+    "一直在意別人的評價"
+   ]
+  },
+  {
+   "id": "epictetus-h51",
+   "work": "手冊",
+   "label": "第 51 章",
+   "quote": "How long will you then still defer thinking yourself worthy of the best things, and in no matter transgressing the distinctive reason?",
+   "text": "How long will you then still defer thinking yourself worthy of the best things, and in no matter transgressing the distinctive reason? Have you accepted the theorems (rules), which it was your duty to agree to, and have you agreed to them? what teacher then do you still expect that you defer to him the correction of yourself?",
+   "gist": "你還要拖多久，才肯認為自己配得上最好的東西？你已經是大人了，就從現在開始，別再一天推過一天。",
+   "asks": [
+    "我一直拖延",
+    "總是想明天再開始",
+    "等準備好了再說",
+    "我覺得自己不配",
+    "年紀不小了還沒開始",
+    "一直沒有行動"
+   ]
+  },
+  {
+   "id": "epictetus-1-2-10",
+   "work": "語錄",
+   "label": "第 1 卷第 2 章",
+   "quote": "Only consider at what price you sell your own will: if for no other reason, at least for this, that you sell it not for a small sum.",
+   "text": "Only consider at what price you sell your own will: if for no other reason, at least for this, that you sell it not for a small sum.",
+   "gist": "想想你用什麼價錢賣掉自己的意志，至少別賤賣。",
+   "asks": [
+    "公司要我做違背良心的事",
+    "為了錢做自己不認同的工作",
+    "要不要為了客戶說謊？",
+    "我為了合群一直委屈自己",
+    "底線一直退讓",
+    "老闆要我造假"
+   ]
+  },
+  {
+   "id": "epictetus-1-2-10b",
+   "work": "語錄",
+   "label": "第 1 卷第 2 章",
+   "quote": "nor, in a word, do we neglect looking after anything because we despair of reaching the highest degree.",
+   "text": "What then, since I am naturally dull, shall I, for this reason, take no pains? I hope not. nor, in a word, do we neglect looking after anything because we despair of reaching the highest degree.",
+   "gist": "不會因為到不了頂尖，就放棄照顧自己的身體或財產。做不到第一，仍然值得下功夫。",
+   "asks": [
+    "反正我不會是最厲害的，還要努力嗎？",
+    "我沒有天分，要放棄嗎？",
+    "比不上高手，很想放棄",
+    "起步太晚，來得及嗎？",
+    "做不到完美就不想做"
+   ]
+  },
+  {
+   "id": "epictetus-1-11-3",
+   "work": "語錄",
+   "label": "第 1 卷第 11 章",
+   "quote": "to leave your sick child and to go away is not reasonable",
+   "text": "“Whatever then we shall discover to be at the same time affectionate and also consistent with reason, this we confidently declare to be right and good.” “Agreed.” to leave your sick child and to go away is not reasonable , and I suppose that you will not say that it is; but it remains for us to inquire if it is consistent with affection.” “Yes, let us consider.”",
+   "gist": "有位父親說太愛女兒，女兒病重時受不了，就離開了家。愛比克泰德帶他看清楚：真的愛她，就會留下來陪。",
+   "asks": [
+    "家人生病，我不敢面對",
+    "照顧生病的爸媽好累，想逃",
+    "去醫院看他我會崩潰",
+    "孩子生病我很慌",
+    "不知道怎麼陪生病的人"
+   ]
+  },
+  {
+   "id": "epictetus-1-15-4",
+   "work": "語錄",
+   "label": "第 1 卷第 15 章",
+   "quote": "Nothing great, said Epictetus, is produced suddenly, since not even the grape or the fig is. If you say to me now that you want a fig, I will answer to you that it requires time: let it flower first, then put forth fruit, and then ripen.",
+   "text": "When the man, who was consulting him, said, “I seek to know this: How, even if my brother is not reconciled to me, shall I maintain myself in a state conformable to nature?” Nothing great, said Epictetus, is produced suddenly, since not even the grape or the fig is. If you say to me now that you want a fig, I will answer to you that it requires time: let it flower first, then put forth fruit, and then ripen. Is then the fruit of a fig-tree not perfected suddenly and in one hour, and would you possess the fruit of a man’s mind in so short a time and so easily? Do not expect it, even if I tell you.",
+   "gist": "大事都不是一下子長成的，葡萄和無花果也不是。想要無花果，就得等它開花、結果、成熟。",
+   "asks": [
+    "努力很久都沒有進步",
+    "為什麼還看不到成果？",
+    "我想快點成功",
+    "練習好久還是很爛",
+    "改變好慢，很灰心",
+    "跟家人和解要多久？"
+   ]
+  },
+  {
+   "id": "epictetus-1-18-2",
+   "work": "語錄",
+   "label": "第 1 卷第 18 章",
+   "quote": "Ought we then to be angry with them, or to pity them? But show them their error, and you will see how they desist from their errors.",
+   "text": "What do you mean by thieves and robbers? They are mistaken about good and evil. Ought we then to be angry with them, or to pity them? But show them their error, and you will see how they desist from their errors. If they do not see their errors, they have nothing superior to their present opinion.",
+   "gist": "做錯事的人是弄錯了什麼是好、什麼是壞。與其生氣，不如讓他看見錯在哪裡。",
+   "asks": [
+    "部屬一直犯同樣的錯",
+    "孩子說謊，我很生氣",
+    "看到有人插隊很火大",
+    "怎麼糾正別人又不發脾氣？",
+    "對社會上的壞人很憤怒"
+   ]
+  },
+  {
+   "id": "epictetus-1-18-4",
+   "work": "語錄",
+   "label": "第 1 卷第 18 章",
+   "quote": "And I do not say that you are not allowed to groan, but do not groan inwardly",
+   "text": "I have pain in the ear. Do not say, alas! And I do not say that you are not allowed to groan, but do not groan inwardly ; and if your slave is slow in bringing a bandage, do not cry out and torment yourself, and say, “Everybody hates me”: for who would not hate such a man? For the future, relying on these opinions, walk about upright, free; not trusting to the size of your body, as an athlete, for a man ought not to be invincible in the way that an ass is.",
+   "gist": "痛的時候可以喊出聲，不必假裝沒事，只是別讓心裡也跟著垮掉，更別說成大家都討厭我。",
+   "asks": [
+    "我可以哭嗎？",
+    "斯多葛是不是要壓抑情緒？",
+    "難過也要裝沒事嗎？",
+    "身體很痛，心情也很差",
+    "我覺得全世界都討厭我"
+   ]
+  },
+  {
+   "id": "epictetus-1-24-2",
+   "work": "語錄",
+   "label": "第 1 卷第 24 章",
+   "quote": "It is circumstances (difficulties) which show what men are. Therefore when a difficulty falls upon you, remember that God, like a trainer of wrestlers, has matched you with a rough young man.",
+   "text": "It is circumstances (difficulties) which show what men are. Therefore when a difficulty falls upon you, remember that God, like a trainer of wrestlers, has matched you with a rough young man. “For what purpose?” you may say.",
+   "gist": "困難會顯出一個人是什麼樣子。它像摔角教練派來的強壯對手，讓你練出本事。",
+   "asks": [
+    "最近什麼都不順",
+    "為什麼倒楣的都是我？",
+    "遇到人生低潮",
+    "這個難關我過不去",
+    "壓力好大，好想放棄",
+    "生活壓力好大"
+   ]
+  },
+  {
+   "id": "epictetus-1-25-6",
+   "work": "語錄",
+   "label": "第 1 卷第 25 章",
+   "quote": "For remember this general truth, that it is we who squeeze ourselves, who put ourselves in straits; that is, our opinions squeeze us and put us in straits.",
+   "text": "Why do you give yourself trouble? Or wait a little, and when the spectacle is over, seat yourself in the place reserved for the Senators and sun yourself. For remember this general truth, that it is we who squeeze ourselves, who put ourselves in straits; that is, our opinions squeeze us and put us in straits. For what is it to be reviled? Stand by a stone and revile it; and what will you gain?",
+   "gist": "是我們自己把自己擠進窄路的，把人逼緊的往往是自己的看法。",
+   "asks": [
+    "我給自己太大壓力",
+    "我覺得自己一定要成功",
+    "我對自己要求很高，喘不過氣",
+    "覺得沒有路可走",
+    "我被自己困住了",
+    "怎麼面對壓力？"
+   ]
+  },
+  {
+   "id": "epictetus-2-5-2",
+   "work": "語錄",
+   "label": "第 2 卷第 5 章",
+   "quote": "If he imitates those who play at dice. The counters are indifferent; the dice are indifferent. How do I know what the cast will be? But to use carefully and dexterously the cast of the dice, this is my business.",
+   "text": "Things themselves (materials) are indifferent; but the use of them is not indifferent. How then shall a man preserve firmness and tranquillity, and at the same time be careful and neither rash nor negligent? If he imitates those who play at dice. The counters are indifferent; the dice are indifferent. How do I know what the cast will be? But to use carefully and dexterously the cast of the dice, this is my business. Thus then in life also the chief business is this: distinguish and separate things, and say, “Externals are not in my power: will is in my power. Where shall I seek the good and the bad?",
+   "gist": "擲出什麼點數不歸你管，把擲出來的點數用得仔細、用得巧，才是你的事。",
+   "asks": [
+    "運氣很差，怎麼辦？",
+    "抽到爛牌的人生",
+    "資源比別人少",
+    "既然結果不能控制，還要努力嗎？",
+    "事情已經這樣了，接下來呢？"
+   ]
+  },
+  {
+   "id": "epictetus-2-5-3",
+   "work": "語錄",
+   "label": "第 2 卷第 5 章",
+   "quote": "I can choose the master of the ship, the sailors, the day, the opportunity. Then comes a storm. What more have I to care for? for my part is done. The business belongs to another, the master.",
+   "text": "But we should act as we do in the case of a voyage. What can I do? I can choose the master of the ship, the sailors, the day, the opportunity. Then comes a storm. What more have I to care for? for my part is done. The business belongs to another, the master. ⁠—But the ship is sinking⁠—what then have I to do? I do the only thing that I can, not to be drowned full of fear, nor screaming nor blaming God, but knowing that what has been produced must also perish: for I am not an immortal being, but a man, a part of the whole, as an hour is a part of the day; I must be present like the hour, and past like the hour.",
+   "gist": "像坐船一樣，選船長、選水手、選日子是我能做的。做完這些，風暴來了就不是我的份內事。",
+   "asks": [
+    "該做的都做了，還是很擔心",
+    "考完試一直擔心結果",
+    "面試完在等通知",
+    "投資了之後每天緊張",
+    "孩子長大離家，我一直擔心",
+    "體檢報告還沒出來，很擔心",
+    "睡不著，一直擔心明天"
+   ]
+  },
+  {
+   "id": "epictetus-2-13-2",
+   "work": "語錄",
+   "label": "第 2 卷第 13 章",
+   "quote": "When I see a man anxious, I say: What does this man want? If he did not want something which is not in his power, how could he be anxious? For this reason a lute player when he is singing by himself has no anxiety, but when he enters the theatre, he is anxious even if he has a good voice and plays well on the lute; for he not only wishes to sing well, but also to obtain applause: but this is not in his power.",
+   "text": "When I see a man anxious, I say: What does this man want? If he did not want something which is not in his power, how could he be anxious? For this reason a lute player when he is singing by himself has no anxiety, but when he enters the theatre, he is anxious even if he has a good voice and plays well on the lute; for he not only wishes to sing well, but also to obtain applause: but this is not in his power.",
+   "gist": "焦慮的人，是想要一件不在自己手裡的東西。琴師獨自彈唱時不緊張，上了台卻緊張，因為他還想要掌聲。",
+   "asks": [
+    "上台報告很緊張",
+    "面試好緊張",
+    "怕表現不好被評價",
+    "社交場合很焦慮",
+    "我好焦慮，不知道為什麼",
+    "要見重要的人很怕",
+    "提加薪怕被拒絕",
+    "告白怕被拒絕",
+    "要跟老闆談薪水很緊張"
+   ]
+  },
+  {
+   "id": "epictetus-2-18-2",
+   "work": "語錄",
+   "label": "第 2 卷第 18 章",
+   "quote": "Every habit and faculty is maintained and increased by the corresponding actions: the habit of walking by walking, the habit of running by running. If you would be a good reader, read; if a writer, write.",
+   "text": "Every habit and faculty is maintained and increased by the corresponding actions: the habit of walking by walking, the habit of running by running. If you would be a good reader, read; if a writer, write. But when you shall not have read for thirty days in succession, but have done something else, you will know the consequence. In the same way, if you shall have lain down ten days, get up and attempt to make a long walk, and you will see how your legs are weakened.",
+   "gist": "每個習慣都靠做它而維持、變強。想會走就走，想會讀就讀，想會寫就寫。",
+   "asks": [
+    "怎麼養成好習慣？",
+    "想運動卻一直沒開始",
+    "想寫作但總是沒寫",
+    "怎麼變得有自信？",
+    "怎麼改掉壞習慣？",
+    "下班只想躺著，什麼都不想做"
+   ]
+  },
+  {
+   "id": "epictetus-2-18-4",
+   "work": "語錄",
+   "label": "第 2 卷第 18 章",
+   "quote": "If then you wish not to be of an angry temper, do not feed the habit: throw nothing on it which will increase it: at first keep quiet, and count the days on which you have not been angry. I used to be in passion every day; now every second day; then every third, then every fourth.",
+   "text": "Something of the kind happens also in diseases of the soul. Certain traces and blisters are left in it, and unless a man shall completely efface them, when he is again lashed on the same places, the lash will produce not blisters (weals) but sores. If then you wish not to be of an angry temper, do not feed the habit: throw nothing on it which will increase it: at first keep quiet, and count the days on which you have not been angry. I used to be in passion every day; now every second day; then every third, then every fourth. But if you have intermitted thirty days, make a sacrifice to God.",
+   "gist": "不想當易怒的人，就別餵養這個習慣。先安靜下來，數一數有幾天沒生氣：從前天天氣，後來隔一天，再來隔兩天。",
+   "asks": [
+    "我脾氣很差，怎麼改？",
+    "我常對家人發脾氣",
+    "怎麼戒掉生氣的習慣？",
+    "我想改掉一直抱怨",
+    "對孩子大吼很後悔",
+    "又罵小孩了",
+    "發脾氣之後很後悔"
+   ]
+  },
+  {
+   "id": "epictetus-2-18-5",
+   "work": "語錄",
+   "label": "第 2 卷第 18 章",
+   "quote": "be not hurried away by the rapidity of the appearance, but say, “Appearances, wait for me a little: let me see who you are, and what you are about: let me put you to the test.”",
+   "text": "By placing these objects on the other side you will conquer the appearance: you will not be drawn away by it. be not hurried away by the rapidity of the appearance, but say, “Appearances, wait for me a little: let me see who you are, and what you are about: let me put you to the test.” And then do not allow the appearance to lead you on and draw lively pictures of the things which will follow; for if you do, it will carry you off wherever it pleases. But rather bring in to oppose it some other beautiful and noble appearance and cast out this base appearance.",
+   "gist": "衝動來得很快，先對它說：等我一下，讓我看看你是誰、要做什麼，讓我試試你。",
+   "asks": [
+    "衝動購物怎麼辦？",
+    "我很容易衝動做決定",
+    "想傳訊息給前任",
+    "情緒一來就失去理智",
+    "一氣之下想辭職"
+   ]
+  },
+  {
+   "id": "epictetus-2-22-10",
+   "work": "語錄",
+   "label": "第 2 卷第 22 章",
+   "quote": "But he will bear with the man who is unlike himself, he will be kind to him, gentle, ready to pardon on account of his ignorance, on account of his being mistaken in things of the greatest importance",
+   "text": "And thus first of all he will not reproach himself, he will not be at variance with himself, he will not change his mind, he will not torture himself. In the next place, to another also, who is like himself, he will be altogether and completely a friend. But he will bear with the man who is unlike himself, he will be kind to him, gentle, ready to pardon on account of his ignorance, on account of his being mistaken in things of the greatest importance ; but he will be harsh to no man, being well convinced of Plato’s doctrine that every mind is deprived of truth unwillingly. If you cannot do this, yet you can do in all other respects as friends do⁠—drink together, and lodge together, and sail together⁠—and you may be born of the same parents⁠—for snakes also are⁠—but neither will they be friends nor you, so long as you retain these bestial and cursed opinions.",
+   "gist": "對和自己不一樣的人，也耐心、溫和，願意原諒，因為他是在重要的事上弄錯了。",
+   "asks": [
+    "朋友跟我價值觀不同",
+    "要不要原諒背叛我的朋友？",
+    "跟朋友漸行漸遠",
+    "怎麼當一個好朋友？",
+    "政治立場不同吵架",
+    "朋友騙我"
+   ]
+  },
+  {
+   "id": "epictetus-3-10-5",
+   "work": "語錄",
+   "label": "第 3 卷第 10 章",
+   "quote": "“My brother ought not to have behaved thus to me.” No; but he will see to that: and, however he may behave, I will conduct myself towards him as I ought.",
+   "text": "where is there then still reason for anger, and of fear about what belongs to others, about things which are of no value? For we ought to have these two principles in readiness: that except the will nothing is good nor bad; and that we ought not to lead events, but to follow them. “My brother ought not to have behaved thus to me.” No; but he will see to that: and, however he may behave, I will conduct myself towards him as I ought. For this is my own business: that belongs to another; no man can prevent this, the other thing can be hindered.",
+   "gist": "他不該那樣對我。沒錯，那是他要負責的事。不管他怎麼做，我仍然照我該做的去對待他。",
+   "asks": [
+    "他憑什麼這樣對我？",
+    "對方不道歉，我放不下",
+    "要不要報復他？",
+    "分手後對方很過分",
+    "被朋友背叛，我該怎麼做？",
+    "老公外遇",
+    "朋友借錢不還",
+    "伴侶劈腿，我該怎麼對他？"
+   ]
+  },
+  {
+   "id": "epictetus-3-12-3",
+   "work": "語錄",
+   "label": "第 3 卷第 12 章",
+   "quote": "For this reason one man must practice himself more against one thing and another against another thing.",
+   "text": "For who is a practitioner in exercise? He who practices not using his desire, and applies his aversion only to things which are within the power of his will, and practices most in the things which are difficult to conquer. For this reason one man must practice himself more against one thing and another against another thing. What then is it to the purpose to set up a palm tree, or to carry about a tent of skins, or a mortar and pestle? Practice, man, if you are irritable, to endure if you are abused, not to be vexed if you are treated with dishonor.",
+   "gist": "每個人要練的東西不一樣。針對自己最難克服的那件事多練。",
+   "asks": [
+    "我該從哪裡開始改變自己？",
+    "我有很多缺點，要先改哪個？",
+    "怎麼練習斯多葛？",
+    "自律好難",
+    "別人的方法對我沒用"
+   ]
+  },
+  {
+   "id": "epictetus-3-13-2",
+   "work": "語錄",
+   "label": "第 3 卷第 13 章",
+   "quote": "For because a man is alone, he is not for that reason also solitary; just as though a man is among numbers, he is not therefore not solitary",
+   "text": "Solitude is a certain condition of a helpless man. For because a man is alone, he is not for that reason also solitary; just as though a man is among numbers, he is not therefore not solitary . When then we have lost either a brother, or a son, or a friend on whom we were accustomed to repose, we say that we are left solitary, though we are often in Rome, though such a crowd meet us, though so many live in the same place, and sometimes we have a great number of slaves. For the man who is solitary, as it is conceived, is considered to be a helpless person and exposed to those who wish to harm him.",
+   "gist": "一個人待著不等於孤獨，身在人群裡也可能孤獨。讓人不孤獨的，是可靠、願意幫忙的人。",
+   "asks": [
+    "在人群裡還是覺得孤單",
+    "朋友很多但沒有知心的",
+    "搬到新城市很寂寞",
+    "一個人過節很難過",
+    "沒有人懂我"
+   ]
+  },
+  {
+   "id": "epictetus-3-13-2b",
+   "work": "語錄",
+   "label": "第 3 卷第 13 章",
+   "quote": "so ought we also to be able to talk with ourselves, not to feel the want of others also, not to be unprovided with the means of passing our time; to observe the divine administration, and the relation of ourselves to everything else; to consider how we formerly were affected towards things that happen, and how at present",
+   "text": "For they do not understand how a man passes his life when he is alone, because they set out from a certain natural principle, from the natural desire of community and mutual love and from the pleasure of conversation among men. But nonetheless a man ought to be prepared in a manner for this also (being alone), to be able to be sufficient for himself and to be his own companion. so ought we also to be able to talk with ourselves, not to feel the want of others also, not to be unprovided with the means of passing our time; to observe the divine administration, and the relation of ourselves to everything else; to consider how we formerly were affected towards things that happen, and how at present ; what are still the things which give us pain; how these also can be cured and how removed; if any things require improvement, to improve them according to reason.",
+   "gist": "人也要能跟自己說話、作自己的伴，回頭看看從前怎麼看事情，現在又怎麼看。",
+   "asks": [
+    "不敢一個人獨處",
+    "分手後不習慣一個人",
+    "一個人的時候就很空虛",
+    "怎麼跟自己相處？",
+    "週末沒人約很失落",
+    "分手後一個人很難熬"
+   ]
+  },
+  {
+   "id": "epictetus-3-18-2",
+   "work": "語錄",
+   "label": "第 3 卷第 18 章",
+   "quote": "When anything shall be reported to you which is of a nature to disturb, have this principle in readiness: that the news is about nothing which is within the power of your will.",
+   "text": "When anything shall be reported to you which is of a nature to disturb, have this principle in readiness: that the news is about nothing which is within the power of your will. Can any man report to you that you have formed a bad opinion, or had a bad desire? By no means.",
+   "gist": "聽到令人不安的消息時，先記住：消息說的都是不歸你的意志管的事。",
+   "asks": [
+    "看新聞越看越焦慮",
+    "聽到公司要裁員的傳聞",
+    "收到壞消息很慌",
+    "世界局勢讓我害怕",
+    "聽說前任結婚了"
+   ]
+  },
+  {
+   "id": "epictetus-3-23-2",
+   "work": "語錄",
+   "label": "第 3 卷第 23 章",
+   "quote": "First say to yourself who you wish to be, then do accordingly what you are doing",
+   "text": "First say to yourself who you wish to be, then do accordingly what you are doing ; for in nearly all other things we see this to be so. Those who follow athletic exercises first determine what they wish to be, then they do accordingly what follows.",
+   "gist": "先對自己說你想成為怎樣的人，再照著去做該做的事。",
+   "asks": [
+    "不知道自己要什麼",
+    "人生沒有方向",
+    "該選哪個工作？",
+    "找不到人生目標",
+    "大學要選什麼科系？",
+    "我很迷惘",
+    "很空虛，不知道活著為了什麼",
+    "人生的意義是什麼？",
+    "該不該辭職？"
+   ]
+  },
+  {
+   "id": "epictetus-3-24-13",
+   "work": "語錄",
+   "label": "第 3 卷第 24 章",
+   "quote": "So if you wish for your son or friend when it is not allowed to you, you must know that you are wishing for a fig in winter.",
+   "text": "Do you also remind yourself in like manner, that he whom you love is mortal, and that what you love is nothing of your own: it has been given to you for the present, not that it should not be taken from you, nor has it been given to you for all time, but as a fig is given to you or a bunch of grapes at the appointed season of the year. But if you wish for these things in winter, you are a fool. So if you wish for your son or friend when it is not allowed to you, you must know that you are wishing for a fig in winter. For such as winter is to a fig, such is every event which happens from the universe to the things which are taken away according to its nature. And further, at the times when you are delighted with a thing, place before yourself the contrary appearances.",
+   "gist": "在不能相見的時候硬要那個人在身邊，就像冬天想吃新鮮的無花果。",
+   "asks": [
+    "好想念離開的人",
+    "前任不會回來了，我還在等",
+    "遠距離很想他",
+    "好朋友搬走了",
+    "孩子出國念書，很捨不得"
+   ]
+  },
+  {
+   "id": "epictetus-3-25-2",
+   "work": "語錄",
+   "label": "第 3 卷第 25 章",
+   "quote": "no man hinders us from renewing the combat again, and we are not compelled to wait for another four years that the games at Olympia may come again; but as soon as you have recovered and restored yourself, and employ the same zeal, you may renew the combat again",
+   "text": "For we must not shrink when we are engaged in the greatest combat, but we must even take blows. For the combat before us is not in wrestling and the Pancration, in which both the successful and the unsuccessful may have the greatest merit, or may have little, and in truth may be very fortunate or very unfortunate; but the combat is for good fortune and happiness themselves. no man hinders us from renewing the combat again, and we are not compelled to wait for another four years that the games at Olympia may come again; but as soon as you have recovered and restored yourself, and employ the same zeal, you may renew the combat again ; and if again you renounce it, you may again renew it; and if you once gain the victory, you are like him who has never renounced the combat. Only do not through a habit of doing the same thing (renouncing the combat) begin to do it with pleasure, and then like a bad athlete go about after being conquered in all the circuit of the games like quails who have run away.",
+   "gist": "這次輸了，沒有人攔著你再來一次，也不必等四年後的下一屆。恢復過來、拿出同樣的熱情，就能重新上場。",
+   "asks": [
+    "考試失敗了，還要再考嗎？",
+    "戒菸又破功了",
+    "減肥失敗好幾次",
+    "創業失敗，怎麼重新開始？",
+    "我又搞砸了",
+    "考試沒考上",
+    "落榜了"
+   ]
+  },
+  {
+   "id": "epictetus-3-26-4",
+   "work": "語錄",
+   "label": "第 3 卷第 26 章",
+   "quote": "Is that shameful to you which is not your own act, that of which you are not the cause, that which has come to you by accident, as a headache, as a fever? If your parents were poor, and left their property to others, and if while they live they do not help you at all, is this shameful to you?",
+   "text": "Is that shameful to you which is not your own act, that of which you are not the cause, that which has come to you by accident, as a headache, as a fever? If your parents were poor, and left their property to others, and if while they live they do not help you at all, is this shameful to you? Is this what you learned with the philosophers? Did you never hear that the thing which is shameful ought to be blamed, and that which is blameable is worthy of blame?",
+   "gist": "不是你造成的事，不值得羞恥。父母貧窮，或把財產給了別人，都不是你的錯。",
+   "asks": [
+    "家裡很窮，我很自卑",
+    "原生家庭讓我覺得丟臉",
+    "爸媽欠債，我很羞恥",
+    "被裁員覺得很丟臉",
+    "不是我的錯，但我一直自責"
+   ]
+  },
+  {
+   "id": "epictetus-4-9-4",
+   "work": "語錄",
+   "label": "第 4 卷第 9 章",
+   "quote": "First of all, condemn what you are doing, and then when you have condemned it, do not despair of yourself",
+   "text": "First of all, condemn what you are doing, and then when you have condemned it, do not despair of yourself , and be not in the condition of those men of mean spirit, who, when they have once given in, surrender themselves completely and are carried away as if by a torrent. But see what the trainers of boys do.",
+   "gist": "先承認自己做錯了，但承認之後不要對自己絕望，也不要因為錯了一次就整個放棄。",
+   "asks": [
+    "我做了很糟的事，很討厭自己",
+    "我對不起他，很內疚",
+    "我犯了大錯",
+    "我覺得自己沒救了",
+    "後悔傷害了別人"
+   ]
+  },
+  {
+   "id": "epictetus-4-9-4b",
+   "work": "語錄",
+   "label": "第 4 卷第 9 章",
+   "quote": "Has the boy fallen? “Rise,” they say, “wrestle again till you are made strong.” Do you also do something of the same kind: for be well assured that nothing is more tractable than the human soul.",
+   "text": "First of all, condemn what you are doing, and then when you have condemned it, do not despair of yourself, and be not in the condition of those men of mean spirit, who, when they have once given in, surrender themselves completely and are carried away as if by a torrent. But see what the trainers of boys do. Has the boy fallen? “Rise,” they say, “wrestle again till you are made strong.” Do you also do something of the same kind: for be well assured that nothing is more tractable than the human soul. You must exercise the Will, and the thing is done, it is set right: as on the other hand, only fall a-nodding (be careless), and the thing is lost: for from within comes ruin and from within comes help. “Then” (you say) “what good do I gain?”",
+   "gist": "孩子摔倒了，教練說：起來，再摔一次，直到你變強。人心是最能教的東西。",
+   "asks": [
+    "跌倒了爬不起來",
+    "被打擊之後沒有動力",
+    "我是不是改不了？",
+    "失敗後不敢再試",
+    "人真的能改變嗎？",
+    "考試落榜，人生完了"
+   ]
+  },
+  {
+   "id": "epictetus-4-12-5",
+   "work": "語錄",
+   "label": "第 4 卷第 12 章",
+   "quote": "What then? is it possible to be free from faults, (if you do all this)? It is not possible; but this is possible: to direct your efforts incessantly to being faultless. For we must be content if by never remitting this attention we shall escape at least a few errors.",
+   "text": "What then? is it possible to be free from faults, (if you do all this)? It is not possible; but this is possible: to direct your efforts incessantly to being faultless. For we must be content if by never remitting this attention we shall escape at least a few errors. But now when you have said, “Tomorrow I will begin to attend,” you must be told that you are saying this, “Today I will be shameless, disregardful of time and place, mean; it will be in the power of others to give me pain; today I will be passionate, and envious.” See how many evil things you are permitting yourself to do.",
+   "gist": "不可能完全不犯錯，但可以一直努力少犯。只要不放鬆，至少躲過幾個錯，就該知足。",
+   "asks": [
+    "我是完美主義者",
+    "一點小錯就責怪自己",
+    "我總覺得自己不夠好",
+    "怕犯錯不敢做決定",
+    "怎麼接受不完美的自己？"
+   ]
+  },
+  {
+   "id": "epictetus-4-12-5b",
+   "work": "語錄",
+   "label": "第 4 卷第 12 章",
+   "quote": "If it is good to use attention tomorrow, how much better is it to do so today?",
+   "text": "But now when you have said, “Tomorrow I will begin to attend,” you must be told that you are saying this, “Today I will be shameless, disregardful of time and place, mean; it will be in the power of others to give me pain; today I will be passionate, and envious.” See how many evil things you are permitting yourself to do. If it is good to use attention tomorrow, how much better is it to do so today? if tomorrow it is in your interest to attend, much more is it today, that you may be able to do so tomorrow also, and may not defer it again to the third day.",
+   "gist": "如果明天開始用心是好事，今天開始不是更好嗎？",
+   "asks": [
+    "明天再開始好了",
+    "下週一再減肥",
+    "我一直沒辦法專心",
+    "想改變但老是延後",
+    "今天先放縱一下可以嗎？",
+    "下班只想躺著，提不起勁"
+   ]
+  }
+ ]
+}

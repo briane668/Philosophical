@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from embed_and_index import MANIFEST, PROFILE, build
 from parse_epub import ROOT
 
-from . import cloud, dialogue, safety, semantic
+from . import cloud, dialogue, epictetus, safety, semantic
 from .search import Hybrid
 from .text_rules import (
     CORE,
@@ -142,6 +142,9 @@ async def generate(req, engine, trace):
                 for k in (MANIFEST["edition_id"] + "-" + c for c in CORE)
                 if k in index
             }
+        evidence = {
+            k: {**v, "gist": search.gists.get(k)} for k, v in evidence.items()
+        } | epictetus.search(query)
     trace.update(stage="no_evidence", candidates=list(evidence))
     if not evidence:
         return None
@@ -183,6 +186,13 @@ def philosopher(key: str):
 
 @app.get("/api/sources/{key}")
 def source(key: str):
+    if key in epictetus.ROWS:
+        text = epictetus.ROWS[key]["text"]
+        return {
+            **epictetus.citation(key),
+            "original_excerpt": text,
+            "context": [None, None],
+        }
     if key not in corpus:
         raise HTTPException(404, "找不到段落")
     prefix, number = key.rsplit("-", 1)

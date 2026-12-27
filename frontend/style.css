@@ -208,3 +208,4 @@ dialog input[type=password],#memoryList input{border-color:transparent!important
 .pondering{opacity:.35;animation:ponder 2.4s ease-in-out infinite}
 #scroll{scrollbar-color:#ffffff24 transparent;padding-right:14px}
 @media(prefers-reduced-motion:reduce){.ink,.pondering{animation:none;opacity:1}}
+.sourceActions[hidden]{display:none}

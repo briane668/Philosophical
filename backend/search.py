@@ -57,7 +57,33 @@ def fuse(rankings):
     return sorted(scores, key=scores.get, reverse=True)
 
 
-class Hybrid:
+class Keywords:
+    """BM25 over the Chinese notes of a set of passages."""
+
+    def __init__(self, notes):
+        self.keys = list(notes)
+        self.documents = [Counter(terms(" ".join(texts))) for texts in notes.values()]
+        self.lengths = [d.total() for d in self.documents]
+        self.average = sum(self.lengths) / max(1, len(self.lengths))
+        self.frequency = Counter(t for d in self.documents for t in d)
+
+    def bm25(self, query, floor=0):
+        wanted, total, scores = set(terms(query)), len(self.keys), {}
+        for key, document, length in zip(
+            self.keys, self.documents, self.lengths, strict=True
+        ):
+            score = 0
+            for term in wanted & document.keys():
+                n, count = self.frequency[term], document[term]
+                idf = math.log(1 + (total - n + 0.5) / (n + 0.5))
+                norm = K1 * (1 - B + B * length / self.average)
+                score += idf * count * (K1 + 1) / (count + norm)
+            if score > floor:
+                scores[key] = score
+        return sorted(scores, key=scores.get, reverse=True)
+
+
+class Hybrid(Keywords):
     def __init__(self, corpus, path=PATH):
         prefix = MANIFEST["edition_id"] + "-"
         notes = json.loads(NOTES.read_text("utf8"))
@@ -75,11 +101,8 @@ class Hybrid:
             if note.get("asks") and spans:
                 self.passages.append([short, [note["gist"], *note["asks"]], spans])
                 self.quotes[key] = [text[a:b] for a, b in spans]
-        self.keys = list(self.quotes)
-        self.documents = [Counter(terms(" ".join(p[1]))) for p in self.passages]
-        self.lengths = [d.total() for d in self.documents]
-        self.average = sum(self.lengths) / max(1, len(self.lengths))
-        self.frequency = Counter(t for d in self.documents for t in d)
+        super().__init__(dict(zip(self.quotes, (p[1] for p in self.passages), strict=True)))
+        self.gists = {key: p[1][0] for key, p in zip(self.keys, self.passages, strict=True)}
         self.path = path
         self.vectors = []
 
@@ -117,21 +140,6 @@ class Hybrid:
         ):
             raise ValueError("Rebuild search index")
         self.vectors = [normalize(raw[i : i + DIM]) for i in range(0, len(raw), DIM)]
-
-    def bm25(self, query):
-        wanted, total, scores = set(terms(query)), len(self.keys), {}
-        for key, document, length in zip(
-            self.keys, self.documents, self.lengths, strict=True
-        ):
-            score = 0
-            for term in wanted & document.keys():
-                n, count = self.frequency[term], document[term]
-                idf = math.log(1 + (total - n + 0.5) / (n + 0.5))
-                norm = K1 * (1 - B + B * length / self.average)
-                score += idf * count * (K1 + 1) / (count + norm)
-            if score:
-                scores[key] = score
-        return sorted(scores, key=scores.get, reverse=True)
 
     def dense(self, vector):
         """Rank by Chinese notes and by English sentences. Also pick quotes."""

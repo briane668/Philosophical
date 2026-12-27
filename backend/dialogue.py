@@ -9,7 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from embed_and_index import MANIFEST, PROFILE
 
-from .safety import CLAIM, UNTRUSTED, note_ok, output_ok
+from . import epictetus
+from .safety import CLAIM, CREDIT, UNTRUSTED, note_ok, output_ok
 from .text_rules import APPROVAL, FOLLOW, LIFE, MEMORY, PROMPT
 
 
@@ -121,6 +122,7 @@ def prompt_data(request, evidence):
     data = {
         "conversation": request.model_dump(include={"message", "history", "language"}),
         "evidence": {k: v["quote"] for k, v in evidence.items()},
+        "meanings": {k: v["gist"] for k, v in evidence.items() if v.get("gist")},
         "inquiries": {
             k: lens["premise"]
             for k, item in evidence.items()
@@ -202,6 +204,22 @@ def validate(draft, evidence, corpus, said=""):
         return None
     life = [LIFE[key] for key in dict.fromkeys(draft.life_ids)]
     key = draft.evidence_id
+    # Words may be credited to Epictetus only when one of his passages is shown.
+    if (
+        CREDIT.search(draft.reply + draft.question)
+        and key not in epictetus.ROWS
+        and "epictetus" not in draft.life_ids
+    ):
+        return None
+    if key in evidence and key in epictetus.ROWS:
+        row, item = epictetus.ROWS[key], evidence[key]
+        if item["quote"] != row["quote"]:
+            return None
+        return {
+            **epictetus.citation(key),
+            "original_excerpt": row["quote"],
+            "ai_translation": draft.translation or None,
+        }, life
     if key == "none":
         if not life and CLAIM.search(draft.reply + draft.question):
             return None

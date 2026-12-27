@@ -29,7 +29,7 @@ function add(parent, tag, text, className = '') {
 class ApiError extends Error {}
 
 async function api(url, options) {
-  if (url.startsWith('sources/local-')) return device.source(url.slice(8));
+  if (/^sources\/(local|epictetus)-/.test(url)) return device.source(url.slice(8));
   if (url === 'chat' && (window.staticEdition || picker.value === 'personal'))
     return device.chat(JSON.parse(options.body), options.signal);
   let response;
@@ -84,13 +84,16 @@ async function init() {
     $('#mode').textContent = '連線失敗，請重新整理';
   }
 }
-const locator = c => '《' + c.work + '》第 ' + c.locator.book + ' 卷 · 本版第 ' + c.locator.paragraph + ' 段';
+const locator = c => c.locator.label ? c.author + '《' + c.work + '》' + c.locator.label : '《' + c.work + '》第 ' + c.locator.book + ' 卷 · 本版第 ' + c.locator.paragraph + ' 段';
 const wide = matchMedia('(min-width: 1040px)');
 wide.onchange = () => dialog.close();
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && dialog.open && !document.querySelector('dialog:modal') && wide.matches) dialog.close();
 });
 async function read(c) {
+  // The reader, notes and picture card cover the Meditations only.
+  const outside = Boolean(c.locator.label);
+  $('.sourceActions').hidden = $('#continue').hidden = outside;
   $('#card').onclick = async () => {
     $('#card').disabled = true;
     try {
@@ -120,7 +123,7 @@ async function read(c) {
     context.replaceChildren();
     for (const row of [source.context[0], source, source.context[1]]) {
       if (!row) continue;
-      const line = add(context, 'p', row.locator.paragraph + ' · ', row === source ? 'current' : '');
+      const line = add(context, 'p', outside ? '' : row.locator.paragraph + ' · ', row === source ? 'current' : '');
       const start = row === source ? row.original_excerpt.indexOf(c.original_excerpt) : -1;
       if (start < 0) line.append(row.original_excerpt);
       else {

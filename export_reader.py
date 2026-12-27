@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from backend import safety, text_rules
+from backend import epictetus, safety, text_rules
 from embed_and_index import PROFILE, build
 from parse_epub import MANIFEST, ROOT
 
@@ -29,6 +29,17 @@ def render():
         "memory": text_rules.MEMORY,
         "core": list(text_rules.CORE),
         "life": text_rules.LIFE,
+        "epictetus": [
+            {
+                **epictetus.citation(key),
+                "text": row["text"],
+                "quote": row["quote"],
+                "notes": [row["gist"], *row["asks"]],
+            }
+            for key, row in epictetus.ROWS.items()
+        ],
+        "epictetus_floor": epictetus.FLOOR,
+        "epictetus_stop": epictetus.STOP.pattern,
         "about": text_rules.IDENTITY_REPLY,
         "who": text_rules.WHO_REPLY,
         "unanswered": text_rules.UNANSWERED,
@@ -43,6 +54,7 @@ def render():
                 "UNTRUSTED",
                 "UNCHECKED",
                 "CLAIM",
+                "CREDIT",
                 "CARING",
                 "HARMFUL",
                 "INTENT",

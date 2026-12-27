@@ -5,10 +5,19 @@ const device = (() => {
   const rows = library.rows.map(([book,paragraph,text,item]) => ({
     locator:{book,paragraph}, original_excerpt:text, item, chunk_id:'local-'+book+'-'+paragraph
   }));
+  // Epictetus is searched on his own, so his few passages are never crowded out.
+  const teacher = library.epictetus.map(({text,quote,notes,...source}) => ({source, chunk_id:source.chunk_id,
+    locator:source.locator, original_excerpt:text, gist:notes[0], item:{quote,ai_translation:null}}));
+  const everyday = new RegExp(library.epictetus_stop,'g'), plain = text => text.replace(everyday,' ');
+  const teachings = retrieval.count(library.epictetus.map(r => [r.chunk_id,r.notes.map(plain)]));
+  const taught = query => retrieval.bm25(teachings,plain(query),library.epictetus_floor).slice(0,2)
+    .map(id => teacher.find(r => r.chunk_id === id));
   const priority = r => library.priority.indexOf(library.source.edition_id + r.chunk_id.slice(5));
   const reviewed = rows.filter(r => r.item && r.original_excerpt.includes(r.item.quote))
     .sort((a,b) => priority(a)-priority(b));
   function source(id) {
+    const lesson = teacher.find(r => r.chunk_id === id);
+    if (lesson) return {...lesson,context:[null,null]};
     const i = rows.findIndex(r => r.chunk_id === id);
     return {...rows[i],context:[rows[i-1],rows[i+1]].map(r => r?.locator.book === rows[i].locator.book ? r : null)};
   }
@@ -45,6 +54,7 @@ const device = (() => {
   }
   function request(message, history, hits, memory, today) {
     const evidence = Object.fromEntries(hits.map(r => [r.chunk_id,r.item.quote]));
+    const meanings = Object.fromEntries(hits.filter(r => r.gist).map(r => [r.chunk_id,r.gist]));
     const inquiries = {};
     const translation_hints = Object.fromEntries(hits.filter(r => r.item.ai_translation)
       .map(r => [r.chunk_id,r.item.ai_translation]));
@@ -57,7 +67,7 @@ const device = (() => {
       mood:choice(['calm','warm','stern','glad']),
       evidence_id:choice([...Object.keys(evidence),'none']),life_ids:{type:'array',items:choice(Object.keys(library.life))}};
     for (const k of ['translation','reply','question']) properties[k] = {type:'string'};
-    const data = {conversation:{message,history},evidence,inquiries,translation_hints};
+    const data = {conversation:{message,history},evidence,meanings,inquiries,translation_hints};
     if (memory) {
       const notes = memory.map((n,i) => ['m' + (i+1),n.date + ' ' + n.text]);
       properties.remember = {type:'string'};
@@ -79,18 +89,22 @@ const device = (() => {
     }
     const ids = hits.map(r => r.chunk_id.slice(6));
     let found = [];
+    const gists = new Map();
     try {
       const index = await retrieval.load();
+      for (const [id,notes] of index.passages) gists.set(id,notes[0]);
       let vector = null;
       try { vector = await vault.embed(index,query,signal); } catch { /* keywords only */ }
       found = retrieval.search(index,query,vector,ids);
     } catch { /* index unavailable */ }
     const pinned = hits.filter((r,i) => !i || inquiry(message,r.item)).map(r => r.chunk_id.slice(6));
     const spans = new Map(found.map(f => [f.id,f.span]));
-    return [...new Set([...pinned,...spans.keys(),...ids])].slice(0,5).map(id => {
-      const row = rows.find(r => r.chunk_id === 'local-' + id);
+    const chosen = [...new Set([...pinned,...spans.keys(),...ids])].slice(0,5).map(id => {
+      const row = {...rows.find(r => r.chunk_id === 'local-' + id),gist:gists.get(id)};
       return row.item ? row : {...row,item:{quote:row.original_excerpt.slice(...spans.get(id)),ai_translation:null}};
     });
+    const core = library.core.map(id => ({...reviewed.find(r => r.chunk_id === 'local-' + id),gist:gists.get(id)}));
+    return [...(chosen.length ? chosen : core),...taught(query)];
   }
   // The note to keep on this device, or null. Mirrors remembered() in the backend.
   function remembered(draft, memory) {
@@ -120,8 +134,7 @@ const device = (() => {
     if (blocked(message)) return insufficient;
     if (!vault.ready()) return stop('needs_key','和馬可對話需要你自己的 OpenAI 金鑰。設定好之後，再送出一次就可以了。');
     if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
-    let hits = await hybrid(message,history,match(message,history),signal);
-    if (!hits.length) hits = library.core.map(id => reviewed.find(r => r.chunk_id === 'local-' + id)).filter(Boolean);
+    const hits = await hybrid(message,history,match(message,history),signal);
     const draft = await vault.generate(request(message,history,hits,memory,today),signal);
     if (draft?.topic === 'other') return stop('off_topic',library.off_topic);
     if (!draft || !['comfort','clarify','advice'].includes(draft.need)) return insufficient;
@@ -138,13 +151,15 @@ const device = (() => {
     if (!Array.isArray(draft.life_ids) || draft.life_ids.length > 5) return insufficient;
     if ((!row && draft.evidence_id !== 'none') || !draft.life_ids.every(k => Object.hasOwn(library.life,k))) return insufficient;
     const life = [...new Set(draft.life_ids)].map(k => library.life[k]);
+    // Words may be credited to Epictetus only when one of his passages is shown.
+    if (rules.CREDIT.test(draft.reply + draft.question) && !row?.source && !draft.life_ids.includes('epictetus')) return insufficient;
     // Speaking of his own life or writing requires a source.
     if (!row && !life.length && rules.CLAIM.test(draft.reply + draft.question)) return insufficient;
     const id = row?.chunk_id;
     return {status:'ok',need:draft.need,mood:draft.mood,life,remember:remembered(draft,memory),answer:[{text:draft.reply,evidence_ids:row ? [id] : []}],
-      citations:row ? [{...library.source,chunk_id:id,evidence_id:id,locator:row.locator,edition:library.edition,
-        original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || draft.translation || null,source_url:library.url}] : [],
+      citations:row ? [{...library.source,edition:library.edition,source_url:library.url,...row.source,chunk_id:id,evidence_id:id,locator:row.locator,
+        original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || draft.translation || null}] : [],
       follow_up_question:/[？?]$/.test(draft.reply) ? null : draft.question || null};
   }
-  return {chat,source,screen,match};
+  return {chat,source,screen,match,taught};
 })();

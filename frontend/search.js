@@ -8,7 +8,12 @@ const retrieval = (() => {
       /^[a-z0-9]/.test(run) ? [run] : Array.from({length:run.length-1},(_,i) => run.slice(i,i+2)));
   }
   function prepare({model,dim,passages,vectors}) {
-    const raw = Int8Array.from(vectors.map(atob).join(''),c => c.charCodeAt(0)), frequency = new Map();
+    const raw = Int8Array.from(vectors.map(atob).join(''),c => c.charCodeAt(0));
+    return {model,dim,passages,raw,...count(passages)};
+  }
+  // Word counts for BM25. Each passage is [id, notes].
+  function count(passages) {
+    const frequency = new Map();
     const documents = passages.map(([,notes]) => {
       const counts = new Map(), words = terms(notes.join(' '));
       for (const w of words) counts.set(w,(counts.get(w) || 0)+1);
@@ -16,7 +21,7 @@ const retrieval = (() => {
       return {counts,length:words.length};
     });
     const average = documents.reduce((n,d) => n+d.length,0)/documents.length;
-    return {model,dim,passages,raw,documents,frequency,average};
+    return {passages,documents,frequency,average};
   }
   function load() {
     loading ||= fetch('search-index.json').then(r => {
@@ -25,7 +30,7 @@ const retrieval = (() => {
     }).then(prepare).catch(e => { loading = null; throw e; });
     return loading;
   }
-  function bm25({passages,documents,frequency,average}, query) {
+  function bm25({passages,documents,frequency,average}, query, floor = 0) {
     const wanted = new Set(terms(query)), total = passages.length, scores = new Map();
     documents.forEach(({counts,length},i) => {
       let score = 0;
@@ -33,7 +38,7 @@ const retrieval = (() => {
         const count = counts.get(w), n = frequency.get(w);
         if (count) score += Math.log(1+(total-n+.5)/(n+.5))*count*(K1+1)/(count+K1*(1-B+B*length/average));
       }
-      if (score) scores.set(passages[i][0],score);
+      if (score > floor) scores.set(passages[i][0],score);
     });
     return order(scores);
   }
@@ -64,5 +69,5 @@ const retrieval = (() => {
     return order(scores).filter(id => spans.has(id)).slice(0,limit)
       .map(id => ({id,span:spans.get(id)[best.get(id) || 0]}));
   }
-  return {load,prepare,search};
+  return {load,prepare,search,count,bm25};
 })();

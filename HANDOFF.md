@@ -61,6 +61,14 @@
 - `UNTRUSTED` 檢查輸入，`UNCHECKED` 與 `HARMFUL` 檢查輸出。使用者訊息可以含引號，危機判斷沒有放寬。
 - 對話保留最近十六則。評測為 `python -m eval.character answer --allow-paid`，再執行 `judge`。
 
+### 愛比克泰德（2026-12-27）
+
+- 擁有者不要求人物嚴格只是馬可，廣義的斯多葛哲人即可，重點是真正幫到使用者。因此除了最多 5 段《沉思錄》，另外附上最多 2 段愛比克泰德。引用卡標明愛比克泰德與原書章節，沒有原典閱讀、筆記與圖卡。
+- 手寫內容在 `data/epictetus.tsv`，欄位為章節、摘句開頭、摘句結尾、大意、常見問法。修改後執行 `python parse_epictetus.py <short-works> <discourses>`，再執行 `python export_reader.py`。兩個來源是 Standard Ebooks 的 GitHub 專案，提交編號記在 `data/epictetus.json`。
+- 檢索在 `backend/epictetus.py`，`device.js` 的 `taught()` 對應。目前只有 BM25，先濾掉常用字。加入向量需要付費，未做。
+- 每段證據現在都附中文大意，放在 `meanings`。`safety.CREDIT` 擋下沒有引用卻說「愛比克泰德說」的回答。
+- 尚未用真實模型試聊。
+
 ### 記憶（2026-12-26 完成）
 
 - 擁有者要求紀錄只存在自己的裝置。介面與儲存在 `frontend/memory.js`，鍵為 `agora-memory-v1:` 加路徑。規則在 `data/memory.md`，只在開啟時附加。

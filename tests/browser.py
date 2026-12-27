@@ -50,7 +50,19 @@ with sync_playwright() as p:
         expect(page.locator(".life a")).to_contain_text("維基百科")
         expect(page.locator(".citation")).to_have_count(0)
         expect(page.get_by_role("button", name="我不同意")).to_have_count(0)
-        page.evaluate("window.fakeDraft = {...fakeDraft, life_ids:[]}")
+        # His teacher's book is cited under its own name, without the reader tools.
+        page.evaluate("""window.fakeDraft = {need:'advice', evidence_id:'epictetus-2-13-2',
+          life_ids:[], translation:'測試譯文', reply:'你想要的是掌聲，而掌聲不在你手裡。', question:''}""")
+        field.fill("明天上台報告很緊張")
+        field.press("Enter")
+        page.locator(".citation").last.click()
+        expect(page.locator("#title")).to_contain_text("愛比克泰德《語錄》第 2 卷第 13 章")
+        expect(page.locator("#context mark")).to_contain_text("When I see a man anxious")
+        expect(page.locator("#annotate")).to_be_hidden()
+        expect(page.locator("#continue")).to_be_hidden()
+        page.keyboard.press("Escape")
+        page.evaluate("""window.fakeDraft = {need:'comfort', evidence_id:'none',
+          life_ids:[], translation:'', reply:'我失去過好幾個孩子。', question:''}""")
         field.fill("還有嗎")
         field.press("Enter")
         expect(page.locator("#log")).to_contain_text("沒有通過檢查")

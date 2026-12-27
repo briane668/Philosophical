@@ -7,7 +7,7 @@
 #notes label,#notes [role=status],#annotate{display:block;color:var(--gold);margin:12px 0}
 #notes small{display:block;color:#bbb7ae;font:13px/1.6 system-ui}
 .noteQuote,.savedRows{max-height:38dvh;overflow:auto}
-.noteQuote{font:17px/1.65 Georgia,serif;padding:0 14px;border-left:2px solid var(--gold);max-height:22dvh}
+.noteQuote{font:17px/1.65 Georgia,"Noto Serif TC",serif;padding:0 14px;border-left:2px solid var(--gold);max-height:22dvh}
 .noteQuote p{margin:6px 0}
 .meaning{color:var(--gold);font:15px/1.7 system-ui}
 .savedRows button{display:block;width:100%;text-align:left;margin-bottom:8px;color:var(--gold)}

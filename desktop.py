@@ -15,10 +15,12 @@ TYPES = {
     ".css": "text/css; charset=utf-8",
     ".png": "image/png",
     ".webp": "image/webp",
+    ".woff2": "font/woff2",
+    ".txt": "text/plain; charset=utf-8",
 }
 FILES = frozenset(
     "index.html reader.html desk.html desk.css desk.js desk-core.js app.js search.js search-index.json device.js vault.js portrait.js portraits.webp memory.js reader-data.js reader.js "
-    "notes.css notes.js style.css reader.css marcus.png icon-192.png".split()
+    "notes.css notes.js fonts.css serif-tc.woff2 serif-latin.woff2 serif-marks.woff2 serif-license.txt style.css reader.css marcus.png icon-192.png".split()
 )
 
 

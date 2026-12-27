@@ -61,6 +61,8 @@ with sync_playwright() as p:
     )
     page.context.set_offline(True)
     page.reload()
+    # The bundled typeface must load even offline.
+    assert page.evaluate("document.fonts.load('18px \"Noto Serif TC\"', '馬可').then(f => f.length)")
     # Without a key nothing is sent, but safety support still appears.
     expect(page.locator("#needKey")).to_be_visible()
     expect(page.locator("#permission")).to_be_hidden()

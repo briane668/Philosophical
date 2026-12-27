@@ -7,7 +7,7 @@ a,small,footer{font-size:13px;color:#c6bfb2;letter-spacing:0}
 main{display:grid;grid-template-columns:295px minmax(0,1fr);gap:32px;margin-top:28px}
 .portrait{justify-content:start;gap:20px}
 img{width:84px;border-radius:10px}
-i,h1,h2{font:normal 30px/1.5 Georgia,serif;margin:0;letter-spacing:.08em}
+i,h1,h2{font:normal 30px/1.5 Georgia,"Noto Serif TC",serif;margin:0;letter-spacing:.08em}
 i{font-size:16px;color:var(--gold)}
 aside p,label,.line,h3{font-size:14px;color:var(--gold)}
 button,input,select{font:inherit;font-size:14px;background:#232523;border:1px solid var(--border);padding:8px 12px;border-radius:9px;color:inherit}
@@ -28,7 +28,7 @@ p{margin:8px 0}
 #question{color:#edd2a5}
 #tabs{justify-content:start;margin-top:20px;flex-wrap:wrap}
 #reflection{padding:15px;background:#252722;border-left:2px solid var(--gold)}
-blockquote{margin:0 0 16px;padding:18px;background:#eee2cb;color:#332a21;font:18px/1.7 Georgia,serif;border-radius:9px;overflow-wrap:anywhere}
+blockquote{margin:0 0 16px;padding:18px;background:#eee2cb;color:#332a21;font:18px/1.7 Georgia,"Noto Serif TC",serif;border-radius:9px;overflow-wrap:anywhere}
 mark{background:#e6c386;color:#231b13}
 @media(max-width:760px){main{grid-template-columns:1fr;gap:14px;margin-top:14px}header{font-size:13px;letter-spacing:0}a{font-size:11px}article{padding:16px}#results{max-height:158px}img{width:54px}h1,h2{font-size:24px}button{padding:7px 10px}#count{font-size:12px}}
 aside,article{min-width:0}

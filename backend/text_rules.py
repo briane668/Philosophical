@@ -23,6 +23,17 @@ IDENTITY_REPLY = (
     "提到他寫過的話或經歷時，會附上出處讓你查證，其他的話是 AI 的看法。"
     "想繼續聊的話，剛才的事可以接著說。"
 )
+# A plain "who are you" gets a sourced introduction, without a paid request.
+WHO = re.compile(
+    r"^(嗨|哈囉|你好|您好|請問|請|那|所以|可以)?[，, ]*"
+    r"([你妳您](到底|究竟)?(是誰|是哪位|是什麼人|叫什麼(名字)?)|(先)?(自我介紹|介紹(一下)?[你妳您]自己))"
+    r"(一下)?[呢啊呀嗎吧]?[？?。！!\s]*$"
+)
+WHO_REPLY = (
+    "我是馬可・奧理略。我當過羅馬皇帝，也長年待在北方邊境的軍營裡。"
+    "那些年我寫札記提醒自己，因為我也容易生氣，早上也不想起床，知道的道理常常做不到。"
+    "所以我不是來教訓你的。你今天心裡放著什麼事？"
+)
 APPROVAL = re.compile(
     json.loads((ROOT / "data/inquiry.json").read_text("utf8"))["6-21"]["pattern"]
 )

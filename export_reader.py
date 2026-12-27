@@ -30,6 +30,7 @@ def render():
         "core": list(text_rules.CORE),
         "life": text_rules.LIFE,
         "about": text_rules.IDENTITY_REPLY,
+        "who": text_rules.WHO_REPLY,
         "unanswered": text_rules.UNANSWERED,
         "off_topic": text_rules.OFF_TOPIC_REPLY,
         "support": safety.SUPPORT,
@@ -51,6 +52,7 @@ def render():
         | {
             "FOLLOW": text_rules.FOLLOW.pattern,
             "IDENTITY": text_rules.IDENTITY.pattern,
+            "WHO": text_rules.WHO.pattern,
             "APPROVAL": text_rules.APPROVAL.pattern,
         },
     }

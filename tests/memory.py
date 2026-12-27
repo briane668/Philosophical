@@ -36,7 +36,6 @@ with sync_playwright() as p:
     def start():
         page.goto(url)
         page.evaluate(fake_vault)
-        page.check("#consent")
 
     def say(text, **draft):
         page.evaluate("d => { window.fakeDraft = d; }", draft)
@@ -49,17 +48,17 @@ with sync_playwright() as p:
 
     # Off by default: nothing is offered to the model or kept.
     start()
-    expect(page.locator("#memoryBar")).to_contain_text("不會記得")
+    expect(page.locator("#memoryBar")).to_contain_text("記憶：關")
     say("我在考慮離職", remember="在考慮離職", replaces="none")
     assert page.evaluate("!('memory' in lastSent)")
     assert stored() == {"on": False, "notes": []}
 
-    page.click("#memoryBar button")
+    page.click("#memoryBar")
     page.check("#memoryOn")
     page.click("#memoryClose")
     say("我在考慮離職", remember="在考慮離職", replaces="none")
     expect(page.locator(".remembered")).to_contain_text("已記下：在考慮離職")
-    expect(page.locator("#memoryBar")).to_contain_text("記得 1 件事")
+    expect(page.locator("#memoryBar")).to_contain_text("記憶：1 則")
 
     # A later visit sends the note, and progress replaces it.
     start()
@@ -87,7 +86,7 @@ with sync_playwright() as p:
     assert len(stored()["notes"]) == 1
 
     # Edit, back up, erase, restore.
-    page.click("#memoryBar button")
+    page.click("#memoryBar")
     page.locator("#memoryList input").fill("一月要換工作")
     page.locator("#memoryList input").press("Tab")
     expect(page.locator("#memoryStatus")).to_have_text("已修改。")
@@ -124,7 +123,7 @@ with sync_playwright() as p:
     assert (len(notes), notes[0]["id"], notes[-1]["text"]) == (40, "n1", "養了一隻貓")
     page.evaluate("localStorage.setItem(Object.keys(localStorage)[0], '{oops')")
     start()
-    expect(page.locator("#memoryBar")).to_contain_text("無法讀取記憶")
+    expect(page.locator("#memoryBar")).to_contain_text("無法讀取")
     say("還能聊嗎", remember="養了一隻狗", replaces="none")
     expect(page.locator("article").last).to_contain_text("先做眼前這一步")
     assert page.evaluate("Object.values(localStorage)[0]") == "{oops"

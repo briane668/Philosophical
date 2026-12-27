@@ -22,6 +22,8 @@ from .text_rules import (
     CORE,
     IDENTITY,
     IDENTITY_REPLY,
+    WHO,
+    WHO_REPLY,
     OFF_TOPIC_REPLY,
     UNANSWERED,
 )
@@ -229,6 +231,9 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
         if IDENTITY.search(req.message):
             trace["stage"] = "about"
             return fallback("about", IDENTITY_REPLY)
+        if WHO.search(req.message):
+            trace["stage"] = "about"
+            return fallback("about", WHO_REPLY)
         trace["stage"] = "configuration"
         engine = resolve(req)
         if limiter is not None:

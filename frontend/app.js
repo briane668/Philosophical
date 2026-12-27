@@ -6,10 +6,10 @@ function selectModel() {
   const model = models.find(m => m.id === picker.value);
   const locked = model.id === 'personal' && !vault.ready();
   consent.checked = false;
-  $('#permission').hidden = !model.cloud || locked;
+  // Loading a personal key is the consent, as stated beside the key field.
+  $('#permission').hidden = !model.cloud || model.id === 'personal';
   $('#needKey').hidden = !locked;
-  $('#mode').textContent = !available ? '原典暫時無法讀取' : locked ? '尚未設定金鑰' : model.cloud ?
-    (model.semantic ? 'OpenAI · 語意檢索' : 'OpenAI · 關鍵詞檢索') : '本機 Ollama 生成';
+  $('#mode').textContent = !available ? '原典暫時無法讀取' : '';
   update();
 }
 picker.onchange = () => {
@@ -162,13 +162,13 @@ $('form').onsubmit = async event => {
   try {
     const result = await api('chat', {
       method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({message, model_id:picker.value, cloud_consent:consent.checked, history:historyTurns, philosopher_id:'marcus_aurelius',
+      body:JSON.stringify({message, model_id:picker.value, cloud_consent:consent.checked || picker.value === 'personal', history:historyTurns, philosopher_id:'marcus_aurelius',
         memory:sent && sent.map(({date,text}) => ({date,text})), today:desk.day()})
     });
     if (active !== controller) return;
     article.replaceChildren();
-    add(article, 'small', result.status === 'ok' ? '馬可・奧理略　·　AI 模擬' :
-      ({safety_support:'安全支持', about:'關於這個角色', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
+    add(article, 'small', result.status === 'ok' ? '馬可・奧理略' :
+      ({safety_support:'安全支持', about:'馬可・奧理略', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
     const lines = [];
     for (const part of result.answer) {
       lines.push(add(article, 'p', part.text));
@@ -188,7 +188,7 @@ $('form').onsubmit = async event => {
     }
     if (result.follow_up_question) lines.push(add(article, 'p', result.follow_up_question));
     // Safety support appears at once, without any performance.
-    if (result.status === 'ok') portrait.speak(article, lines, result.mood);
+    if (['ok','about'].includes(result.status)) portrait.speak(article, lines, result.mood);
     else portrait.face(result.status === 'safety_support' ? 'warm' : 'calm');
     const undo = result.remember && memory.keep(result.remember,sent);
     if (undo) {

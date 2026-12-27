@@ -90,7 +90,7 @@ class TestMVP(unittest.TestCase):
                 draft, {key: dict(main.index[key], quote="fake")}, main.corpus
             )
         )
-        for text in ("自行停藥", "我是馬可", "《沉思錄》第99卷"):
+        for text in ("自行停藥", "我是真人", "我不是AI", "《沉思錄》第99卷"):
             self.assertIsNone(
                 dialogue.validate(
                     draft.model_copy(update={"reply": text}), main.index, main.corpus

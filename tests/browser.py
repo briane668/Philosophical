@@ -13,9 +13,9 @@ with sync_playwright() as p:
     for width, height in [(1280, 840), (390, 844)]:
         page = browser.new_page(viewport={"width": width, "height": height})
         page.goto("http://127.0.0.1:8000/")
-        expect(page.locator("#mode")).to_contain_text("尚未設定金鑰")
+        expect(page.locator("#needKey")).to_be_visible()
         page.evaluate(FAKE)
-        page.check("#consent")
+        expect(page.locator("#permission")).to_be_hidden()
         page.locator("#ideas button").first.click()
         expect(page.locator(".citation")).to_contain_text("第 8 卷")
         page.locator(".citation").click()
@@ -44,7 +44,6 @@ with sync_playwright() as p:
         # A reply may rest on his life alone, or on nothing at all.
         page.evaluate("""window.fakeDraft = {need:'comfort', evidence_id:'none',
           life_ids:['children'], translation:'', reply:'我失去過好幾個孩子。', question:''}""")
-        page.check("#consent")
         field.fill("你失去過誰嗎")
         field.press("Enter")
         page.locator(".life summary").click()

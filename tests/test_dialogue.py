@@ -132,6 +132,18 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("AI", result["answer"][0]["text"])
         self.assertEqual(self.openai.chats, [])
 
+    async def test_introduces_himself(self):
+        for message in ("你是誰", "請問你是誰？", "你叫什麼名字", "自我介紹一下"):
+            result = await self.ask(message)
+            self.assertEqual(result["status"], "about", message)
+            self.assertIn("我是馬可", result["answer"][0]["text"])
+        self.assertEqual(self.openai.chats, [])
+        # Anything longer reaches the model, which may also name itself.
+        self.openai.changes = {"evidence_id": "none", "translation": "", "reply": "我是馬可，你先說說看。"}
+        for message in ("你以為你是誰，憑什麼教我", "明天要自我介紹，我好緊張"):
+            self.assertEqual((await self.ask(message))["status"], "ok", message)
+        self.assertEqual(len(self.openai.chats), 2)
+
     async def test_everyday_messages_reach_the_model(self):
         for message in ("他說「你很爛」", "天氣不好，心情也跟著差", "我被困在第三章寫不下去"):
             self.assertEqual((await self.ask(message))["status"], "ok")

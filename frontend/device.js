@@ -110,6 +110,7 @@ const device = (() => {
     if (rules.MED.test(current) || (rules.MED.test(recent) && current.length < 18))
       return stop('safety_support',library.medical);
     if (rules.IDENTITY.test(message)) return stop('about',library.about);
+    if (rules.WHO.test(message)) return stop('about',library.who);
     return null;
   }
   async function chat({message,history,cloud_consent,memory,today},signal) {

@@ -50,16 +50,14 @@ const memory = (() => {
   }
   function draw() {
     let data;
-    const text = bar.querySelector('span'), action = bar.querySelector('button'), list = el('memoryList');
+    const list = el('memoryList');
     try { data = load(); } catch {
-      text.textContent = '無法讀取記憶。';
-      action.textContent = '查看';
+      bar.textContent = '記憶：無法讀取';
       list.textContent = '';
       status.textContent = '記憶資料已損壞或瀏覽器不允許儲存。原有資料沒有更動，可以按全部刪除重新開始。';
       return;
     }
-    text.textContent = !data.on ? '馬可不會記得這次對話。' : data.notes.length ? '馬可記得 ' + data.notes.length + ' 件事。' : '記憶已開啟。';
-    action.textContent = data.on ? '查看' : '讓他記得';
+    bar.textContent = '記憶：' + (!data.on ? '關' : data.notes.length ? data.notes.length + ' 則' : '開');
     el('memoryOn').checked = data.on;
     list.replaceChildren();
     for (const n of [...data.notes].reverse()) {
@@ -83,7 +81,7 @@ const memory = (() => {
     // How he should speak is worth remembering, but is not a topic to resume.
     memory.onchange?.(data.on ? data.notes.filter(n => !n.text.startsWith('希望')).at(-1) : null);
   }
-  bar.querySelector('button').onclick = () => { status.textContent = ''; draw(); panel.showModal(); };
+  bar.onclick = () => { status.textContent = ''; draw(); panel.showModal(); };
   el('memoryClose').onclick = () => panel.close();
   el('memoryOn').onchange = async () => {
     const on = el('memoryOn').checked;

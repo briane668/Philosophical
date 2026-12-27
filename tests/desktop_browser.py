@@ -25,7 +25,6 @@ try:
         assert page.request.get(url + "api/chat").status == 404
         fake_vault = (root / "tests/fake_vault.js").read_text("utf8")
         page.evaluate(fake_vault)
-        page.check("#consent")
         question = page.locator("textarea")
         question.fill("我好後悔")
         question.press("Enter")
@@ -82,7 +81,6 @@ try:
         page.keyboard.press("Escape")
         page.click("#clear")
         page.evaluate(fake_vault)
-        page.check("#consent")
         question.fill("朋友背叛我，工作很焦慮，我羞辱回去有什麼錯？")
         question.press("Enter")
         expect(page.locator(".citation")).to_contain_text("第 6 卷")

@@ -21,20 +21,18 @@
 <nav><button id="notebook">收藏</button><button id="settings">設定</button><a href="desk.html" target="_blank" rel="noopener" id="desk">書桌 ↗</a><a href="reader.html" target="_blank" rel="noopener">讀原典 ↗</a><button id="clear">新對話</button></nav></header>
 <main>
 <aside>
-<div class="eyebrow">選擇哲人</div>
 <button id="select" aria-pressed="true"><i id="portrait" role="img"></i>
 <span><strong>馬可・奧理略</strong><small>Marcus Aurelius</small><em>斯多葛學派</em><b id="mood"></b></span></button>
 <p id="bio"></p>
-<footer>公元 121 – 180　 ·　AI 插畫</footer>
+<footer>公元 121 – 180</footer>
 </aside>
 <section>
-<div class="bar"><span class="eyebrow">沉思錄　 /　 私人對話</span><span id="mode">連線中…</span></div>
+<div class="bar"><span class="eyebrow">沉思錄</span><span id="mode">連線中…</span><div class="tools"><button type="button" id="memoryBar"></button><button type="button" id="sound"></button></div></div>
 <div class="models"><label for="model">對話模型</label>
 <select id="model" disabled aria-describedby="mode"></select>
 </div>
 <p id="needKey" hidden>對話需要你自己的 OpenAI 金鑰。<button type="button" id="setKey">設定金鑰</button> 讀原典、收藏與書桌不需要。</p>
 <label id="permission" hidden><input type="checkbox" id="consent"> 我同意送出時將問題、最近十六則訊息、摘句及已開啟的記憶筆記交由 OpenAI 處理，可能產生費用並依其政策留存資料。<a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">資料政策 ↗</a></label>
-<div class="tools"><p id="memoryBar"><span></span> <button type="button"></button></p><button type="button" id="sound"></button></div>
 <div id="scroll">
 <div id="welcome">
 <div class="ornament">✧</div>
@@ -52,7 +50,6 @@
 <textarea aria-label="你的問題" placeholder="寫下此刻的想法…（Shift + Enter 換行）" rows="2" maxlength="1000" required autocomplete="off"></textarea>
 <button id="send" aria-label="送出" disabled>↑</button>
 </form>
-<footer>AI 模擬與詮釋，僅供反思，無法取代專業醫療。對話不會儲存，重新整理就會清除。</footer>
 </section>
 <dialog id="sourcePanel" aria-labelledby="title">
 <button id="close" aria-label="關閉原典">×</button>
@@ -73,9 +70,12 @@
 <label id="entry">API Key<input id="secret" type="password" autocomplete="off" spellcheck="false" placeholder="貼上自己的金鑰"></label>
 <label id="remember"><input id="persist" type="checkbox"> 用密碼加密保存在此裝置</label>
 <label id="password" hidden>解鎖密碼（至少 12 字元）<input id="phrase" type="password" autocomplete="off"></label>
+<p id="notice">使用金鑰即表示同意：提問時，問題、最近十六則訊息、摘句及已開啟的記憶筆記會傳給 OpenAI 處理，並依其政策留存。<a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">資料政策 ↗</a></p>
 <small id="state"></small>
 <p role="status" id="feedback"></p>
 <button id="use"></button> <button id="forget">刪除已存金鑰</button>
+<h3>關於馬可</h3>
+<p>馬可是 AI 模擬的角色，肖像由 AI 繪製。回答僅供反思，無法取代專業醫療。對話不會儲存，重新整理就會清除。</p>
 <div id="installation" hidden><h3>安裝到手機</h3>
 <p>iPhone 用 Safari 分享 → 加入主畫面。Android 用 Chrome 選單 → 安裝應用程式或加到主畫面。安裝後連網開啟一次。</p>
 <small id="cacheState"></small></div>

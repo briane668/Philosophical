@@ -40,7 +40,7 @@ with sync_playwright() as p:
 
     def say(text, **draft):
         page.evaluate("d => { window.fakeDraft = d; }", draft)
-        page.fill("textarea", text)
+        page.fill("#question", text)
         page.click("#send")
         expect(page.locator("#send")).to_have_text("↑")
 
@@ -54,6 +54,21 @@ with sync_playwright() as p:
     say("我在考慮離職", remember="在考慮離職", replaces="none")
     assert page.evaluate("!('memory' in lastSent)")
     assert stored() == {"on": False, "notes": []}
+
+    # What users write about themselves is sent until they clear it.
+    assert page.evaluate("!lastSent.about_user")
+    page.click("#memoryBar")
+    page.fill("#aboutMe", "在醫院上班，晚上寫程式。")
+    page.click("#memoryClose")
+    start()
+    say("我好累")
+    assert page.evaluate("lastSent.about_user") == "在醫院上班，晚上寫程式。"
+    page.click("#memoryBar")
+    expect(page.locator("#aboutMe")).to_have_value("在醫院上班，晚上寫程式。")
+    page.fill("#aboutMe", "")
+    page.click("#memoryClose")
+    say("我好累")
+    assert page.evaluate("!lastSent.about_user")
 
     page.click("#memoryBar")
     page.check("#memoryOn")
@@ -141,7 +156,7 @@ with sync_playwright() as p:
           document.querySelector('#portrait'), {attributes:true});
         window.portraitPosition = () => document.querySelector('#portrait').style.backgroundPosition; }"""
     )
-    page.fill("textarea", "我考上了")
+    page.fill("#question", "我考上了")
     page.click("#send")
     expect(page.locator(".speaking")).to_be_visible()
     expect(page.locator("article p").first).to_have_text("很好。" * 20)
@@ -177,7 +192,7 @@ with sync_playwright() as p:
     def beeps_during(reply):
         before = page.evaluate("beeps")
         page.evaluate("r => { window.fakeDraft = {reply:r}; }", reply)
-        page.fill("textarea", "嗨")
+        page.fill("#question", "嗨")
         page.click("#send")
         page.wait_for_timeout(700)
         during = page.evaluate("beeps")

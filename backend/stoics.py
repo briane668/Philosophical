@@ -1,6 +1,6 @@
-"""Passages from Epictetus, offered beside the Meditations and credited to him.
+"""Passages from Epictetus and Seneca, offered beside the Meditations.
 
-Built by parse_epictetus.py. frontend/device.js mirrors the search below.
+Built by parse_stoics.py. frontend/device.js mirrors the search below.
 """
 
 import json
@@ -10,8 +10,12 @@ from parse_epub import ROOT
 
 from .search import DIM, MODEL, Keywords, fuse, normalize, pack, unpack
 
-DATA = json.loads((ROOT / "data/epictetus.json").read_text("utf8"))
-ROWS = {row["id"]: row for row in DATA["rows"]}
+DATA = {
+    name: json.loads((ROOT / f"data/{name}.json").read_text("utf8"))
+    for name in ("epictetus", "seneca")
+}
+ROWS = {row["id"]: row for data in DATA.values() for row in data["rows"]}
+# Each author is searched alone, so none crowds out another.
 LIMIT = 2
 # Below this score the match rests on a chance pair of characters.
 FLOOR = 3.4
@@ -25,15 +29,16 @@ STOP = re.compile(
     "[我你他她它您的了嗎呢吧啊很也都就又在跟和把被讓是]"
 )
 # A passage must be at least this close in meaning. Chosen on the dev split of
-# eval/epictetus.tsv.
+# eval/stoics.tsv.
 CLOSE = 0.47
 
 
 class Teachings(Keywords):
-    path = ROOT / "frontend/epictetus-index.json"
-
-    def __init__(self):
-        self.passages = [[key, [r["gist"], *r["asks"]]] for key, r in ROWS.items()]
+    def __init__(self, name):
+        self.path = ROOT / f"frontend/{name}-index.json"
+        self.passages = [
+            [r["id"], [r["gist"], *r["asks"]]] for r in DATA[name]["rows"]
+        ]
         super().__init__({k: [STOP.sub(" ", t) for t in n] for k, n in self.passages})
         self.vectors = []
 
@@ -74,11 +79,12 @@ class Teachings(Keywords):
         return fuse(rankings)
 
 
-teachings = Teachings()
-try:
-    teachings.load()
-except (ValueError, OSError, TypeError, KeyError):
-    pass  # Keywords still work without vectors.
+teachings = [Teachings(name) for name in DATA]
+for author in teachings:
+    try:
+        author.load()
+    except (ValueError, OSError, TypeError, KeyError):
+        pass  # Keywords still work without vectors.
 
 
 def search(query, vector=None):
@@ -88,19 +94,20 @@ def search(query, vector=None):
             "gist": ROWS[key]["gist"],
             "ai_translation": None,
         }
-        for key in teachings.rank(query, vector)[:LIMIT]
+        for author in teachings
+        for key in author.rank(query, vector)[:LIMIT]
     }
 
 
 def citation(key):
-    row = ROWS[key]
+    row, data = ROWS[key], DATA[key.split("-")[0]]
     return {
         "chunk_id": key,
         "evidence_id": key,
-        "author": "愛比克泰德",
-        "translator": DATA["translator"],
+        "author": data["author"],
+        "translator": data["translator"],
         "work": row["work"],
         "edition": "Standard Ebooks",
-        "source_url": DATA["works"][row["work"]]["url"],
+        "source_url": data["works"][row["work"]]["url"],
         "locator": {"label": row["label"]},
     }

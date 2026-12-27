@@ -25,7 +25,7 @@ try:
         assert page.request.get(url + "api/chat").status == 404
         fake_vault = (root / "tests/fake_vault.js").read_text("utf8")
         page.evaluate(fake_vault)
-        question = page.locator("textarea")
+        question = page.locator("#question")
         question.fill("我好後悔")
         question.press("Enter")
         page.locator(".citation").click()

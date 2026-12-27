@@ -16,10 +16,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from embed_and_index import MANIFEST, PROFILE, build
 from parse_epub import ROOT
 
-from . import cloud, dialogue, epictetus, safety, semantic
+from . import cloud, dialogue, safety, semantic, stoics
 from .search import Hybrid
 from .text_rules import (
     CORE,
+    FOLLOW,
     IDENTITY,
     IDENTITY_REPLY,
     WHO,
@@ -50,7 +51,7 @@ class Input(BaseModel):
 
 class Turn(Input):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=1200)
+    content: str = Field(min_length=1, max_length=2400)
 
 
 class Note(Input):
@@ -68,6 +69,8 @@ class ChatRequest(Input):
     # Notes kept by the browser. None means the user has not turned memory on.
     memory: list[Note] | None = Field(default=None, max_length=40)
     today: Date | None = None
+    # What the user chose to say about themselves. Kept by the browser.
+    about: str | None = Field(default=None, max_length=600)
 
 
 @app.middleware("http")
@@ -116,8 +119,10 @@ async def generate(req, engine, trace):
     if not dialogue.blocked(req.message):
         query = req.message
         if len(query) <= 25:  # Too short to search without its context.
+            earlier = [t.content for t in reversed(req.history) if t.role == "user"]
+            # Skip bare requests such as "say more" to reach the actual worry.
             previous = next(
-                (t.content for t in reversed(req.history) if t.role == "user"), ""
+                (t for t in earlier if not FOLLOW.search(t)), next(iter(earlier), "")
             )
             if previous and not dialogue.blocked(previous):
                 query = previous + " " + query
@@ -144,7 +149,7 @@ async def generate(req, engine, trace):
             }
         evidence = {
             k: {**v, "gist": search.gists.get(k)} for k, v in evidence.items()
-        } | epictetus.search(query, vector)
+        } | stoics.search(query, vector)
     trace.update(stage="no_evidence", candidates=list(evidence))
     if not evidence:
         return None
@@ -155,7 +160,17 @@ async def generate(req, engine, trace):
         return None
     trace.update(stage="validation", draft=draft.model_dump())
     checked = dialogue.validate(
-        draft, evidence, corpus, "\n".join([req.message, *(t.content for t in req.history), *(n.text for n in req.memory or ())])
+        draft,
+        evidence,
+        corpus,
+        "\n".join(
+            [
+                req.message,
+                req.about or "",
+                *(t.content for t in req.history),
+                *(n.text for n in req.memory or ()),
+            ]
+        ),
     )
     if not checked:
         return None
@@ -186,10 +201,10 @@ def philosopher(key: str):
 
 @app.get("/api/sources/{key}")
 def source(key: str):
-    if key in epictetus.ROWS:
-        text = epictetus.ROWS[key]["text"]
+    if key in stoics.ROWS:
+        text = stoics.ROWS[key]["text"]
         return {
-            **epictetus.citation(key),
+            **stoics.citation(key),
             "original_excerpt": text,
             "context": [None, None],
         }
@@ -263,7 +278,8 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
             return fallback("off_topic", OFF_TOPIC_REPLY)
         if result is None:
             return missing
-        draft, citation, life = result
+        draft, citations, life = result
+        used = {c["chunk_id"] for c in citations}
         if isinstance(engine, cloud.OpenAI):
             base.update(model=engine.resolved, usage=engine.usage)
         return dict(
@@ -272,15 +288,29 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
             mode="philosophical_dialogue",
             need=draft.need,
             mood=draft.mood,
-            citations=[citation] if citation else [],
+            citations=citations,
             life=life,
             remember=dialogue.remembered(draft, req.memory),
             answer=[
                 {
                     "kind": "reply",
                     "text": draft.reply,
-                    "evidence_ids": [draft.evidence_id] if citation else [],
-                }
+                    "evidence_ids": [draft.evidence_id] if draft.evidence_id in used else [],
+                },
+                *(
+                    {
+                        "kind": "point",
+                        "title": point.title,
+                        "text": point.text,
+                        "evidence_ids": [point.evidence_id] if point.evidence_id in used else [],
+                    }
+                    for point in draft.points
+                ),
+                *(
+                    [{"kind": "letter", "text": draft.letter, "evidence_ids": []}]
+                    if draft.letter
+                    else []
+                ),
             ],
             follow_up_question=None
             if draft.reply.endswith(("？", "?"))

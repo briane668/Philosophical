@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from embed_and_index import MANIFEST, PROFILE
 
-from . import epictetus
+from . import stoics
 from .safety import CLAIM, CREDIT, UNTRUSTED, note_ok, output_ok
 from .text_rules import APPROVAL, FOLLOW, LIFE, MEMORY, PROMPT
 
@@ -69,14 +69,29 @@ def retrieve(message, history, index):
     return hits
 
 
-class Draft(BaseModel):
+class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class Point(Strict):
+    """One step of a long answer, resting on a passage when evidence_id is set."""
+
+    title: str = Field(min_length=2, max_length=60)
+    evidence_id: str
+    translation: str = Field(max_length=700)
+    text: str = Field(min_length=20, max_length=1200)
+
+
+class Draft(Strict):
     need: Literal["comfort", "clarify", "advice"]
     mood: Literal["calm", "warm", "stern", "glad"] = "calm"
     evidence_id: str
     life_ids: list[str] = Field(max_length=5)
     translation: str = Field(max_length=700)
     reply: str = Field(min_length=4, max_length=600)
+    points: list[Point] = Field(default_factory=list, max_length=4)
+    # Written for the user to keep, in the user's own voice.
+    letter: str = Field(default="", max_length=1000)
     question: str = Field(max_length=160)
     remember: str = ""
     replaces: str = "none"
@@ -88,6 +103,15 @@ def parse(raw):
     if data.pop("topic") == "other":
         return None
     return Draft.model_validate(data)
+
+
+def record(properties):
+    return {
+        "type": "object",
+        "properties": properties,
+        "additionalProperties": False,
+        "required": list(properties),
+    }
 
 
 def schema(evidence, memory=None):
@@ -106,12 +130,10 @@ def schema(evidence, memory=None):
         "type": "array",
         "items": {"type": "string", "enum": list(LIFE)},
     }
-    return {
-        "type": "object",
-        "properties": properties,
-        "additionalProperties": False,
-        "required": list(properties),
-    }
+    point = {field: {"type": "string"} for field in Point.model_fields}
+    point["evidence_id"] = properties["evidence_id"]
+    properties["points"] = {"type": "array", "items": record(point)}
+    return record(properties)
 
 
 class Provider(Protocol):
@@ -134,6 +156,8 @@ def prompt_data(request, evidence):
             if v.get("ai_translation")
         },
     }
+    if request.about:
+        data["about_user"] = request.about
     if request.memory is None:
         return PROMPT, data
     data["today"] = str(request.today or date.today())
@@ -188,61 +212,71 @@ class Ollama:
             return parse(response.json()["response"])
 
 
+def cite(key, translation, evidence, corpus):
+    """The checked citation of an offered passage, or None."""
+    item = evidence.get(key)
+    if item is None:
+        return None
+    if key in stoics.ROWS:
+        if item["quote"] != stoics.ROWS[key]["quote"]:
+            return None
+        source = stoics.citation(key)
+    else:
+        row = corpus.get(key)
+        if (
+            row is None
+            or not MANIFEST["approved"]
+            or MANIFEST["work_id"] not in PROFILE["allowed_work_ids"]
+            or MANIFEST["author_id"] != PROFILE["id"]
+            or not key.startswith(MANIFEST["edition_id"] + "-")
+            or row["chunk_id"] != key
+            or not item["quote"]
+            or item["quote"] not in row["original_excerpt"]
+        ):
+            return None
+        source = {**MANIFEST, **row}
+    return {
+        **source,
+        "original_excerpt": item["quote"],
+        "ai_translation": item["ai_translation"] or translation or None,
+    }
+
+
 def validate(draft, evidence, corpus, said=""):
-    """Return the checked passage and life events, or None to reject the draft."""
+    """Return the checked passages and life events, or None to reject the draft."""
 
     def unquote(text):
-        # Repeating the user's own words is the only quotation allowed.
+        # The user's own words may always be repeated in quotation marks.
         return re.sub(
             r"「([^「」]+)」", lambda m: m[1] if m[1] in said else m[0], text
         )
 
-    translation = draft.translation
-    if "“" in evidence.get(draft.evidence_id, {}).get("quote", ""):
-        # A passage with speech in it needs quotation marks in its translation.
-        translation = re.sub(r"[「」『』“”\"]", "", translation)
-    texts = [unquote(draft.reply), unquote(draft.question), translation]
+    spoken = [draft.reply, draft.question]
+    for point in draft.points:
+        spoken += [point.title, point.text]
+    translations = [draft.translation, *(p.translation for p in draft.points)]
+    texts = [*map(unquote, spoken), draft.letter, *translations]
     if not all(output_ok(text) for text in texts):
         return None
     if not all(key in LIFE for key in draft.life_ids):
         return None
     life = [LIFE[key] for key in dict.fromkeys(draft.life_ids)]
-    key = draft.evidence_id
-    # Words may be credited to Epictetus only when one of his passages is shown.
-    if (
-        CREDIT.search(draft.reply + draft.question)
-        and key not in epictetus.ROWS
-        and "epictetus" not in draft.life_ids
-    ):
-        return None
-    if key in evidence and key in epictetus.ROWS:
-        row, item = epictetus.ROWS[key], evidence[key]
-        if item["quote"] != row["quote"]:
+    citations = {}
+    for part in (draft, *draft.points):
+        key = part.evidence_id
+        if key == "none" or key in citations:
+            continue
+        citations[key] = cite(key, part.translation, evidence, corpus)
+        if not citations[key]:
             return None
-        return {
-            **epictetus.citation(key),
-            "original_excerpt": row["quote"],
-            "ai_translation": draft.translation or None,
-        }, life
-    if key == "none":
-        if not life and CLAIM.search(draft.reply + draft.question):
+    # A philosopher may be credited only when one of his passages is shown.
+    shown = {
+        stoics.citation(key)["author"] if key in stoics.ROWS else "馬可"
+        for key in citations
+    } | ({"馬可"} if life else set())
+    for text in spoken:
+        if any(match[1] not in shown for match in CREDIT.finditer(text)):
             return None
-        return None, life
-    if key not in evidence or key not in corpus or not MANIFEST["approved"]:
-        return None
-    item, row = evidence[key], corpus[key]
-    if (
-        MANIFEST["work_id"] not in PROFILE["allowed_work_ids"]
-        or MANIFEST["author_id"] != PROFILE["id"]
-        or not key.startswith(MANIFEST["edition_id"] + "-")
-        or row["chunk_id"] != key
-        or not item["quote"]
-        or item["quote"] not in row["original_excerpt"]
-    ):
-        return None
-    return {
-        **MANIFEST,
-        **row,
-        "original_excerpt": item["quote"],
-        "ai_translation": item["ai_translation"] or draft.translation or None,
-    }, life
+        if CLAIM.search(re.sub(r"「[^「」]*」", "", text)):
+            return None
+    return list(citations.values()), life

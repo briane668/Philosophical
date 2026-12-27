@@ -47,7 +47,7 @@ with sync_playwright() as p:
     chat = context.new_page()
     chat.goto(url)
     snap(chat, "home-mobile")
-    chat.fill("textarea", "我媽生病了，我要不要辭職照顧她？")
+    chat.fill("#question", "我媽生病了，我要不要辭職照顧她？")
     chat.evaluate((root / "tests/fake_vault.js").read_text("utf8"))
     chat.click("#send")
     with chat.expect_popup() as popup:
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     assert "%" not in page.url
     page.get_by_label("你目前傾向怎麼做？").fill("先請假一個月，因為復健最需要人陪")
     snap(page, "decide-1")
-    page.get_by_role("button", name="請馬可反問").click()
+    page.get_by_role("button", name="請哲人反問").click()
     expect(page.locator("form")).to_contain_text("第 8 卷 · 本版第 34 段")
     page.get_by_label("如果換成你倒下").fill("不會希望他們辭職")
     page.get_by_label("你最擔心發生什麼？").fill("主管不准假")
@@ -106,7 +106,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="記下一個決定").click()
     page.get_by_label("你在決定什麼？").fill("我想結束自己的生命")
     page.get_by_label("你目前傾向怎麼做？").fill("撐不下去了")
-    page.get_by_role("button", name="請馬可反問").click()
+    page.get_by_role("button", name="請哲人反問").click()
     expect(page.locator(".notice")).to_contain_text("緊急服務")
     assert len(page.evaluate("desk.load().decisions")) == 1
     page.once("dialog", lambda d: d.accept())

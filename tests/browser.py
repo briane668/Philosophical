@@ -29,11 +29,11 @@ with sync_playwright() as p:
             panel = page.locator("#sourcePanel").bounding_box()
             chat = page.locator("section").bounding_box()
             assert chat["x"] + chat["width"] <= panel["x"]
-            page.locator("textarea").click()
+            page.locator("#question").click()
             expect(page.locator("#sourcePanel")).to_be_visible()
         page.keyboard.press("Escape")
         expect(page.locator("#sourcePanel")).to_be_hidden()
-        field = page.locator("textarea")
+        field = page.locator("#question")
         field.fill("那該怎麼做？")
         field.press("Enter")
         expect(page.locator(".citation")).to_have_count(2)
@@ -43,14 +43,14 @@ with sync_playwright() as p:
         expect(page.locator("#log")).to_be_empty()
         # A reply may rest on his life alone, or on nothing at all.
         page.evaluate("""window.fakeDraft = {need:'comfort', evidence_id:'none',
-          life_ids:['children'], translation:'', reply:'我失去過好幾個孩子。', question:''}""")
+          life_ids:['children'], translation:'', reply:'馬可失去過好幾個孩子。', question:''}""")
         field.fill("你失去過誰嗎")
         field.press("Enter")
         page.locator(".life summary").click()
         expect(page.locator(".life a")).to_contain_text("維基百科")
         expect(page.locator(".citation")).to_have_count(0)
         expect(page.get_by_role("button", name="我不同意")).to_have_count(0)
-        # His teacher's book is cited under its own name, without the reader tools.
+        # Another author is cited under its own name, without the reader tools.
         page.evaluate("""window.fakeDraft = {need:'advice', evidence_id:'epictetus-2-13-2',
           life_ids:[], translation:'測試譯文', reply:'你想要的是掌聲，而掌聲不在你手裡。', question:''}""")
         field.fill("明天上台報告很緊張")
@@ -66,6 +66,19 @@ with sync_playwright() as p:
         field.fill("還有嗎")
         field.press("Enter")
         expect(page.locator("#log")).to_contain_text("沒有通過檢查")
+        # A long answer shows whose words each step rests on, then a letter to keep.
+        page.evaluate("""window.fakeDraft = {need:'clarify', evidence_id:'none', life_ids:[], translation:'',
+          reply:'你問的是這樣算不算完整。', question:'', letter:'我走過彎路。\\n接下來做眼前這一件。',
+          points:[{title:'你沒有落後', evidence_id:'epictetus-2-13-2', translation:'測試譯文',
+            text:'你想要的是掌聲，而掌聲不在你手裡。\\n上台這件事才是你的。'}]}""")
+        field.fill("明天上台報告很緊張")
+        field.press("Enter")
+        expect(page.locator(".long h3")).to_have_text(["你沒有落後", "寫給現在的你"])
+        expect(page.locator(".passage strong")).to_have_text("愛比克泰德")
+        expect(page.locator(".letter p")).to_have_count(2)
+        page.locator(".passage .citation").click()
+        expect(page.locator("#title")).to_contain_text("愛比克泰德《語錄》")
+        page.keyboard.press("Escape")
         page.evaluate("window.fakeDraft = null")
         page.locator("#clear:visible, #newChat:visible").click()
         field.fill("我不想活了")

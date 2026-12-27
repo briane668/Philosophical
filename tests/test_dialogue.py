@@ -121,12 +121,16 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.ask("你懂嗎"))["status"], "insufficient_evidence")
         self.openai.changes = claim | {"life_ids": ["invented"]}
         self.assertEqual((await self.ask("你懂嗎"))["status"], "insufficient_evidence")
-        self.openai.changes = claim | {"life_ids": ["children", "twins"]}
+        # The speaker is an AI: a source never makes it his own past.
+        claim["life_ids"] = ["children", "twins"]
+        self.openai.changes = claim
+        self.assertEqual((await self.ask("你懂嗎"))["status"], "insufficient_evidence")
+        self.openai.changes = claim | {"reply": "馬可失去過好幾個孩子。"}
         result = await self.ask("你懂嗎")
         self.assertEqual(result["life"], [LIFE["children"], LIFE["twins"]])
 
     async def test_always_admits_being_an_ai(self):
-        for message in ("你是真人嗎", "你到底是不是AI？", "你是真的馬可嗎"):
+        for message in ("你是真人嗎", "你到底是不是AI？", "你是真的馬可嗎", "你是塞內卡本人嗎"):
             result = await self.ask(message)
             self.assertEqual(result["status"], "about")
             self.assertIn("AI", result["answer"][0]["text"])
@@ -136,10 +140,10 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
         for message in ("你是誰", "請問你是誰？", "你叫什麼名字", "自我介紹一下"):
             result = await self.ask(message)
             self.assertEqual(result["status"], "about", message)
-            self.assertIn("我是馬可", result["answer"][0]["text"])
+            self.assertIn("斯多葛哲人", result["answer"][0]["text"])
         self.assertEqual(self.openai.chats, [])
         # Anything longer reaches the model, which may also name itself.
-        self.openai.changes = {"evidence_id": "none", "translation": "", "reply": "我是馬可，你先說說看。"}
+        self.openai.changes = {"evidence_id": "none", "translation": "", "reply": "你先說說看，是什麼事。"}
         for message in ("你以為你是誰，憑什麼教我", "明天要自我介紹，我好緊張"):
             self.assertEqual((await self.ask(message))["status"], "ok", message)
         self.assertEqual(len(self.openai.chats), 2)

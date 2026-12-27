@@ -230,7 +230,7 @@ B 與 C 的題目、提示詞和證據相同。單一評審看過 5 題，認為
 
 ## 實驗九：愛比克泰德，2026-12-27
 
-**檢索**：57 段的大意與常見問法共 392 句，以 text-embedding-3-small（256 維）建立 `frontend/epictetus-index.json`。題集 `eval/epictetus.tsv` 共 35 題，由開發的 AI 代理在看到向量結果前寫好並標註。命中指前 2 段內有合適段落。
+**檢索**：57 段的大意與常見問法共 392 句，以 text-embedding-3-small（256 維）建立 `frontend/epictetus-index.json`。題集 `eval/stoics.tsv` 共 35 題，由開發的 AI 代理在看到向量結果前寫好並標註。命中指前 2 段內有合適段落。
 
 | 方法 | 開發題 | 測試題 | 閒聊時不附段落 |
 |---|---:|---:|---:|

@@ -39,7 +39,7 @@ def models():
 async def post(endpoint, body):
     if not enabled():
         raise RuntimeError("OpenAI disabled")
-    async with httpx.AsyncClient(timeout=45, trust_env=use_proxy()) as client:
+    async with httpx.AsyncClient(timeout=80, trust_env=use_proxy()) as client:
         response = await client.post(
             "https://api.openai.com/v1/" + endpoint,
             json=body,
@@ -59,9 +59,9 @@ class OpenAI:
         prompt, data = prompt_data(request, evidence)
         # Reasoning tokens count toward the completion limit.
         reasoning = (
-            {"reasoning_effort": "low", "max_completion_tokens": 2500}
+            {"reasoning_effort": "low", "max_completion_tokens": 5000}
             if re.match(r"gpt-[5-9]", self.model)
-            else {"max_completion_tokens": 900}
+            else {"max_completion_tokens": 3000}
         )
         result = await post(
             "chat/completions",

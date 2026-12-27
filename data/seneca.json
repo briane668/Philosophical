@@ -1,0 +1,625 @@
+{
+ "author": "塞內卡",
+ "translator": "Richard M. Gummere",
+ "license": "US public domain per publisher, editorial contributions CC0 1.0. Check local rights outside US.",
+ "works": {
+  "道德書簡": {
+   "url": "https://standardebooks.org/ebooks/seneca/moral-letters-to-lucilius/richard-m-gummere",
+   "commit": "1dc9e86ca28b16efa44dd51e501fe935ba2c6e02"
+  }
+ },
+ "rows": [
+  {
+   "id": "seneca-1-4",
+   "work": "道德書簡",
+   "label": "第 1 封信",
+   "quote": "Lay hold of today’s task, and you will not need to depend so much upon tomorrow’s. While we are postponing, life speeds by. Nothing, Lucilius, is ours, except time.",
+   "text": "Therefore, Lucilius, do as you write me that you are doing: hold every hour in your grasp. Lay hold of today’s task, and you will not need to depend so much upon tomorrow’s. While we are postponing, life speeds by. Nothing, Lucilius, is ours, except time. We were entrusted by nature with the ownership of this single thing, so fleeting and slippery that anyone who will can oust us from possession. What fools these mortals be!",
+   "gist": "抓住今天該做的事，就不必那麼依賴明天。我們一邊拖延，人生一邊飛過去。真正屬於我們的只有時間。",
+   "asks": [
+    "我一直把事情往後推",
+    "時間都不知道花到哪裡去了",
+    "每天都在瞎忙，一年又過了",
+    "覺得自己浪費了好幾年",
+    "下班後的時間都被滑掉了",
+    "年紀越來越大，還沒做想做的事"
+   ]
+  },
+  {
+   "id": "seneca-2-2",
+   "work": "道德書簡",
+   "label": "第 2 封信",
+   "quote": "When a person spends all his time in foreign travel, he ends by having many acquaintances, but no friends.",
+   "text": "You must linger among a limited number of master-thinkers, and digest their works, if you would derive ideas which shall win firm hold in your mind. Everywhere means nowhere. When a person spends all his time in foreign travel, he ends by having many acquaintances, but no friends. And the same thing must hold true of men who seek intimate acquaintance with no single author, but visit them all in a hasty and hurried manner.",
+   "gist": "一直到處旅行的人認識很多人，卻沒有朋友。每本書都匆匆翻過的人也一樣。",
+   "asks": [
+    "想學的東西太多，每樣都只學一點",
+    "買了一堆課都沒看完",
+    "技術更新太快，我什麼都想學",
+    "一直換目標，沒有一樣學精",
+    "資訊太多，不知道從哪裡學起",
+    "興趣很多但都不深入"
+   ]
+  },
+  {
+   "id": "seneca-2-4",
+   "work": "道德書簡",
+   "label": "第 2 封信",
+   "quote": "It is not the man who has too little, but the man who craves more, that is poor.",
+   "text": "He says: “Contented poverty is an honourable estate.” Indeed, if it be contented, it is not poverty at all. It is not the man who has too little, but the man who craves more, that is poor. What does it matter how much a man has laid up in his safe, or in his warehouse, how large are his flocks and how fat his dividends, if he covets his neighbour’s property, and reckons, not his past gains, but his hopes of gains to come? Do you ask what is the proper limit to wealth?",
+   "gist": "窮的不是擁有太少的人，而是總想要更多的人。",
+   "asks": [
+    "薪水明明不差，還是覺得不夠",
+    "賺再多也沒有安全感",
+    "總覺得還要更多才能安心",
+    "怎麼樣才算夠有錢？",
+    "想財務自由想到很焦慮"
+   ]
+  },
+  {
+   "id": "seneca-3-2",
+   "work": "道德書簡",
+   "label": "第 3 封信",
+   "quote": "When friendship is settled, you must trust; before friendship is formed, you must pass judgment.",
+   "text": "But if you consider any man a friend whom you do not trust as you trust yourself, you are mightily mistaken and you do not sufficiently understand what true friendship means. Indeed, I would have you discuss everything with a friend; but first of all discuss the man himself. When friendship is settled, you must trust; before friendship is formed, you must pass judgment. Those persons indeed put last first and confound their duties, who, violating the rules of Theophrastus, judge a man after they have made him their friend, instead of making him their friend after they have judged him. Ponder for a long time whether you shall admit a given person to your friendship; but when you have decided to admit him, welcome him with all your heart and soul.",
+   "gist": "成為朋友之後要信任，成為朋友之前要先看清楚。",
+   "asks": [
+    "不知道該不該相信朋友",
+    "我對人很難放下戒心",
+    "剛認識的人可以交心嗎？",
+    "被騙過以後不敢再相信人",
+    "怎麼選朋友？"
+   ]
+  },
+  {
+   "id": "seneca-5-5",
+   "work": "道德書簡",
+   "label": "第 5 封信",
+   "quote": "But the chief cause of both these ills is that we do not adapt ourselves to the present, but send our thoughts a long way ahead.",
+   "text": "Just as the same chain fastens the prisoner and the soldier who guards him, so hope and fear, dissimilar as they are, keep step together; fear follows hope. I am not surprised that they proceed in this way; each alike belongs to a mind that is in suspense, a mind that is fretted by looking forward to the future. But the chief cause of both these ills is that we do not adapt ourselves to the present, but send our thoughts a long way ahead. And so foresight, the noblest blessing of the human race, becomes perverted. Beasts avoid the dangers which they see, and when they have escaped them are free from care; but we men torment ourselves over that which is to come as well as over that which is past.",
+   "gist": "期待和恐懼會一起來，因為我們不肯待在眼前，總把念頭派到很遠的地方去。",
+   "asks": [
+    "一直擔心未來，沒辦法享受現在",
+    "放假也在想工作的事",
+    "做喜歡的事時還在想有沒有用",
+    "我活在焦慮裡，靜不下來",
+    "期待越高越害怕落空",
+    "腦袋一直在想以後"
+   ]
+  },
+  {
+   "id": "seneca-6-6",
+   "work": "道德書簡",
+   "label": "第 6 封信",
+   "quote": "“What progress, you ask, have I made? I have begun to be a friend to myself.” That was indeed a great benefit; such a person can never be alone.",
+   "text": "“What progress, you ask, have I made? I have begun to be a friend to myself.” That was indeed a great benefit; such a person can never be alone. You may be sure that such a man is a friend to all mankind.",
+   "gist": "問我有什麼進步？我開始作自己的朋友了。作自己朋友的人，永遠不會孤單。",
+   "asks": [
+    "我一直對自己很嚴苛",
+    "我不喜歡自己",
+    "怎麼跟自己和好？",
+    "覺得沒有人站在我這邊",
+    "進步好小，值得高興嗎？"
+   ]
+  },
+  {
+   "id": "seneca-7-5",
+   "work": "道德書簡",
+   "label": "第 7 封信",
+   "quote": "But you need not fear that you have wasted your efforts; it was for yourself that you learned them.",
+   "text": "One or two individuals will perhaps come in your way, but even these will have to be moulded and trained by you so that they will understand you. You may say: “For what purpose did I learn all these things?” But you need not fear that you have wasted your efforts; it was for yourself that you learned them.",
+   "gist": "不必怕心血白費了，你學那些東西，本來就是為了自己。",
+   "asks": [
+    "做了作品都沒人看",
+    "寫的東西沒人讀，還要繼續嗎？",
+    "花很多時間做的專案沒有人用",
+    "努力沒有被看見",
+    "學了用不上，是不是白學？",
+    "副業一直沒有起色"
+   ]
+  },
+  {
+   "id": "seneca-9-5",
+   "work": "道德書簡",
+   "label": "第 9 封信",
+   "quote": "He who begins to be your friend because it pays will also cease because it pays.",
+   "text": "Hence, also, we notice those many shameful cases of persons who, through fear, desert or betray. The beginning and the end cannot but harmonize. He who begins to be your friend because it pays will also cease because it pays. A man will be attracted by some reward offered in exchange for his friendship, if he be attracted by aught in friendship other than friendship itself.",
+   "gist": "因為有好處才跟你做朋友的人，沒有好處時也會離開。",
+   "asks": [
+    "朋友只在需要我時才找我",
+    "失業之後朋友都不見了",
+    "覺得被朋友利用",
+    "職場上有真正的朋友嗎？",
+    "我落魄時沒人理我"
+   ]
+  },
+  {
+   "id": "seneca-13-3",
+   "work": "道德書簡",
+   "label": "第 13 封信",
+   "quote": "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.",
+   "text": "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality. I am not speaking with you in the Stoic strain but in my milder style. For it is our Stoic fashion to speak of all those things, which provoke cries and groans, as unimportant and beneath notice; but you and I must drop such great-sounding words, although, Heaven knows, they are true enough.",
+   "gist": "嚇得倒我們的事，比真正壓得垮我們的事多。我們在想像裡受的苦，常常比現實裡還多。",
+   "asks": [
+    "我總是想到最壞的結果",
+    "還沒發生的事讓我睡不著",
+    "擔心失業，擔心被淘汰",
+    "怕 AI 取代我的工作",
+    "很怕未來過得不好",
+    "焦慮的事最後都沒發生"
+   ]
+  },
+  {
+   "id": "seneca-13-3b",
+   "work": "道德書簡",
+   "label": "第 13 封信",
+   "quote": "What I advise you to do is, not to be unhappy before the crisis comes; since it may be that the dangers before which you paled as if they were threatening you, will never come upon you; they certainly have not yet come.",
+   "text": "I am not speaking with you in the Stoic strain but in my milder style. For it is our Stoic fashion to speak of all those things, which provoke cries and groans, as unimportant and beneath notice; but you and I must drop such great-sounding words, although, Heaven knows, they are true enough. What I advise you to do is, not to be unhappy before the crisis comes; since it may be that the dangers before which you paled as if they were threatening you, will never come upon you; they certainly have not yet come. Accordingly, some things torment us more than they ought; some torment us before they ought; and some torment us when they ought not to torment us at all. We are in the habit of exaggerating, or imagining, or anticipating, sorrow.",
+   "gist": "危機還沒來，就不要先讓自己不快樂。你害怕的事也許永遠不會來，至少現在還沒有來。",
+   "asks": [
+    "我已經開始為明年的事難過",
+    "公司還沒裁員我就先崩潰了",
+    "怕失敗怕到不敢開始",
+    "總覺得有壞事要發生",
+    "為還沒到的考試一直焦慮"
+   ]
+  },
+  {
+   "id": "seneca-13-6",
+   "work": "道德書簡",
+   "label": "第 13 封信",
+   "quote": "Even bad fortune is fickle. Perhaps it will come, perhaps not; in the meantime it is not. So look forward to better things.",
+   "text": "Men have survived their own executioners. Even bad fortune is fickle. Perhaps it will come, perhaps not; in the meantime it is not. So look forward to better things.",
+   "gist": "壞運氣也是會變的。它也許會來，也許不會，至少現在還沒有。所以先往好的地方看。",
+   "asks": [
+    "看不到希望",
+    "最近運氣很差，會好轉嗎？",
+    "覺得未來一片黑暗",
+    "事情會變好嗎？",
+    "低潮好像沒有盡頭"
+   ]
+  },
+  {
+   "id": "seneca-13-7",
+   "work": "道德書簡",
+   "label": "第 13 封信",
+   "quote": "The mind at times fashions for itself false shapes of evil when there are no signs that point to any evil; it twists into the worst construction some word of doubtful meaning; or it fancies some personal grudge to be more serious than it really is",
+   "text": "The mind at times fashions for itself false shapes of evil when there are no signs that point to any evil; it twists into the worst construction some word of doubtful meaning; or it fancies some personal grudge to be more serious than it really is , considering not how angry the enemy is, but to what lengths he may go if he is angry.",
+   "gist": "沒有任何跡象時，心也會自己捏造壞事，把一句模糊的話往最壞的方向解釋。",
+   "asks": [
+    "主管說要找我談談，我好慌",
+    "他回得很冷淡，是不是討厭我？",
+    "同事的表情讓我想很多",
+    "朋友沒回訊息，是不是生氣了？",
+    "我很容易腦補"
+   ]
+  },
+  {
+   "id": "seneca-13-10",
+   "work": "道德書簡",
+   "label": "第 13 封信",
+   "quote": "“The fool, with all his other faults, has this also⁠—he is always getting ready to live.”",
+   "text": "“The fool, with all his other faults, has this also⁠—he is always getting ready to live.” Reflect, my esteemed Lucilius, what this saying means, and you will see how revolting is the fickleness of men who lay down every day new foundations of life, and begin to build up fresh hopes even at the brink of the grave. Look within your own mind for individual instances; you will think of old men who are preparing themselves at that very hour for a political career, or for travel, or for business.",
+   "gist": "愚人還有一個毛病：總是在準備開始過日子。",
+   "asks": [
+    "等我存夠錢再開始享受",
+    "等考上之後再談戀愛",
+    "總覺得真正的人生還沒開始",
+    "等升遷了就會快樂",
+    "一直在準備，沒有真的生活"
+   ]
+  },
+  {
+   "id": "seneca-16-2",
+   "work": "道德書簡",
+   "label": "第 16 封信",
+   "quote": "it is more important for you to keep the resolutions you have already made than to go on and make noble ones.",
+   "text": "It is clear to you, I am sure, Lucilius, that no man can live a happy life, or even a supportable life, without the study of wisdom; you know also that a happy life is reached when our wisdom is brought to completion, but that life is at least endurable even when our wisdom is only begun. it is more important for you to keep the resolutions you have already made than to go on and make noble ones. You must persevere, must develop new strength by continuous study, until that which is only a good inclination becomes a good settled purpose. Hence you no longer need to come to me with much talk and protestations; I know that you have made great progress.",
+   "gist": "守住已經下的決心，比再立新的、更漂亮的志向重要。",
+   "asks": [
+    "新年新希望每年都一樣",
+    "計畫列了一堆都沒做",
+    "又想換新的目標",
+    "怎麼維持動力？",
+    "立志容易，堅持好難"
+   ]
+  },
+  {
+   "id": "seneca-16-5",
+   "work": "道德書簡",
+   "label": "第 16 封信",
+   "quote": "If you find, after having travelled far, that there is a more distant goal always in view, you may be sure that this condition is contrary to nature.",
+   "text": "When you are travelling on a road, there must be an end; but when astray, your wanderings are limitless. Recall your steps, therefore, from idle things, and when you would know whether that which you seek is based upon a natural or upon a misleading desire, consider whether it can stop at any definite point. If you find, after having travelled far, that there is a more distant goal always in view, you may be sure that this condition is contrary to nature.",
+   "gist": "走了很遠，前面總有更遠的目標，你就該知道，這種追求沒有盡頭。",
+   "asks": [
+    "達成目標之後還是空虛",
+    "升職了卻不快樂",
+    "年薪破百萬還是焦慮",
+    "拿到學位之後又想要更高的",
+    "總是追著下一個目標跑",
+    "永遠覺得不夠好"
+   ]
+  },
+  {
+   "id": "seneca-18-4",
+   "work": "道德書簡",
+   "label": "第 18 封信",
+   "quote": "Set aside a certain number of days, during which you shall be content with the scantiest and cheapest fare, with coarse and rough dress, saying to yourself the while: “Is this the condition that I feared?”",
+   "text": "Set aside a certain number of days, during which you shall be content with the scantiest and cheapest fare, with coarse and rough dress, saying to yourself the while: “Is this the condition that I feared?”",
+   "gist": "找幾天過最簡單便宜的日子，然後問自己：我怕的就是這個嗎？",
+   "asks": [
+    "我好怕變窮",
+    "想辭職又怕沒收入",
+    "不敢離開高薪的工作",
+    "擔心錢不夠用",
+    "怕生活水準下降"
+   ]
+  },
+  {
+   "id": "seneca-20-3",
+   "work": "道德書簡",
+   "label": "第 20 封信",
+   "quote": "philosophy teaches us to act, not to speak; it exacts of every man that he should live according to his own standards, that his life should not be out of harmony with his words",
+   "text": "philosophy teaches us to act, not to speak; it exacts of every man that he should live according to his own standards, that his life should not be out of harmony with his words , and that, further, his inner life should be of one hue and not out of harmony with all his activities. This, I say, is the highest duty and the highest proof of wisdom⁠—that deed and word should be in accord, that a man should be equal to himself under all conditions, and always the same.",
+   "gist": "哲學教人去做，不是教人去說。要照自己的標準過日子，生活和說出的話要一致。",
+   "asks": [
+    "我說一套做一套",
+    "知道該怎麼做卻做不到",
+    "學哲學有什麼用？",
+    "覺得自己很虛偽",
+    "怎麼把道理用在生活裡？"
+   ]
+  },
+  {
+   "id": "seneca-23-5",
+   "work": "道德書簡",
+   "label": "第 23 封信",
+   "quote": "There are only a few who control themselves and their affairs by a guiding purpose; the rest do not proceed; they are merely swept along, like objects afloat in a river.",
+   "text": "I will tell you: it comes from a good conscience, from honourable purposes, from right actions, from contempt of the gifts of chance, from an even and calm way of living which treads but one path. For men who leap from one purpose to another, or do not even leap but are carried over by a sort of hazard⁠—how can such wavering and unstable persons possess any good that is fixed and lasting? There are only a few who control themselves and their affairs by a guiding purpose; the rest do not proceed; they are merely swept along, like objects afloat in a river. And of these objects, some are held back by sluggish waters and are transported gently; others are torn along by a more violent current; some, which are nearest the bank, are left there as the current slackens; and others are carried out to sea by the onrush of the stream. Therefore, we should decide what we wish, and abide by the decision.",
+   "gist": "只有少數人靠一個方向管好自己和生活，其他人只是被沖著走，像漂在河上的東西。",
+   "asks": [
+    "覺得自己隨波逐流",
+    "看別人做什麼就跟著做",
+    "一直追趕潮流，好累",
+    "生活沒有重心",
+    "不知道自己為什麼要這麼拚",
+    "別人都在學的東西我也該學嗎？"
+   ]
+  },
+  {
+   "id": "seneca-24-6",
+   "work": "道德書簡",
+   "label": "第 24 封信",
+   "quote": "to strip things of all that disturbs and confuses, and to see what each is at bottom; you will then comprehend that they contain nothing fearful except the actual fear.",
+   "text": "Therefore, when your enemy threatens, listen unconcernedly. Although your conscience makes you confident, yet, since many things have weight which are outside your case, both hope for that which is utterly just, and prepare yourself against that which is utterly unjust. to strip things of all that disturbs and confuses, and to see what each is at bottom; you will then comprehend that they contain nothing fearful except the actual fear. What you see happening to boys happens also to ourselves, who are only slightly bigger boys: when those whom they love, with whom they daily associate, with whom they play, appear with masks on, the boys are frightened out of their wits. We should strip the mask, not only from men, but from things, and restore to each object its own aspect.",
+   "gist": "把一件事裡嚇人、混亂的部分剝掉，看清它本來是什麼。你會發現裡面可怕的只有恐懼本身。",
+   "asks": [
+    "我很害怕改變",
+    "怕被拒絕所以不敢開口",
+    "想到要面對就想逃",
+    "不敢去看醫生聽結果",
+    "怎麼克服恐懼？",
+    "怕得什麼都不敢做"
+   ]
+  },
+  {
+   "id": "seneca-28-2",
+   "work": "道德書簡",
+   "label": "第 28 封信",
+   "quote": "You need a change of soul rather than a change of climate.",
+   "text": "Do you suppose that you alone have had this experience? Are you surprised, as if it were a novelty, that after such long travel and so many changes of scene you have not been able to shake off the gloom and heaviness of your mind? You need a change of soul rather than a change of climate.",
+   "gist": "需要換的是心，不是地方。",
+   "asks": [
+    "想出國重新開始",
+    "旅行回來還是一樣煩",
+    "換了工作還是不快樂",
+    "想逃離現在的生活",
+    "搬家之後問題還在"
+   ]
+  },
+  {
+   "id": "seneca-28-7",
+   "work": "道德書簡",
+   "label": "第 28 封信",
+   "quote": "The person you are matters more than the place to which you go",
+   "text": "That trouble once removed, all change of scene will become pleasant; though you may be driven to the uttermost ends of the earth, in whatever corner of a savage land you may find yourself, that place, however forbidding, will be to you a hospitable abode. The person you are matters more than the place to which you go ; for that reason we should not make the mind a bondsman to any one place. Live in this belief: “I am not born for any one corner of the universe; this whole world is my country.”",
+   "gist": "你是什麼樣的人，比你去什麼地方重要。",
+   "asks": [
+    "一定要進大公司嗎？",
+    "沒考上好學校，人生就輸了嗎？",
+    "留在小地方是不是沒前途？",
+    "該去大城市發展嗎？",
+    "學歷不好會被看不起"
+   ]
+  },
+  {
+   "id": "seneca-42-5",
+   "work": "道德書簡",
+   "label": "第 42 封信",
+   "quote": "we regard as free gifts the things for which we spend our very selves.",
+   "text": "Some objects are superfluous; others are not worth the price we pay for them. But we do not see this clearly, and we regard things as free gifts when they really cost us very dear. we regard as free gifts the things for which we spend our very selves. These we should refuse to buy, if we were compelled to give in payment for them our houses or some attractive and profitable estate; but we are eager to attain them at the cost of anxiety, of danger, and of lost honour, personal freedom, and time; so true it is that each man regards nothing as cheaper than himself.",
+   "gist": "我們以為付錢才叫買，卻把用自己換來的東西當成免費的。",
+   "asks": [
+    "為了工作賠上健康",
+    "加班換升遷值得嗎？",
+    "為了賺錢沒時間陪家人",
+    "成功的代價是不是太大？",
+    "我用青春換到了什麼？",
+    "高薪但沒有生活"
+   ]
+  },
+  {
+   "id": "seneca-42-6",
+   "work": "道德書簡",
+   "label": "第 42 封信",
+   "quote": "let us see how much we must pay for that which we crave. Very often the things that cost nothing cost us the most heavily",
+   "text": "let us see how much we must pay for that which we crave. Very often the things that cost nothing cost us the most heavily ; I can show you many objects the quest and acquisition of which have wrested freedom from our hands. We should belong to ourselves, if only these things did not belong to us.",
+   "gist": "想要一樣東西時，先看看要付出多少。看起來不用錢的，往往最貴。",
+   "asks": [
+    "該不該接這個升遷？",
+    "要不要念研究所？",
+    "這個機會看起來很好，我該接受嗎？",
+    "想創業但要犧牲很多",
+    "怎麼判斷一件事值不值得？"
+   ]
+  },
+  {
+   "id": "seneca-52-8",
+   "work": "道德書簡",
+   "label": "第 52 封信",
+   "quote": "Why do you take pleasure in being praised by men whom you yourself cannot praise?",
+   "text": "How mad is he who leaves the lecture-room in a happy frame of mind simply because of applause from the ignorant! Why do you take pleasure in being praised by men whom you yourself cannot praise? Fabianus used to give popular talks, but his audience listened with self-control. Occasionally a loud shout of praise would burst forth, but it was prompted by the greatness of his subject, and not by the sound of oratory that slipped forth pleasantly and softly.",
+   "gist": "你自己都不欣賞的人稱讚你，你為什麼要高興？",
+   "asks": [
+    "很在意按讚數",
+    "沒有人稱讚就覺得沒做好",
+    "一直想得到主管肯定",
+    "我活在別人的評價裡",
+    "想證明自己給看不起我的人看"
+   ]
+  },
+  {
+   "id": "seneca-55-6",
+   "work": "道德書簡",
+   "label": "第 55 封信",
+   "quote": "A friend should be retained in the spirit; such a friend can never be absent.",
+   "text": "And we ought to bear the absence of friends cheerfully, just because everyone is bound to be often absent from his friends even when they are present. Include among such cases, in the first place, the nights spent apart, then the different engagements which each of two friends has, then the private studies of each and their excursions into the country, and you will see that foreign travel does not rob us of much. A friend should be retained in the spirit; such a friend can never be absent. He can see every day whomsoever he desires to see.",
+   "gist": "把朋友放在心裡，這樣的朋友就不會離開。",
+   "asks": [
+    "好朋友出國了",
+    "跟老朋友越來越少聯絡",
+    "遠距離的朋友怎麼維持？",
+    "家人不在身邊很想念",
+    "畢業之後大家都散了"
+   ]
+  },
+  {
+   "id": "seneca-63-2",
+   "work": "道德書簡",
+   "label": "第 63 封信",
+   "quote": "Let not the eyes be dry when we have lost a friend, nor let them overflow. We may weep, but we must not wail.",
+   "text": "Even such a man will be stung by an event like this, but it will be only a sting. We, however, may be forgiven for bursting into tears, if only our tears have not flowed to excess, and if we have checked them by our own efforts. Let not the eyes be dry when we have lost a friend, nor let them overflow. We may weep, but we must not wail.",
+   "gist": "失去朋友時，眼睛不必是乾的，也不要讓淚水氾濫。可以哭。",
+   "asks": [
+    "親人走了，我一直哭",
+    "我是不是太難過了？",
+    "寵物離開了，好想牠",
+    "別人叫我不要哭",
+    "難過多久才算正常？"
+   ]
+  },
+  {
+   "id": "seneca-63-5",
+   "work": "道德書簡",
+   "label": "第 63 封信",
+   "quote": "Let us see to it that the recollection of those whom we have lost becomes a pleasant memory to us.",
+   "text": "Let us see to it that the recollection of those whom we have lost becomes a pleasant memory to us. No man reverts with pleasure to any subject which he will not be able to reflect upon without pain. So too it cannot but be that the names of those whom we have loved and lost come back to us with a sort of sting; but there is a pleasure even in this sting.",
+   "gist": "讓對失去的人的回憶，慢慢成為一份愉快的回憶。",
+   "asks": [
+    "想起過世的外婆就難過",
+    "不敢看以前的照片",
+    "怎麼紀念離開的人？",
+    "忘不了他，是不是不好？",
+    "想到媽媽已經不在了"
+   ]
+  },
+  {
+   "id": "seneca-71-3",
+   "work": "道德書簡",
+   "label": "第 71 封信",
+   "quote": "Our plans miscarry because they have no aim. When a man does not know what harbour he is making for, no wind is the right wind.",
+   "text": "Our plans miscarry because they have no aim. When a man does not know what harbour he is making for, no wind is the right wind. Chance must necessarily have great influence over our lives, because we live by chance. It is the case with certain men, however, that they do not know that they know certain things.",
+   "gist": "計畫落空，是因為沒有目標。不知道要去哪個港口，什麼風都不會是順風。",
+   "asks": [
+    "不知道人生要往哪裡走",
+    "做了很多事卻沒有方向",
+    "職涯很迷惘",
+    "該選哪一條路？",
+    "我什麼都想要，不知道要什麼",
+    "努力了但好像走錯路"
+   ]
+  },
+  {
+   "id": "seneca-76-2",
+   "work": "道德書簡",
+   "label": "第 76 封信",
+   "quote": "Now what is more foolish than refusing to learn, simply because one has not been learning for a long time?",
+   "text": "you say. Yes, fine indeed! Now what is more foolish than refusing to learn, simply because one has not been learning for a long time? “What do you mean? Must I follow the fashion set by the fops and youngsters?”",
+   "gist": "因為很久沒學就不肯再學，沒有比這更傻的了。",
+   "asks": [
+    "現在開始學會不會太晚？",
+    "三十幾歲轉行來得及嗎？",
+    "數學很差，還能學機器學習嗎？",
+    "離開學校很久，怕學不會",
+    "年紀大了還要念書嗎？"
+   ]
+  },
+  {
+   "id": "seneca-78-7",
+   "work": "道德書簡",
+   "label": "第 78 封信",
+   "quote": "Two elements must therefore be rooted out once for all⁠—the fear of future suffering, and the recollection of past suffering; since the latter no longer concerns me, and the former concerns me not yet.",
+   "text": "Two elements must therefore be rooted out once for all⁠—the fear of future suffering, and the recollection of past suffering; since the latter no longer concerns me, and the former concerns me not yet.",
+   "gist": "有兩樣東西要拔掉：對未來痛苦的害怕，和對過去痛苦的回想。後者已經不關我的事，前者還不關我的事。",
+   "asks": [
+    "一直想起以前的失敗",
+    "過去的事放不下",
+    "後悔當初的選擇",
+    "怕再受一次傷",
+    "不是後悔過去就是擔心未來"
+   ]
+  },
+  {
+   "id": "seneca-78-11",
+   "work": "道德書簡",
+   "label": "第 78 封信",
+   "quote": "It is your body that is hampered by ill-health, and not your soul as well.",
+   "text": "“But,” you object, “my illness does not allow me to be doing anything; it has withdrawn me from all my duties.” It is your body that is hampered by ill-health, and not your soul as well. It is for this reason that it clogs the feet of the runner and will hinder the handiwork of the cobbler or the artisan; but if your soul be habitually in practice, you will plead and teach, listen and learn, investigate and meditate. What more is necessary?",
+   "gist": "生病困住的是你的身體，不是你的心。",
+   "asks": [
+    "生病請長假，覺得自己沒用",
+    "住院什麼都不能做",
+    "復健好漫長",
+    "身體一直不好，很灰心",
+    "病了以後覺得自己是負擔"
+   ]
+  },
+  {
+   "id": "seneca-96-2",
+   "work": "道德書簡",
+   "label": "第 96 封信",
+   "quote": "in all the evils to which you refer, there is really only one⁠—the fact that you do chafe and complain?",
+   "text": "in all the evils to which you refer, there is really only one⁠—the fact that you do chafe and complain? If you ask me, I think that for a man there is no misery unless there be something in the universe which he thinks miserable. I shall not endure myself on that day when I find anything unendurable.",
+   "gist": "在你說的那些壞事裡，真正的壞事只有一件：你在煩躁和抱怨。",
+   "asks": [
+    "我一直抱怨工作",
+    "每天都在生悶氣",
+    "什麼事都看不順眼",
+    "越抱怨越煩",
+    "怎麼停止抱怨？"
+   ]
+  },
+  {
+   "id": "seneca-96-4",
+   "work": "道德書簡",
+   "label": "第 96 封信",
+   "quote": "A long life includes all these troubles, just as a long journey includes dust and mud and rain.",
+   "text": "It was disease of the bladder that made you apprehensive; downcast letters came from you; you were continually getting worse; I will touch the truth more closely, and say that you feared for your life. But come, did you not know, when you prayed for long life, that this was what you were praying for? A long life includes all these troubles, just as a long journey includes dust and mud and rain. “But,” you cry, “I wished to live, and at the same time to be immune from all ills.” Such a womanish cry does no credit to a man.",
+   "gist": "長長的人生包含這些麻煩，就像遠路上會有灰塵、泥巴和雨。",
+   "asks": [
+    "為什麼人生這麼多麻煩？",
+    "一件事剛解決又來一件",
+    "生活好難",
+    "什麼時候才能輕鬆？",
+    "鳥事一直來"
+   ]
+  },
+  {
+   "id": "seneca-98-4",
+   "work": "道德書簡",
+   "label": "第 98 封信",
+   "quote": "in waiting for the future it will lose the present blessings which it might enjoy.",
+   "text": "If you are thus poised, nothing will affect you and a man will be thus poised if he reflects on the possible ups and downs in human affairs before he feels their force, and if he comes to regard children, or wife, or property, with the idea that he will not necessarily possess them always and that he will not be any more wretched just because he ceases to possess them. It is tragic for the soul to be apprehensive of the future and wretched in anticipation of wretchedness, consumed with an anxious desire that the objects which give pleasure may remain in its possession to the very end. in waiting for the future it will lose the present blessings which it might enjoy. And there is no difference between grief for something lost and the fear of losing it.",
+   "gist": "一直等著未來，就會失去現在本來可以享受的好東西。",
+   "asks": [
+    "沒辦法享受當下",
+    "做喜歡的事也有罪惡感",
+    "休息時覺得自己在浪費時間",
+    "做興趣專案一直想能不能賺錢",
+    "不敢開心，怕很快就沒了"
+   ]
+  },
+  {
+   "id": "seneca-98-5",
+   "work": "道德書簡",
+   "label": "第 98 封信",
+   "quote": "He suffers more than is necessary, who suffers before it is necessary",
+   "text": "What madness it is to anticipate one’s troubles! In fine, to express my thoughts in brief compass and portray to you those busybodies and self-tormentors⁠—they are as uncontrolled in the midst of their troubles as they are before them. He suffers more than is necessary, who suffers before it is necessary ; such men do not weigh the amount of their suffering, by reason of the same failing which prevents them from being ready for it; and with the same lack of restraint they fondly imagine that their luck will last forever, and fondly imagine that their gains are bound to increase as well as merely continue. They forget this springboard on which mortal things are tossed, and they guarantee for themselves exclusively a steady continuance of the gifts of chance.",
+   "gist": "在需要受苦之前就先受苦的人，受的苦比需要的多。",
+   "asks": [
+    "我把還沒發生的事都先煩惱一遍",
+    "為將來準備和為將來焦慮差在哪？",
+    "提前擔心有用嗎？",
+    "每天都在擔心被裁員",
+    "怎麼準備未來又不焦慮？"
+   ]
+  },
+  {
+   "id": "seneca-98-7",
+   "work": "道德書簡",
+   "label": "第 98 封信",
+   "quote": "To have may be taken from us, to have had, never. A man is thankless in the highest degree if, after losing something, he feels no obligation for having received it.",
+   "text": "What resource do we find, then, in the face of these losses? Simply this⁠—to keep in memory the things we have lost, and not to suffer the enjoyment which we have derived from them to pass away along with them. To have may be taken from us, to have had, never. A man is thankless in the highest degree if, after losing something, he feels no obligation for having received it. Chance robs us of the thing, but leaves us its use and its enjoyment⁠—and we have lost this if we are so unfair as to regret. Just say to yourself: “Of all these experiences that seem so frightful, none is insuperable.",
+   "gist": "擁有可以被拿走，曾經擁有卻拿不走。失去之後還覺得沒得到過，就是不知感恩。",
+   "asks": [
+    "分手後覺得那幾年都白費了",
+    "關係結束了，之前算什麼？",
+    "失去的東西一直放不下",
+    "他離開了，我什麼都沒有了",
+    "公司倒了，幾年心血沒了"
+   ]
+  },
+  {
+   "id": "seneca-101-7",
+   "work": "道德書簡",
+   "label": "第 101 封信",
+   "quote": "There is nothing more wretched than worry over the outcome of future events",
+   "text": "One who daily puts the finishing touches to his life is never in want of time. And yet, from this want arise fear and a craving for the future which eats away the mind. There is nothing more wretched than worry over the outcome of future events ; as to the amount or the nature of that which remains, our troubled minds are set aflutter with unaccountable fear.",
+   "gist": "沒有什麼比擔心將來的結果更折磨人的了。",
+   "asks": [
+    "一直想結果會怎樣",
+    "等放榜好煎熬",
+    "不確定的感覺讓我很難受",
+    "想要一切都在掌握之中",
+    "想要人生有保證"
+   ]
+  },
+  {
+   "id": "seneca-104-6",
+   "work": "道德書簡",
+   "label": "第 104 封信",
+   "quote": "For you may be rich, and nevertheless, because your neighbour is richer, you suppose yourself to be poor exactly by the same amount in which you fall short of your neighbour.",
+   "text": "Suppose that you hold wealth to be a good: poverty will then distress you, and⁠—which is most pitiable⁠—it will be an imaginary poverty. For you may be rich, and nevertheless, because your neighbour is richer, you suppose yourself to be poor exactly by the same amount in which you fall short of your neighbour. You may deem official position a good; you will be vexed at another’s appointment or re-appointment to the consulship; you will be jealous whenever you see a name several times in the state records. Your ambition will be so frenzied that you will regard yourself last in the race if there is anyone in front of you.",
+   "gist": "就算你富有，只要鄰居更富有，你就覺得自己窮，而且剛好窮了比不上他的那一截。",
+   "asks": [
+    "同學年薪比我高很多",
+    "同年紀的人都買房了",
+    "看到別人升得比我快",
+    "跟同齡人比，我落後好多",
+    "社群上大家都過得比我好",
+    "學歷輸人一截"
+   ]
+  },
+  {
+   "id": "seneca-104-15",
+   "work": "道德書簡",
+   "label": "第 104 封信",
+   "quote": "Our lack of confidence is not the result of difficulty; the difficulty comes from our lack of confidence.",
+   "text": "To whom that ever tried have these tasks proved false? To what man did they not seem easier in the doing? Our lack of confidence is not the result of difficulty; the difficulty comes from our lack of confidence.",
+   "gist": "不是因為事情難，我們才沒有信心；是因為沒有信心，事情才變難。",
+   "asks": [
+    "我沒有自信",
+    "覺得自己做不到",
+    "這個挑戰太難了",
+    "不敢接新的任務",
+    "怕自己能力不夠",
+    "我總覺得自己不行"
+   ]
+  },
+  {
+   "id": "seneca-107-5",
+   "work": "道德書簡",
+   "label": "第 107 封信",
+   "quote": "Everyone approaches courageously a danger which he has prepared himself to meet long before, and withstands even hardships if he has previously practised how to meet them.",
+   "text": "Avoid them you cannot, but despise them you can. And you will despise them, if you often take thought and anticipate the future. Everyone approaches courageously a danger which he has prepared himself to meet long before, and withstands even hardships if he has previously practised how to meet them. But, contrariwise, the unprepared are panic-stricken even at the most trifling things. We must see to it that nothing shall come upon us unforeseen.",
+   "gist": "早就準備好面對的危險，人就敢走上前。先練習過怎麼應對，困難來了也站得住。",
+   "asks": [
+    "怎麼為壞事做準備？",
+    "怕突然失業，可以先做什麼？",
+    "要跟對方攤牌，很緊張",
+    "怎麼變得更堅強？",
+    "面對未知該怎麼準備？"
+   ]
+  }
+ ]
+}

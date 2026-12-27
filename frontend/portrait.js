@@ -59,7 +59,7 @@ const portrait = (() => {
     show(mood,false);
     if (mood === 'think') unlock();
     image.dataset.mood = mood;
-    image.setAttribute('aria-label','馬可・奧理略，神情' + labels[mood] + '，AI 插畫');
+    image.setAttribute('aria-label','斯多葛哲人，神情' + labels[mood] + '，AI 插畫');
     state.textContent = mood === 'think' ? '沉思中…' : '';
   }
   // One element per character, so that each can appear in its own time.
@@ -89,6 +89,8 @@ const portrait = (() => {
     parent.classList.add('speaking');
     state.textContent = '說話中…';
     let n = 0;
+    // A long answer appears faster, several characters at a time, so nobody waits minutes.
+    const long = parent.classList.contains('long');
     finish = () => {
       clearTimeout(timer);
       finish = null;
@@ -107,12 +109,13 @@ const portrait = (() => {
         timer = setTimeout(() => finish?.(),650);
         return;
       }
+      for (let i = 0; long && i < 6 && part.at < part.chars.length - 1; i++) part.marks[part.at++].className = 'ink';
       const char = part.chars[part.at++], pause = /[，。；：？！…、\n]/.test(char);
       part.marks[part.at - 1].className = 'ink';
       // Lips close at every pause and alternate every few characters.
       show(mood,!pause && n % 4 < 2);
       if (!pause && n++ % 2 === 0) beep();
-      timer = setTimeout(step,!pause ? 45 : /[。？！…]/.test(char) ? 340 : 170);
+      timer = setTimeout(step,!pause ? 45 : /[。？！…]/.test(char) && !long ? 340 : long ? 90 : 170);
     })();
     parent.addEventListener('click',() => finish?.(),{once:true});
   }

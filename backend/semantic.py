@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from embed_and_index import build
 from parse_epub import ROOT
 
-from . import cloud, epictetus
+from . import cloud, stoics
 from .search import DIM, MODEL, Hybrid
 
 
@@ -58,8 +58,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     hybrid = Hybrid(build()[0])
     print(len(hybrid.keys), "passages", sum(1 for _ in hybrid.units()), "texts", MODEL)
-    print(len(epictetus.ROWS), "Epictetus", len(epictetus.teachings.units()), "texts")
+    for author in stoics.teachings:
+        print(len(author.keys), author.path.stem, len(author.units()), "texts")
     if args.allow_paid:
-        for index in (hybrid, epictetus.teachings):
+        for index in (hybrid, *stoics.teachings):
             built = asyncio.run(build_index(index))
             print(index.path.name, "built" if built else "already up to date")

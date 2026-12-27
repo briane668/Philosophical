@@ -1,4 +1,4 @@
-// What Marcus remembers. Kept in this browser only, and sent only along with a question.
+// What the philosopher remembers. Kept in this browser only, and sent only along with a question.
 const memory = (() => {
   const el = id => document.getElementById(id);
   const key = 'agora-memory-v1:' + new URL('.', location.href).pathname, MAX = 40;
@@ -90,7 +90,7 @@ const memory = (() => {
     else if (on) try { await navigator.storage?.persist?.(); } catch { /* best effort */ }
   };
   el('memoryErase').onclick = () => {
-    if (!confirm('刪除馬可記得的所有事？無法復原。')) return;
+    if (!confirm('刪除哲人記得的所有事？無法復原。「關於我」不受影響。')) return;
     try { localStorage.removeItem(key); status.textContent = '已全部刪除，記憶已關閉。'; draw(); }
     catch { status.textContent = '瀏覽器無法刪除，請清除此網站資料。'; }
   };
@@ -115,6 +115,19 @@ const memory = (() => {
     } catch { status.textContent = '這不是有效的記憶備份，或空間不足。原有筆記沒有更動。'; }
     el('memoryFile').value = '';
   };
+  // A self-description the user writes. Sent with every question until it is cleared.
+  const slot = 'agora-about-v1:' + new URL('.', location.href).pathname, field = el('aboutMe');
+  function about() {
+    try { return (localStorage.getItem(slot) || '').trim().slice(0,600); } catch { return ''; }
+  }
+  field.value = about();
+  field.onchange = () => {
+    const value = field.value.trim();
+    try {
+      if (value) localStorage.setItem(slot,value); else localStorage.removeItem(slot);
+      status.textContent = value ? '「關於我」已儲存。' : '「關於我」已清空。';
+    } catch { status.textContent = '無法儲存，請檢查瀏覽器空間或網站權限。'; }
+  };
   window.addEventListener('storage', e => { if (e.key === key || e.key === null) draw(); });
-  return {notes,keep,draw,load};
+  return {notes,keep,draw,load,about};
 })();

@@ -163,7 +163,7 @@
     const subject = field(form,'你在決定什麼？',{value:title.slice(0,200), rows:0, max:200, required:true, placeholder:'例如：要不要接下外派的機會'});
     const reason = field(form,'你目前傾向怎麼做？最有力的理由是什麼？',{required:true});
     const actions = node(form,'div','','actions');
-    node(actions,'button','請馬可反問','primary');
+    node(actions,'button','請哲人反問','primary');
     button(actions,'返回',() => leave(decisions));
     form.onsubmit = event => {
       event.preventDefault();

@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const log = $('#log'), input = $('textarea'), send = $('#send'), dialog = $('dialog');
+const log = $('#log'), input = $('#question'), send = $('#send'), dialog = $('dialog');
 const picker = $('#model'), consent = $('#consent');
 let models = [], available = false;
 function selectModel() {
@@ -29,7 +29,7 @@ function add(parent, tag, text, className = '') {
 class ApiError extends Error {}
 
 async function api(url, options) {
-  if (/^sources\/(local|epictetus)-/.test(url)) return device.source(url.slice(8));
+  if (/^sources\/(local|epictetus|seneca)-/.test(url)) return device.source(url.slice(8));
   if (url === 'chat' && (window.staticEdition || picker.value === 'personal'))
     return device.chat(JSON.parse(options.body), options.signal);
   let response;
@@ -153,22 +153,38 @@ function bottom() {
 // The conversation on screen, and what the model needs to know of it.
 let chat = null, items = [];
 const turns = () => items.flatMap(({message, result}) => [{role:'user', content:message},
-  {role:'assistant', content:[...result.answer.map(a => a.text), result.follow_up_question].join('\n').trim()}]).slice(-16);
+  {role:'assistant', content:[...result.answer.map(a => a.text), result.follow_up_question].join('\n').trim().slice(0,2400)}]).slice(-16);
 // `sent` holds the memory notes for a fresh reply and is undefined for a restored one.
 function show(article, message, result, sent) {
   article.replaceChildren();
-  add(article, 'small', result.status === 'ok' ? '馬可・奧理略' :
-    ({safety_support:'安全支持', about:'馬可・奧理略', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
+  add(article, 'small', result.status === 'ok' ? '斯多葛哲人' :
+    ({safety_support:'安全支持', about:'斯多葛哲人', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
   const lines = [];
+  article.classList.toggle('long', result.answer.length > 1);
   for (const part of result.answer) {
-    lines.push(add(article, 'p', part.text));
-    for (const c of result.citations.filter(c => part.evidence_ids.includes(c.evidence_id))) {
-      add(article, 'button', '查閱原典　' + locator(c), 'citation').onclick = () => read(c);
+    const cited = result.citations.filter(c => part.evidence_ids.includes(c.evidence_id));
+    const say = (parent, text) => { for (const line of text.split(/\n+/)) if (line.trim()) lines.push(add(parent, 'p', line.trim())); };
+    if (part.kind === 'letter') {
+      lines.push(add(article, 'h3', '寫給現在的你'));
+      say(add(article, 'blockquote', '', 'letter'), part.text);
+    } else if (part.kind === 'point') {
+      // A long answer shows whose words each step rests on before explaining them.
+      lines.push(add(article, 'h3', part.title));
+      for (const c of cited) {
+        const quote = add(article, 'blockquote', '', 'passage');
+        lines.push(add(quote, 'strong', c.locator.label ? c.author : '馬可・奧理略'));
+        if (c.ai_translation) lines.push(add(quote, 'p', c.ai_translation));
+        add(quote, 'button', '《' + c.work + '》' + (c.locator.label || '第 ' + c.locator.book + ' 卷 · 本版第 ' + c.locator.paragraph + ' 段'), 'citation').onclick = () => read(c);
+      }
+      say(article, part.text);
+    } else {
+      say(article, part.text);
+      for (const c of cited) add(article, 'button', '查閱原典　' + locator(c), 'citation').onclick = () => read(c);
     }
   }
   for (const event of result.life || []) {
     const note = add(article, 'details', '', 'life');
-    add(note, 'summary', '他的生平　' + event.title);
+    add(note, 'summary', '馬可的生平　' + event.title);
     add(note, 'p', event.text);
     if (event.quote) add(note, 'p', '“' + event.quote + '”').lang = 'en';
     const link = add(note, 'a', event.source + ' ↗');
@@ -189,8 +205,8 @@ function show(article, message, result, sent) {
   if (result.status === 'ok') {
     const choices = add(article, 'div', '', 'followups');
     const prompts = result.need === 'comfort' ?
-      ['陪我想想接下來怎麼辦', '你經歷過類似的事嗎？'] :
-      ['給我具體的建議', '挑戰我的想法', '我不同意', '你經歷過類似的事嗎？'];
+      ['陪我想想接下來怎麼辦', '深入談談這件事'] :
+      [...(result.answer.length > 1 ? [] : ['深入談談這件事']), '給我具體的建議', '挑戰我的想法', '我不同意'];
     for (const text of prompts) {
       if (message === text) continue;
       add(choices, 'button', text).onclick = () => {
@@ -236,7 +252,7 @@ $('form').onsubmit = async event => {
   $('#welcome').hidden = true;
   add(log, 'p', message, 'user');
   const article = add(log, 'article', '');
-  portrait.ponder(add(article, 'p', '馬可正在想…', 'thinking'));
+  portrait.ponder(add(article, 'p', '正在想…', 'thinking'));
   const controller = active = new AbortController(), sent = memory.notes();
   input.value = '';
   portrait.face('think');
@@ -246,7 +262,7 @@ $('form').onsubmit = async event => {
     const result = await api('chat', {
       method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
       body:JSON.stringify({message, model_id:picker.value, cloud_consent:consent.checked || picker.value === 'personal', history:historyTurns, philosopher_id:'marcus_aurelius',
-        memory:sent && sent.map(({date,text}) => ({date,text})), today:desk.day()})
+        memory:sent && sent.map(({date,text}) => ({date,text})), today:desk.day(), about:memory.about() || undefined})
     });
     if (active !== controller) return;
     show(article, message, result, sent);
@@ -271,7 +287,9 @@ $('form').onsubmit = async event => {
       active = null;
       update();
       bottom();
-      input.focus();
+      // A long answer is read from its beginning.
+      if (article.classList.contains('long')) article.previousElementSibling.scrollIntoView();
+      input.focus({preventScroll:true});
     }
   }
 };

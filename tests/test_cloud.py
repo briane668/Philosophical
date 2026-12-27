@@ -188,7 +188,7 @@ class SemanticTest(unittest.IsolatedAsyncioTestCase):
                     message=message, model_id="mini", cloud_consent=True
                 )
                 await main.run_dialogue(request, limiter=None)
-                keys = [k for k in seen[-1] if not k.startswith("epictetus-")]
+                keys = [k for k in seen[-1] if not k.startswith(("epictetus-", "seneca-"))]
                 self.assertTrue(keys[0].endswith("-" + target), message)
                 self.assertEqual(len(keys), 5)
 

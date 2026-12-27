@@ -77,7 +77,7 @@ const portrait = (() => {
   function ponder(line) {
     letters(line,'pondering').forEach((mark,i) => { mark.style.animationDelay = i*0.16 + 's'; });
   }
-  // Each character soaks in like ink. Reveal text already on the page, so layout and screen readers get all of it at once.
+  // Each character fades in after the last. Reveal text already on the page, so layout and screen readers get all of it at once.
   function speak(parent, lines, next) {
     face(next);
     if (still.matches || !lines.length) return;
@@ -104,7 +104,7 @@ const portrait = (() => {
         parent.classList.remove('speaking');
         state.textContent = '';
         show(mood,false);
-        timer = setTimeout(() => finish?.(),1300);
+        timer = setTimeout(() => finish?.(),650);
         return;
       }
       const char = part.chars[part.at++], pause = /[，。；：？！…、\n]/.test(char);

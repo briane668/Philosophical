@@ -35,6 +35,7 @@ with sync_playwright() as p:
 
     def start():
         page.goto(url)
+        page.click("#clear")
         page.evaluate(fake_vault)
 
     def say(text, **draft):
@@ -100,7 +101,7 @@ with sync_playwright() as p:
         assert page.evaluate("memoryPanel.scrollWidth <= memoryPanel.clientWidth")
     page.click("#memoryErase")
     assert stored() == {"on": False, "notes": []}
-    assert page.evaluate("Object.keys(localStorage).length") == 0
+    assert page.evaluate("Object.keys(localStorage).filter(k => k.includes('memory')).length") == 0
     for content in (b"no", b'{"on":true,"notes":[{"id":1}]}', backup):
         page.set_input_files(
             "#memoryFile",
@@ -113,7 +114,7 @@ with sync_playwright() as p:
 
     # The oldest notes go first, and damaged data is left untouched.
     page.evaluate(
-        """() => { const k = Object.keys(localStorage)[0];
+        """() => { const k = Object.keys(localStorage).find(k => k.includes('memory'));
         localStorage.setItem(k, JSON.stringify({on:true, notes:Array.from({length:40},
           (_, i) => ({id:'n' + i, date:'2026-01-01', text:'第' + i + '件事'}))})); }"""
     )
@@ -121,12 +122,12 @@ with sync_playwright() as p:
     say("新的事", remember="養了一隻貓", replaces="none")
     notes = stored()["notes"]
     assert (len(notes), notes[0]["id"], notes[-1]["text"]) == (40, "n1", "養了一隻貓")
-    page.evaluate("localStorage.setItem(Object.keys(localStorage)[0], '{oops')")
+    page.evaluate("localStorage.setItem(Object.keys(localStorage).find(k => k.includes('memory')), '{oops')")
     start()
     expect(page.locator("#memoryBar")).to_contain_text("無法讀取")
     say("還能聊嗎", remember="養了一隻狗", replaces="none")
     expect(page.locator("article").last).to_contain_text("先做眼前這一步")
-    assert page.evaluate("Object.values(localStorage)[0]") == "{oops"
+    assert page.evaluate("localStorage[Object.keys(localStorage).find(k => k.includes('memory'))]") == "{oops"
 
     # The portrait thinks, speaks with the chosen face, and always ends with closed lips.
     page.evaluate("localStorage.clear()")

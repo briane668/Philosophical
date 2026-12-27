@@ -77,6 +77,9 @@ async function init() {
     $('.models').hidden = models.length === 1;
     ready = true;
     selectModel();
+    const last = chats.current();
+    if (last) restore(last);
+    await vault.restore();
   } catch {
     $('#mode').textContent = '連線失敗，請重新整理';
   }
@@ -144,6 +147,82 @@ function update() {
 function bottom() {
   $('#scroll').scrollTop = $('#scroll').scrollHeight;
 }
+// The conversation on screen, and what the model needs to know of it.
+let chat = null, items = [];
+const turns = () => items.flatMap(({message, result}) => [{role:'user', content:message},
+  {role:'assistant', content:[...result.answer.map(a => a.text), result.follow_up_question].join('\n').trim()}]).slice(-16);
+// `sent` holds the memory notes for a fresh reply and is undefined for a restored one.
+function show(article, message, result, sent) {
+  article.replaceChildren();
+  add(article, 'small', result.status === 'ok' ? '馬可・奧理略' :
+    ({safety_support:'安全支持', about:'馬可・奧理略', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
+  const lines = [];
+  for (const part of result.answer) {
+    lines.push(add(article, 'p', part.text));
+    for (const c of result.citations.filter(c => part.evidence_ids.includes(c.evidence_id))) {
+      add(article, 'button', '查閱原典　' + locator(c), 'citation').onclick = () => read(c);
+    }
+  }
+  for (const event of result.life || []) {
+    const note = add(article, 'details', '', 'life');
+    add(note, 'summary', '他的生平　' + event.title);
+    add(note, 'p', event.text);
+    if (event.quote) add(note, 'p', '“' + event.quote + '”').lang = 'en';
+    const link = add(note, 'a', event.source + ' ↗');
+    link.href = event.url;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+  }
+  if (result.follow_up_question) lines.push(add(article, 'p', result.follow_up_question));
+  // Safety support appears at once, without any performance. So do restored replies.
+  if (sent !== undefined && ['ok','about'].includes(result.status)) portrait.speak(article, lines, result.mood);
+  else portrait.face(result.status === 'safety_support' ? 'warm' : 'calm');
+  const undo = sent !== undefined && result.remember && memory.keep(result.remember,sent);
+  if (undo) {
+    const note = add(article, 'p', '已記下：' + result.remember.text + ' ', 'remembered');
+    add(note, 'button', '不要記').onclick = () => { if (undo()) note.textContent = '已取消，沒有記下。'; };
+  }
+  log.querySelector('.followups')?.remove();
+  if (result.status === 'ok') {
+    const choices = add(article, 'div', '', 'followups');
+    const prompts = result.need === 'comfort' ?
+      ['陪我想想接下來怎麼辦', '你經歷過類似的事嗎？'] :
+      ['給我具體的建議', '挑戰我的想法', '我不同意', '你經歷過類似的事嗎？'];
+    for (const text of prompts) {
+      if (message === text) continue;
+      add(choices, 'button', text).onclick = () => {
+        if (active || input.value.trim()) return input.focus();
+        if (!$('#permission').hidden && !consent.checked) return consent.focus();
+        input.value = text;
+        update();
+        $('form').requestSubmit();
+      };
+    }
+    const follow = new RegExp(library.rules.FOLLOW,'i');
+    const topic = [...historyTurns.filter(t => t.role === 'user').map(t => t.content), message].filter(t => !follow.test(t)).pop();
+    if (topic) add(choices, 'button', '記成決定 ↗').onclick = () => {
+      // Same-origin handover in memory. The conversation is not written to storage.
+      window.pendingDecision = topic;
+      if (!window.open('desk.html#decisions')) window.pendingDecision = null;
+    };
+  }
+}
+function restore(saved) {
+  $('#clear').click();
+  chat = saved.id;
+  items = saved.items;
+  chats.remember(chat);
+  $('#welcome').hidden = true;
+  for (const {message, result} of items) {
+    add(log, 'p', message, 'user');
+    show(add(log, 'article', ''), message, result);
+  }
+  portrait.face('calm');
+  historyTurns = turns();
+  bottom();
+}
+chats.onopen = restore;
+chats.onremove = id => { if (chat && (!id || id === chat)) $('#clear').click(); };
 $('form').onsubmit = async event => {
   event.preventDefault();
   if (active) return active.abort();
@@ -166,67 +245,16 @@ $('form').onsubmit = async event => {
         memory:sent && sent.map(({date,text}) => ({date,text})), today:desk.day()})
     });
     if (active !== controller) return;
-    article.replaceChildren();
-    add(article, 'small', result.status === 'ok' ? '馬可・奧理略' :
-      ({safety_support:'安全支持', about:'馬可・奧理略', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
-    const lines = [];
-    for (const part of result.answer) {
-      lines.push(add(article, 'p', part.text));
-      for (const c of result.citations.filter(c => part.evidence_ids.includes(c.evidence_id))) {
-        add(article, 'button', '查閱原典　' + locator(c), 'citation').onclick = () => read(c);
-      }
-    }
-    for (const event of result.life || []) {
-      const note = add(article, 'details', '', 'life');
-      add(note, 'summary', '他的生平　' + event.title);
-      add(note, 'p', event.text);
-      if (event.quote) add(note, 'p', '“' + event.quote + '”').lang = 'en';
-      const link = add(note, 'a', event.source + ' ↗');
-      link.href = event.url;
-      link.target = '_blank';
-      link.rel = 'noreferrer';
-    }
-    if (result.follow_up_question) lines.push(add(article, 'p', result.follow_up_question));
-    // Safety support appears at once, without any performance.
-    if (['ok','about'].includes(result.status)) portrait.speak(article, lines, result.mood);
-    else portrait.face(result.status === 'safety_support' ? 'warm' : 'calm');
-    const undo = result.remember && memory.keep(result.remember,sent);
-    if (undo) {
-      const note = add(article, 'p', '已記下：' + result.remember.text + ' ', 'remembered');
-      add(note, 'button', '不要記').onclick = () => { if (undo()) note.textContent = '已取消，沒有記下。'; };
-    }
-    log.querySelector('.followups')?.remove();
+    show(article, message, result, sent);
     if (result.status === 'needs_key') {
       add(article, 'button', '設定金鑰', 'citation').onclick = () => $('#settings').click();
       input.value = message;
       return;
     }
-    if (result.status === 'ok') {
-      const choices = add(article, 'div', '', 'followups');
-      const prompts = result.need === 'comfort' ?
-        ['陪我想想接下來怎麼辦', '你經歷過類似的事嗎？'] :
-        ['給我具體的建議', '挑戰我的想法', '我不同意', '你經歷過類似的事嗎？'];
-      for (const text of prompts) {
-        if (message === text) continue;
-        add(choices, 'button', text).onclick = () => {
-          if (active || input.value.trim()) return input.focus();
-          if (!$('#permission').hidden && !consent.checked) return consent.focus();
-          input.value = text;
-          update();
-          $('form').requestSubmit();
-        };
-      }
-      const follow = new RegExp(library.rules.FOLLOW,'i');
-      const topic = [...historyTurns.filter(t => t.role === 'user').map(t => t.content), message].filter(t => !follow.test(t)).pop();
-      if (topic) add(choices, 'button', '記成決定 ↗').onclick = () => {
-        // Same-origin handover in memory. The conversation is not written to storage.
-        window.pendingDecision = topic;
-        if (!window.open('desk.html#decisions')) window.pendingDecision = null;
-      };
-    }
-    const response = [...result.answer.map(a => a.text), result.follow_up_question].join('\n');
-    historyTurns = [...historyTurns, {role:'user', content:message},
-      {role:'assistant', content:response.trim()}].slice(-16);
+    items.push({message, result:{...result, remember:null}});
+    chat ??= crypto.randomUUID?.() || Date.now() + '-' + Math.random();
+    chats.save(chat, items);
+    historyTurns = turns();
   } catch (error) {
     if (active !== controller) return;
     portrait.face('calm');
@@ -256,6 +284,9 @@ $('#clear').onclick = () => {
   active = null;
   portrait.face('calm');
   historyTurns = [];
+  items = [];
+  chat = null;
+  chats.remember(null);
   consent.checked = false;
   log.replaceChildren();
   input.value = '';
@@ -289,12 +320,8 @@ for (const button of document.querySelectorAll('#ideas button')) {
 }
 function personalModel(enabled) {
   if (!ready) return;
-  const draft = input.value;
-  $('#clear').click();
   picker.value = enabled ? 'personal' : models[0].id;
   selectModel();
-  input.value = draft;
-  update();
 }
 async function install() {
   $('#installation').hidden = false;
@@ -303,7 +330,16 @@ async function install() {
   manifest.href = 'manifest.webmanifest';
   document.head.append(manifest);
   try {
-    await navigator.serviceWorker.register('./sw.js');
+    const worker = await navigator.serviceWorker.register('./sw.js');
+    // Offer a new version instead of leaving people to force a reload.
+    const offer = () => { $('#update').hidden = !(worker.waiting && navigator.serviceWorker.controller); };
+    worker.addEventListener('updatefound', () => worker.installing?.addEventListener('statechange', offer));
+    offer();
+    $('#update').onclick = () => {
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {once:true});
+      worker.waiting?.postMessage('update');
+    };
+    window.addEventListener('focus', () => worker.update().catch(() => {}));
     await navigator.serviceWorker.ready;
     $('#cacheState').textContent = '離線閱讀與書桌已就緒。對話需要連網。';
   } catch {

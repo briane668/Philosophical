@@ -12,7 +12,7 @@
 <script src="search.js" defer></script><script src="device.js" defer></script>
 <script src="vault.js" defer></script>
 <script src="desk-core.js" defer></script>
-<script src="portrait.js" defer></script><script src="memory.js" defer></script><script src="app.js" defer></script>
+<script src="portrait.js" defer></script><script src="history.js" defer></script><script src="memory.js" defer></script><script src="app.js" defer></script>
 <link rel="stylesheet" href="notes.css">
 <script src="notes.js" defer></script>
 </head>
@@ -27,7 +27,7 @@
 <footer>公元 121 – 180</footer>
 </aside>
 <section>
-<div class="bar"><span class="eyebrow">沉思錄</span><span id="mode">連線中…</span><div class="tools"><button type="button" id="memoryBar"></button><button type="button" id="sound"></button></div></div>
+<div class="bar"><span class="eyebrow">沉思錄</span><span id="mode">連線中…</span><div class="tools"><button type="button" id="history">歷史</button><button type="button" id="memoryBar"></button><button type="button" id="sound"></button></div></div>
 <div class="models"><label for="model">對話模型</label>
 <select id="model" disabled aria-describedby="mode"></select>
 </div>
@@ -68,14 +68,14 @@
 <h2 id="settingsTitle">我的 OpenAI 金鑰</h2>
 <p>對話需要金鑰。瀏覽器會直接連到 OpenAI，費用由你的帳戶負擔。只在可信任的私人裝置與網站使用。</p>
 <label id="entry">API Key<input id="secret" type="password" autocomplete="off" spellcheck="false" placeholder="貼上自己的金鑰"></label>
-<label id="remember"><input id="persist" type="checkbox"> 用密碼加密保存在此裝置</label>
-<label id="password" hidden>解鎖密碼（至少 12 字元）<input id="phrase" type="password" autocomplete="off"></label>
+<label id="remember"><input id="persist" type="checkbox"> 記住在這台裝置，下次自動載入</label>
+<label id="password" hidden><span id="phraseHint"></span><input id="phrase" type="password" autocomplete="off"></label>
 <p id="notice">使用金鑰即表示同意：提問時，問題、最近十六則訊息、摘句及已開啟的記憶筆記會傳給 OpenAI 處理，並依其政策留存。<a href="https://platform.openai.com/docs/guides/your-data" target="_blank" rel="noopener noreferrer">資料政策 ↗</a></p>
 <small id="state"></small>
 <p role="status" id="feedback"></p>
 <button id="use"></button> <button id="forget">刪除已存金鑰</button>
 <h3>關於馬可</h3>
-<p>馬可是 AI 模擬的角色，肖像由 AI 繪製。回答僅供反思，無法取代專業醫療。對話不會儲存，重新整理就會清除。</p>
+<p>馬可是 AI 模擬的角色，肖像由 AI 繪製。回答僅供反思，無法取代專業醫療。對話保存在這個瀏覽器，未加密，可在「歷史」刪除或關閉。</p>
 <div id="installation" hidden><h3>安裝到手機</h3>
 <p>iPhone 用 Safari 分享 → 加入主畫面。Android 用 Chrome 選單 → 安裝應用程式或加到主畫面。安裝後連網開啟一次。</p>
 <small id="cacheState"></small></div>
@@ -90,4 +90,14 @@
 <div class="memoryActions"><button id="memoryExport">匯出備份</button><button id="memoryImport">匯入備份</button><button id="memoryErase">全部刪除</button></div>
 <input type="file" id="memoryFile" accept="application/json,.json" hidden aria-label="記憶備份檔">
 </dialog>
+<dialog id="historyPanel" aria-labelledby="historyTitle">
+<button id="historyClose">關閉</button><div class="eyebrow">歷史</div>
+<h2 id="historyTitle">過去的對話</h2>
+<label><input type="checkbox" id="historyOn"> 自動保存對話</label>
+<div id="historyList"></div>
+<p role="status" id="historyStatus"></p>
+<p><small>最多保留 60 段，只存在這個瀏覽器，未加密。</small></p>
+<button id="historyErase">全部刪除</button>
+</dialog>
+<button id="update" hidden>有新版本，點這裡更新</button>
 </body></html>

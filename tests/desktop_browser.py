@@ -72,7 +72,9 @@ try:
         page.once("dialog", lambda dialog: dialog.accept())
         page.get_by_text("移除收藏", exact=True).click()
         expect(page.locator(".savedRows button")).to_have_count(0)
-        assert page.evaluate("localStorage.length") == 0
+        assert page.evaluate(
+            "Object.keys(localStorage).every(k => k.startsWith('agora-chats-v1:'))"
+        )
         reader.keyboard.press("Escape")
         reader.click("#next")
         reader.click("#annotate")

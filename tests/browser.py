@@ -121,7 +121,9 @@ with sync_playwright() as p:
         expect(page.locator("#log")).to_contain_text("正在想")
         page.get_by_label("停止等待").click()
         expect(page.locator("#log")).to_contain_text("已停止等待")
-        assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+        assert page.evaluate(
+            "Object.keys(localStorage).every(k => k.startsWith('agora-chats-v1:'))"
+        )
         page.reload()
         expect(page.locator("#model")).to_be_enabled()
         for status, mime, expected in [

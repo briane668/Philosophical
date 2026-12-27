@@ -123,6 +123,7 @@ with sync_playwright() as p:
     assert fake not in page.evaluate("JSON.stringify(localStorage)")
     page.reload()
     expect(page.locator("#needKey")).to_be_visible()
+    page.click("#clear")
     page.click("#settings")
     page.fill("#phrase", "wrong passphrase")
     page.click("#use")
@@ -148,7 +149,59 @@ with sync_playwright() as p:
     page.once("dialog", lambda d: d.accept())
     page.click("#forget")
     expect(page.locator("#needKey")).to_be_visible()
-    assert page.evaluate("localStorage.length") == 0
+    assert page.evaluate("Object.keys(localStorage).filter(k => k.includes('key')).length") == 0
+
+    # By default the key is remembered without a password, and never stored as text.
+    page.click("#clear")
+    page.click("#settings")
+    page.fill("#secret", fake)
+    page.click("#use")
+    expect(page.locator("#needKey")).to_be_hidden()
+    assert fake not in page.evaluate("JSON.stringify(localStorage)")
+    calls.clear()
+    page.fill("textarea", "對未來感到焦慮")
+    page.click("#send")
+    expect(page.locator(".citation")).to_have_count(1)
+    expect(page.locator("#send")).to_have_text("↑")
+    # A reload keeps the key and the conversation, and the next question continues it.
+    page.reload()
+    expect(page.locator("#needKey")).to_be_hidden()
+    expect(page.locator(".user")).to_have_text("對未來感到焦慮")
+    expect(page.locator("article")).to_contain_text("試著把注意力放回今天。")
+    expect(page.locator(".citation")).to_have_count(1)
+    assert page.evaluate("historyTurns.length") == 2
+    page.locator(".citation").click()
+    expect(page.locator("#context .current")).to_be_attached()
+    page.click("#close")
+    # Starting over keeps the old conversation in the history.
+    page.click("#clear")
+    page.reload()
+    expect(page.locator("#welcome")).to_be_visible()
+    page.click("#history")
+    titles = page.locator(".openChat").all_text_contents()
+    assert titles == ["對未來感到焦慮", "對未來感到焦慮", "我已經 30 歲了，總覺得落後別人。", "你是誰"], titles
+    page.locator(".openChat").first.click()
+    expect(page.locator(".user")).to_have_text("對未來感到焦慮")
+    page.once("dialog", lambda d: d.accept())
+    page.click("#history")
+    page.click("#historyErase")
+    expect(page.locator("#historyList")).to_contain_text("還沒有對話紀錄")
+    page.uncheck("#historyOn")
+    page.click("#historyClose")
+    expect(page.locator("#log")).to_be_empty()
+    page.fill("textarea", "你是誰")
+    page.click("#send")
+    expect(page.locator("#log")).to_contain_text("我是馬可・奧理略")
+    assert page.evaluate("chats.load().chats.length") == 0
+    # Damaged records are reported, never overwritten.
+    page.evaluate("localStorage.setItem(Object.keys(localStorage).find(k => k.includes('chats')), '{oops')")
+    page.click("#clear")
+    page.fill("textarea", "你是誰")
+    page.click("#send")
+    expect(page.locator("#log")).to_contain_text("我是馬可・奧理略")
+    page.click("#history")
+    expect(page.locator("#historyStatus")).to_contain_text("已損壞")
+    assert page.evaluate("localStorage[Object.keys(localStorage).find(k => k.includes('chats'))]") == "{oops"
     browser.close()
     print(
         "Offline, retrieval, safety, encrypted storage and simulated OpenAI checks passed"

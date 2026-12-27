@@ -162,7 +162,7 @@ const device = (() => {
     if (!Array.isArray(points) || points.length > 4) return insufficient;
     for (const [part,field,min,max,free] of [[draft,'translation',0,700,true],[draft,'reply',4,600],[draft,'question',0,160],[draft,'letter',0,1000,true],
       ...points.flatMap(p => [[p,'title',2,60],[p,'translation',0,700,true],[p,'text',20,1200]])]) {
-      const text = part[field] = typeof part[field] === 'string' ? part[field].trim() : null;
+      const text = part[field] = typeof part[field] === 'string' ? part[field].replaceAll('\\n','\n').trim() : null;
       if (text === null || text.length < min || text.length > max) return insufficient;
       if (!free) spoken.push(text);
       const rest = (free ? text : unquote(text)).replace(new RegExp(rules.CARING,'gi'),'');
@@ -177,6 +177,8 @@ const device = (() => {
       citations.push({...library.source,edition:library.edition,source_url:library.url,...row.source,chunk_id:id,evidence_id:id,locator:row.locator,
         original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || translation || null});
     }
+    // A letter cut to a single line is not worth keeping.
+    if (!draft.letter.includes('\n')) draft.letter = '';
     // A philosopher may be credited only when one of his passages is shown.
     const shown = new Set(citations.map(c => c.locator.label ? c.author : '馬可'));
     if (life.length) shown.add('馬可');

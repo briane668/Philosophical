@@ -64,10 +64,10 @@
 ### 三位斯多葛哲人與長談（2026-12-27）
 
 - 擁有者決定不再只扮演馬可。現在是一位由 AI 扮演的「斯多葛哲人」，依據馬可、愛比克泰德、塞內卡三人的文字說話，引用時講明是誰。他不再有第一人稱的往事，`safety.CLAIM` 一律擋下。馬可的生平改用第三人稱。程式內的 `philosopher_id` 仍是 `marcus_aurelius`。
-- 擁有者拿 GPT 的長回答比較，認為本產品太短、不夠懂他。因此加入長談：`reply` 開場，`points` 二到三段各附一位哲人的摘句，`letter` 是替使用者寫的一段話。何時用長談寫在 `data/persona.md`，小事與安慰仍是短答。**長談的內容品質尚未用真實模型驗證。**
+- 擁有者拿 GPT 的長回答比較，認為本產品太短、不夠懂他。因此加入長談：`reply` 開場，`points` 二到三段各附一位哲人的摘句，`letter` 是替使用者寫的一段話。何時用長談寫在 `data/persona.md`，小事與安慰仍是短答。已試聊 10 次，見 `docs/MODEL_LOG.md` 實驗十。之後修改了人物設定，修改後尚未試聊。
 - 「關於我」在記憶面板，使用者自己寫，最多 600 字，只存在瀏覽器（`agora-about-v1:`），提問時以 `about` 傳送，清空就不傳。
 - 手寫內容在 `data/epictetus.tsv`（57 段）與 `data/seneca.tsv`（40 段），欄位為章節、摘句開頭、摘句結尾、大意、常見問法。修改後執行 `python parse_stoics.py <short-works> <discourses> <letters>`，再執行 `python export_reader.py`。來源是 Standard Ebooks 的 GitHub 專案，提交編號記在各自的 JSON。
-- 除了最多 5 段《沉思錄》，兩位各自檢索，各附最多 2 段。檢索在 `backend/stoics.py`，`device.js` 的 `taught()` 對應。向量為主，BM25 為輔並濾掉常用字。愛比克泰德的向量在 `frontend/epictetus-index.json`。**塞內卡的 `seneca-index.json` 尚未建立**，目前只用關鍵字，建立要先經擁有者同意，指令為 `python -m backend.semantic --allow-paid`。
+- 除了最多 5 段《沉思錄》，兩位各自檢索，各附最多 2 段。檢索在 `backend/stoics.py`，`device.js` 的 `taught()` 對應。向量為主，BM25 為輔並濾掉常用字。愛比克泰德的向量在 `frontend/epictetus-index.json`。塞內卡的在 `frontend/seneca-index.json`。大意或問法變動後執行 `python -m backend.semantic --allow-paid`，須先經擁有者同意，測試會檢查是否過期。
 - 每段證據都附中文大意，放在 `meanings`。`safety.CREDIT` 擋下沒有引用卻說某位哲人說過什麼的回答。一般引號可以用，歸給哲人、書或「你說」的引號必須是真的。
 
 ### 記憶（2026-12-26 完成）

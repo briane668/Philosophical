@@ -5,7 +5,7 @@ from datetime import date
 from typing import Literal, Protocol
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import field_validator, BaseModel, ConfigDict, Field
 
 from embed_and_index import MANIFEST, PROFILE
 
@@ -71,6 +71,12 @@ def retrieve(message, history, index):
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def line_breaks(cls, value):
+        # The model sometimes writes a line break as a backslash and an n.
+        return value.replace("\\n", "\n") if isinstance(value, str) else value
 
 
 class Point(Strict):
@@ -269,6 +275,9 @@ def validate(draft, evidence, corpus, said=""):
         citations[key] = cite(key, part.translation, evidence, corpus)
         if not citations[key]:
             return None
+    # A letter cut to a single line is not worth keeping.
+    if "\n" not in draft.letter:
+        draft.letter = ""
     # A philosopher may be credited only when one of his passages is shown.
     shown = {
         stoics.citation(key)["author"] if key in stoics.ROWS else "馬可"

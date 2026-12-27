@@ -140,6 +140,11 @@ class StoicsTest(unittest.IsolatedAsyncioTestCase):
             [a["kind"] for a in result["answer"]], ["reply", "point", "point", "letter"]
         )
         self.assertEqual(result["answer"][1]["evidence_ids"], ["seneca-104-6"])
+        # A line break written out as text is repaired, a lone line is dropped.
+        broken = await self.ask(message, **long | {"letter": "第一句。\\n第二句。"})
+        self.assertEqual(broken["answer"][-1]["text"], "第一句。\n第二句。")
+        broken = await self.ask(message, **long | {"letter": "只有一句。"})
+        self.assertEqual(broken["answer"][-1]["kind"], "point")
         (citation,) = result["citations"]
         self.assertEqual(
             (citation["author"], citation["locator"]),

@@ -55,19 +55,25 @@ class EpictetusTest(unittest.IsolatedAsyncioTestCase):
             self.skipTest("Node.js is not installed")
         queries = [q for row in epictetus.ROWS.values() for q in row["asks"]]
         queries += [q for q, _ in QUERIES] + ["你好", "今天天氣很好"]
+        # Stored vectors stand in for embedded questions.
+        vectors = epictetus.teachings.vectors
+        self.assertEqual(len(vectors), len(epictetus.teachings.units()))
+        cases = [[q, None] for q in queries]
+        cases += [[q, v] for q, v in zip(queries, vectors[::3])]
         script = """
         const fs = require('fs'), dir = process.argv[1] + '/frontend/';
         const read = f => fs.readFileSync(dir + f, 'utf8');
-        const {device} = new Function('vault', read('reader-data.js') + read('search.js')
-          + read('device.js') + 'return {device}')({});
+        const {device, retrieval} = new Function('vault', read('reader-data.js') + read('search.js')
+          + read('device.js') + 'return {device, retrieval}')({});
+        const index = retrieval.prepare(JSON.parse(read('epictetus-index.json')));
         console.log(JSON.stringify(JSON.parse(fs.readFileSync(0, 'utf8'))
-          .map(q => device.taught(q).map(r => r.chunk_id))));
+          .map(([q, v]) => device.taught(q, index, v).map(r => r.chunk_id))));
         """
         result = subprocess.run(
             [node, "-e", script, str(ROOT)],
-            input=json.dumps(queries), capture_output=True, text=True, check=True,
+            input=json.dumps(cases), capture_output=True, text=True, check=True,
         )  # fmt: skip
-        expected = [list(epictetus.search(q)) for q in queries]
+        expected = [list(epictetus.search(*c)) for c in cases]
         self.assertEqual(json.loads(result.stdout), expected)
 
     async def test_answer_credits_him(self):
@@ -86,6 +92,15 @@ class EpictetusTest(unittest.IsolatedAsyncioTestCase):
         # Every passage goes with its meaning in Chinese.
         self.assertEqual(set(data["meanings"]), set(data["evidence"]))
         self.assertEqual(main.source(key)["locator"], {"label": "第 2 卷第 13 章"})
+
+    async def test_translated_speech(self):
+        """A passage containing speech may be translated with quotation marks."""
+        speech = {"translation": "「我兄弟不該這樣對我。」", "reply": "他的事歸他，你的事歸你。"}
+        message = "老公外遇"
+        result = await self.ask(message, evidence_id="epictetus-3-10-5", **speech)
+        self.assertEqual(result["status"], "ok")
+        result = await self.ask(message, **speech)
+        self.assertEqual(result["status"], "insufficient_evidence")
 
     async def test_no_invented_sayings(self):
         claim = {

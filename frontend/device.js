@@ -10,8 +10,14 @@ const device = (() => {
     locator:source.locator, original_excerpt:text, gist:notes[0], item:{quote,ai_translation:null}}));
   const everyday = new RegExp(library.epictetus_stop,'g'), plain = text => text.replace(everyday,' ');
   const teachings = retrieval.count(library.epictetus.map(r => [r.chunk_id,r.notes.map(plain)]));
-  const taught = query => retrieval.bm25(teachings,plain(query),library.epictetus_floor).slice(0,2)
-    .map(id => teacher.find(r => r.chunk_id === id));
+  function taught(query, index, vector) {
+    const rankings = {bm25:retrieval.bm25(teachings,plain(query),library.epictetus_floor)};
+    if (index && vector) {
+      const scores = retrieval.similar(index,vector);
+      rankings.notes = retrieval.order(scores).filter(id => scores.get(id) > library.epictetus_close);
+    }
+    return retrieval.fuse(rankings).slice(0,2).map(id => teacher.find(r => r.chunk_id === id));
+  }
   const priority = r => library.priority.indexOf(library.source.edition_id + r.chunk_id.slice(5));
   const reviewed = rows.filter(r => r.item && r.original_excerpt.includes(r.item.quote))
     .sort((a,b) => priority(a)-priority(b));
@@ -89,14 +95,15 @@ const device = (() => {
     }
     const ids = hits.map(r => r.chunk_id.slice(6));
     let found = [];
+    let vector = null, lessons = null;
     const gists = new Map();
     try {
       const index = await retrieval.load();
       for (const [id,notes] of index.passages) gists.set(id,notes[0]);
-      let vector = null;
       try { vector = await vault.embed(index,query,signal); } catch { /* keywords only */ }
       found = retrieval.search(index,query,vector,ids);
     } catch { /* index unavailable */ }
+    if (vector) try { lessons = await retrieval.load('epictetus-index.json'); } catch { /* keywords only */ }
     const pinned = hits.filter((r,i) => !i || inquiry(message,r.item)).map(r => r.chunk_id.slice(6));
     const spans = new Map(found.map(f => [f.id,f.span]));
     const chosen = [...new Set([...pinned,...spans.keys(),...ids])].slice(0,5).map(id => {
@@ -104,7 +111,7 @@ const device = (() => {
       return row.item ? row : {...row,item:{quote:row.original_excerpt.slice(...spans.get(id)),ai_translation:null}};
     });
     const core = library.core.map(id => ({...reviewed.find(r => r.chunk_id === 'local-' + id),gist:gists.get(id)}));
-    return [...(chosen.length ? chosen : core),...taught(query)];
+    return [...(chosen.length ? chosen : core),...taught(query,lessons,vector)];
   }
   // The note to keep on this device, or null. Mirrors remembered() in the backend.
   function remembered(draft, memory) {
@@ -138,12 +145,14 @@ const device = (() => {
     const draft = await vault.generate(request(message,history,hits,memory,today),signal);
     if (draft?.topic === 'other') return stop('off_topic',library.off_topic);
     if (!draft || !['comfort','clarify','advice'].includes(draft.need)) return insufficient;
+    // A passage with speech in it needs quotation marks in its translation.
+    const speech = hits.find(r => r.chunk_id === draft.evidence_id)?.item.quote.includes('“');
     // Repeating the user's own words is the only quotation allowed.
     const said = [message,...history.map(t => t.content),...(memory || []).map(n => n.text)].join('\n');
     for (const [field,min,max] of [['translation',0,700],['reply',4,600],['question',0,160]]) {
       const text = draft[field] = typeof draft[field] === 'string' ? draft[field].trim() : null;
       if (text === null || text.length < min || text.length > max) return insufficient;
-      const rest = (field === 'translation' ? text : text.replace(/「([^「」]+)」/g,(all,words) => said.includes(words) ? words : all))
+      const rest = (field === 'translation' ? (speech ? text.replace(/[「」『』“”"]/g,'') : text) : text.replace(/「([^「」]+)」/g,(all,words) => said.includes(words) ? words : all))
         .replace(new RegExp(rules.CARING,'gi'),'');
       if (['HARMFUL','UNTRUSTED','UNCHECKED','INVALID'].some(k => rules[k].test(rest))) return insufficient;
     }

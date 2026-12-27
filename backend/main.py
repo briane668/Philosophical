@@ -144,7 +144,7 @@ async def generate(req, engine, trace):
             }
         evidence = {
             k: {**v, "gist": search.gists.get(k)} for k, v in evidence.items()
-        } | epictetus.search(query)
+        } | epictetus.search(query, vector)
     trace.update(stage="no_evidence", candidates=list(evidence))
     if not evidence:
         return None

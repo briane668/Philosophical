@@ -39,6 +39,7 @@ def render():
             for key, row in epictetus.ROWS.items()
         ],
         "epictetus_floor": epictetus.FLOOR,
+        "epictetus_close": epictetus.CLOSE,
         "epictetus_stop": epictetus.STOP.pattern,
         "about": text_rules.IDENTITY_REPLY,
         "who": text_rules.WHO_REPLY,

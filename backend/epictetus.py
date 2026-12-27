@@ -8,7 +8,7 @@ import re
 
 from parse_epub import ROOT
 
-from .search import Keywords
+from .search import DIM, MODEL, Keywords, fuse, normalize, pack, unpack
 
 DATA = json.loads((ROOT / "data/epictetus.json").read_text("utf8"))
 ROWS = {row["id"]: row for row in DATA["rows"]}
@@ -24,19 +24,71 @@ STOP = re.compile(
     "真的|好像|其實|沒有|很多|知道|事情|時候|"
     "[我你他她它您的了嗎呢吧啊很也都就又在跟和把被讓是]"
 )
-keywords = Keywords(
-    {k: [STOP.sub(" ", t) for t in (r["gist"], *r["asks"])] for k, r in ROWS.items()}
-)
+# A passage must be at least this close in meaning. Chosen on the dev split of
+# eval/epictetus.tsv.
+CLOSE = 0.47
 
 
-def search(query):
+class Teachings(Keywords):
+    path = ROOT / "frontend/epictetus-index.json"
+
+    def __init__(self):
+        self.passages = [[key, [r["gist"], *r["asks"]]] for key, r in ROWS.items()]
+        super().__init__({k: [STOP.sub(" ", t) for t in n] for k, n in self.passages})
+        self.vectors = []
+
+    def units(self):
+        """Texts to embed, in the stored vector order."""
+        return [text for _, notes in self.passages for text in notes]
+
+    def payload(self, vectors):
+        return {
+            "model": MODEL,
+            "dim": DIM,
+            "passages": self.passages,
+            "vectors": pack(vectors),
+        }
+
+    def load(self):
+        data = json.loads(self.path.read_text("utf8"))
+        self.vectors = unpack(data, self.passages, len(self.units()))
+
+    def similar(self, vector):
+        """Mean of the three closest notes of each passage."""
+        vector, stored, scores = normalize(vector), iter(self.vectors), {}
+        for key, notes in self.passages:
+            top = sorted(
+                (sum(map(float.__mul__, vector, next(stored))) for _ in notes),
+                reverse=True,
+            )[:3]
+            scores[key] = sum(top) / len(top)
+        return scores
+
+    def rank(self, query, vector=None):
+        rankings = {"bm25": self.bm25(STOP.sub(" ", query), FLOOR)}
+        if vector is not None and self.vectors:
+            scores = self.similar(vector)
+            rankings["notes"] = sorted(
+                (k for k in scores if scores[k] > CLOSE), key=scores.get, reverse=True
+            )
+        return fuse(rankings)
+
+
+teachings = Teachings()
+try:
+    teachings.load()
+except (ValueError, OSError, TypeError, KeyError):
+    pass  # Keywords still work without vectors.
+
+
+def search(query, vector=None):
     return {
         key: {
             "quote": ROWS[key]["quote"],
             "gist": ROWS[key]["gist"],
             "ai_translation": None,
         }
-        for key in keywords.bm25(STOP.sub(" ", query), FLOOR)[:LIMIT]
+        for key in teachings.rank(query, vector)[:LIMIT]
     }
 
 

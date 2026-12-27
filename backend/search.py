@@ -42,6 +42,29 @@ def terms(text):
     return result
 
 
+def pack(vectors):
+    """Quantize to int8. One string per vector: a long run can resemble a key."""
+    peak = max(abs(x) for v in vectors for x in v)
+    return [
+        base64.b64encode(
+            array("b", (round(x * 127 / peak) for x in v)).tobytes()
+        ).decode()
+        for v in vectors
+    ]
+
+
+def unpack(data, passages, count):
+    """Vectors of an index file, or ValueError when it is out of date."""
+    raw = array("b", b"".join(map(base64.b64decode, data["vectors"])))
+    if (
+        [data["model"], data["dim"]] != [MODEL, DIM]
+        or data["passages"] != passages
+        or len(raw) != DIM * count
+    ):
+        raise ValueError("Rebuild search index")
+    return [normalize(raw[i : i + DIM]) for i in range(0, len(raw), DIM)]
+
+
 def normalize(vector):
     length = math.hypot(*vector)
     if len(vector) != DIM or not math.isfinite(length) or not length:
@@ -115,31 +138,16 @@ class Hybrid(Keywords):
             yield from quotes
 
     def payload(self, vectors):
-        """Quantize to int8 so the browser can download one compact file."""
-        peak = max(abs(x) for v in vectors for x in v)
         return {
             "model": MODEL,
             "dim": DIM,
             "passages": self.passages,
-            # One string per vector. A single long run can resemble a leaked key.
-            "vectors": [
-                base64.b64encode(
-                    array("b", (round(x * 127 / peak) for x in v)).tobytes()
-                ).decode()
-                for v in vectors
-            ],
+            "vectors": pack(vectors),
         }
 
     def load(self):
         data = json.loads(self.path.read_text("utf8"))
-        raw = array("b", b"".join(map(base64.b64decode, data["vectors"])))
-        if (
-            [data["model"], data["dim"]] != [MODEL, DIM]
-            or data["passages"] != self.passages
-            or len(raw) != DIM * sum(1 for _ in self.units())
-        ):
-            raise ValueError("Rebuild search index")
-        self.vectors = [normalize(raw[i : i + DIM]) for i in range(0, len(raw), DIM)]
+        self.vectors = unpack(data, self.passages, sum(1 for _ in self.units()))
 
     def dense(self, vector):
         """Rank by Chinese notes and by English sentences. Also pick quotes."""

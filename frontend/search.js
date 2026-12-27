@@ -2,7 +2,7 @@
 const retrieval = (() => {
   const WEIGHTS = {notes:1, english:.5, bm25:.3, tags:.3}, K = 60, DEPTH = 50, K1 = 1.2, B = .75;
   const order = scores => [...scores].sort((a,b) => b[1]-a[1]).map(x => x[0]);
-  let loading;
+  const loading = {};
   function terms(text) {
     return (text.toLowerCase().match(/[\u4e00-\u9fff]+|[a-z0-9]+/g) || []).flatMap(run =>
       /^[a-z0-9]/.test(run) ? [run] : Array.from({length:run.length-1},(_,i) => run.slice(i,i+2)));
@@ -23,12 +23,12 @@ const retrieval = (() => {
     const average = documents.reduce((n,d) => n+d.length,0)/documents.length;
     return {passages,documents,frequency,average};
   }
-  function load() {
-    loading ||= fetch('search-index.json').then(r => {
+  function load(file = 'search-index.json') {
+    loading[file] ||= fetch(file).then(r => {
       if (!r.ok) throw new Error('index');
       return r.json();
-    }).then(prepare).catch(e => { loading = null; throw e; });
-    return loading;
+    }).then(prepare).catch(e => { delete loading[file]; throw e; });
+    return loading[file];
   }
   function bm25({passages,documents,frequency,average}, query, floor = 0) {
     const wanted = new Set(terms(query)), total = passages.length, scores = new Map();
@@ -60,14 +60,33 @@ const retrieval = (() => {
     }
     return {notes:order(notes),english:order(english),best};
   }
-  function search(index, query, vector, tags, limit = 5) {
-    const {best,...ranked} = vector ? dense(index,vector) : {best:new Map()};
-    const scores = new Map(), spans = new Map(index.passages.map(p => [p[0],p[2]]));
-    for (const [name,ranking] of Object.entries({...ranked,tags,bm25:bm25(index,query)})) {
+  // Mean of the three closest notes of each passage. The index holds notes only.
+  function similar({passages,raw,dim}, vector) {
+    if (vector.length !== dim) throw new Error('dimension');
+    const length = Math.hypot(...vector), scores = new Map();
+    let at = 0;
+    for (const [id,notes] of passages) {
+      const top = notes.map(() => {
+        let dot = 0, size = 0;
+        for (const x of vector) { const y = raw[at++]; dot += x*y; size += y*y; }
+        return dot/Math.sqrt(size)/length;
+      }).sort((a,b) => b-a).slice(0,3);
+      scores.set(id,top.reduce((a,b) => a+b,0)/top.length);
+    }
+    return scores;
+  }
+  function fuse(rankings) {
+    const scores = new Map();
+    for (const [name,ranking] of Object.entries(rankings)) {
       ranking.slice(0,DEPTH).forEach((id,i) => scores.set(id,(scores.get(id) || 0)+WEIGHTS[name]/(K+i+1)));
     }
-    return order(scores).filter(id => spans.has(id)).slice(0,limit)
+    return order(scores);
+  }
+  function search(index, query, vector, tags, limit = 5) {
+    const {best,...ranked} = vector ? dense(index,vector) : {best:new Map()};
+    const spans = new Map(index.passages.map(p => [p[0],p[2]]));
+    return fuse({...ranked,tags,bm25:bm25(index,query)}).filter(id => spans.has(id)).slice(0,limit)
       .map(id => ({id,span:spans.get(id)[best.get(id) || 0]}));
   }
-  return {load,prepare,search,count,bm25};
+  return {load,prepare,search,count,bm25,similar,fuse,order};
 })();

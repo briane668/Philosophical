@@ -197,7 +197,11 @@ def validate(draft, evidence, corpus, said=""):
             r"「([^「」]+)」", lambda m: m[1] if m[1] in said else m[0], text
         )
 
-    texts = [unquote(draft.reply), unquote(draft.question), draft.translation]
+    translation = draft.translation
+    if "“" in evidence.get(draft.evidence_id, {}).get("quote", ""):
+        # A passage with speech in it needs quotation marks in its translation.
+        translation = re.sub(r"[「」『』“”\"]", "", translation)
+    texts = [unquote(draft.reply), unquote(draft.question), translation]
     if not all(output_ok(text) for text in texts):
         return None
     if not all(key in LIFE for key in draft.life_ids):

@@ -232,7 +232,8 @@ $('form').onsubmit = async event => {
   if (!$('#permission').hidden && !consent.checked && !device.screen(message, historyTurns)) return consent.focus();
   $('#welcome').hidden = true;
   add(log, 'p', message, 'user');
-  const article = add(log, 'article', '馬可正在想…');
+  const article = add(log, 'article', '');
+  portrait.ponder(add(article, 'p', '馬可正在想…', 'thinking'));
   const controller = active = new AbortController(), sent = memory.notes();
   input.value = '';
   portrait.face('think');

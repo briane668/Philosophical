@@ -62,16 +62,29 @@ const portrait = (() => {
     image.setAttribute('aria-label','馬可・奧理略，神情' + labels[mood] + '，AI 插畫');
     state.textContent = mood === 'think' ? '沉思中…' : '';
   }
-  // Reveal text already on the page, so layout and screen readers get all of it at once.
+  // One element per character, so that each can appear in its own time.
+  function letters(line, name) {
+    const marks = Array.from(line.textContent,char => {
+      const mark = document.createElement('span');
+      mark.className = name;
+      mark.textContent = char;
+      return mark;
+    });
+    line.replaceChildren(...marks);
+    return marks;
+  }
+  // While he thinks, the words breathe from left to right.
+  function ponder(line) {
+    letters(line,'pondering').forEach((mark,i) => { mark.style.animationDelay = i*0.16 + 's'; });
+  }
+  // Each character soaks in like ink. Reveal text already on the page, so layout and screen readers get all of it at once.
   function speak(parent, lines, next) {
     face(next);
     if (still.matches || !lines.length) return;
     const parts = lines.map(line => {
-      const chars = Array.from(line.textContent), said = document.createElement('span'), rest = document.createElement('span');
-      rest.className = 'unsaid';
-      rest.textContent = line.textContent;
-      line.replaceChildren(said,rest);
-      return {line,chars,said,rest,at:0};
+      const chars = Array.from(line.textContent);
+      const marks = letters(line,'unsaid');
+      return {line,chars,marks,at:0};
     });
     parent.classList.add('speaking');
     state.textContent = '說話中…';
@@ -86,10 +99,16 @@ const portrait = (() => {
     };
     (function step() {
       const part = parts.find(p => p.at < p.chars.length);
-      if (!part) return finish();
+      if (!part) {
+        // Let the last characters settle before the plain text returns.
+        parent.classList.remove('speaking');
+        state.textContent = '';
+        show(mood,false);
+        timer = setTimeout(() => finish?.(),1300);
+        return;
+      }
       const char = part.chars[part.at++], pause = /[，。；：？！…、\n]/.test(char);
-      part.said.textContent = part.chars.slice(0,part.at).join('');
-      part.rest.textContent = part.chars.slice(part.at).join('');
+      part.marks[part.at - 1].className = 'ink';
       // Lips close at every pause and alternate every few characters.
       show(mood,!pause && n % 4 < 2);
       if (!pause && n++ % 2 === 0) beep();
@@ -99,5 +118,5 @@ const portrait = (() => {
   }
   document.addEventListener('visibilitychange',() => { if (document.hidden) finish?.(); });
   face('calm');
-  return {face,speak};
+  return {face,speak,ponder};
 })();

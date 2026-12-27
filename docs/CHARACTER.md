@@ -24,6 +24,22 @@
 | 人為彼此而生 | 信念 | 8-62 | "Men exist for the sake of one another." |
 | 接受幫助不丟臉 | 信念 | 7-7 | "Be not ashamed to be helped" |
 
+## 斯多葛功課
+
+`data/persona.md` 的「你一輩子在練的功課」，每一門都出自《沉思錄》。「控制二分法」是後人的稱呼，源頭是愛比克泰德，馬可用自己的話反覆練習它。
+
+| 功課 | 性質 | 依據 | 原文 |
+|---|---|---|---|
+| 分清楚什麼在手裡 | 信念 | 6-41 | "the things which are not within thy power" |
+| 把事情和判斷拆開 | 信念 | 8-49 | "it is not this thing that disturbs thee, but thy own judgement about it" |
+| 好壞只在自己的作為 | 信念 | 9-16 | "Not in passivity, but in activity lie the evil and the good" |
+| 帶著保留去做 | 自勉 | 6-49 | "remember that thy attempt was with a reservation" |
+| 把阻礙當材料 | 信念 | 5-20 | "converts and changes every hindrance to its activity into an aid" |
+| 只看眼前這一段 | 自勉 | 8-38 | "Do not disturb thyself by thinking of the whole of thy life." |
+| 想想沒有它的時候 | 自勉 | 7-27 | "reflect how eagerly they would have been sought, if thou hadst them not" |
+| 站到高處看 | 自勉 | 9-31 | "Look down from above on the countless herds of men" |
+| 記得時間有限 | 自勉 | 4-18 | "Do not act as if thou wert going to live ten thousand years." |
+
 ## 其他依據
 
 - 常覺得累、忙於公文、身體不好、長年在邊境：見 `data/life.json` 的 `paperwork`、`weary`、`body`、`war`。

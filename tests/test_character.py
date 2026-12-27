@@ -15,7 +15,7 @@ class CharacterSourcesTest(unittest.TestCase):
             for key, row in corpus.items()
         }
         rows = re.findall(r'\| (\d+-\d+) \| "(.+?)" \|', TABLE.read_text(encoding="utf-8"))
-        self.assertEqual(len(rows), 17)
+        self.assertEqual(len(rows), 26)
         for section, quote in rows:
             with self.subTest(section=section, quote=quote):
                 self.assertIn(quote, passages[section])

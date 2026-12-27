@@ -14,4 +14,4 @@
 .savedRows span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#ddd6c8;font-size:14px}
 .noteActions{display:flex;flex-wrap:wrap;gap:8px}
 #notes .primary{background:var(--gold);color:#161714}
-@media(max-width:480px){#notebook{padding:6px}.brand svg{display:none}header{flex-wrap:wrap}.brand{font-size:16px}nav{font-size:12px}}
+@media(max-width:480px){header{flex-wrap:wrap}header #notebook{padding:6px}}

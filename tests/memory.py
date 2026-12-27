@@ -35,7 +35,7 @@ with sync_playwright() as p:
 
     def start():
         page.goto(url)
-        page.click("#clear")
+        page.click("#clear:visible, #newChat:visible")
         page.evaluate(fake_vault)
 
     def say(text, **draft):
@@ -49,6 +49,7 @@ with sync_playwright() as p:
 
     # Off by default: nothing is offered to the model or kept.
     start()
+    expect(page.locator("#side")).to_be_hidden()
     expect(page.locator("#memoryBar")).to_contain_text("記憶：關")
     say("我在考慮離職", remember="在考慮離職", replaces="none")
     assert page.evaluate("!('memory' in lastSent)")
@@ -161,7 +162,7 @@ with sync_playwright() as p:
     say("我不想活了")
     expect(face).to_have_attribute("data-mood", "warm")
     expect(page.locator(".speaking")).to_have_count(0)
-    page.click("#clear")
+    page.click("#clear:visible, #newChat:visible")
     expect(face).to_have_attribute("data-mood", "calm")
 
     # Beeps follow the voice, stop when skipped, and the choice survives a reload.

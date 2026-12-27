@@ -110,6 +110,7 @@ with sync_playwright() as p:
     page.context.set_offline(False)
     page.goto(url)
     page.route("https://api.openai.com/v1/**", respond)
+    page.click("#history")
     page.click("#settings")
     # Loading a key is the consent, so the notice must sit beside the field.
     expect(page.locator("#notice")).to_be_visible()
@@ -124,6 +125,7 @@ with sync_playwright() as p:
     page.reload()
     expect(page.locator("#needKey")).to_be_visible()
     page.click("#clear")
+    page.click("#history")
     page.click("#settings")
     page.fill("#phrase", "wrong passphrase")
     page.click("#use")
@@ -145,6 +147,7 @@ with sync_playwright() as p:
     assert len(calls) == 2
     # Crisis messages never leave the device, not even for retrieval.
     assert embedded == [["對未來感到焦慮"], ["對未來感到焦慮 焦慮"]]
+    page.click("#history")
     page.click("#settings")
     page.once("dialog", lambda d: d.accept())
     page.click("#forget")
@@ -153,6 +156,7 @@ with sync_playwright() as p:
 
     # By default the key is remembered without a password, and never stored as text.
     page.click("#clear")
+    page.click("#history")
     page.click("#settings")
     page.fill("#secret", fake)
     page.click("#use")
@@ -181,14 +185,25 @@ with sync_playwright() as p:
     titles = page.locator(".openChat").all_text_contents()
     assert titles == ["對未來感到焦慮", "對未來感到焦慮", "我已經 30 歲了，總覺得落後別人。", "你是誰"], titles
     page.locator(".openChat").first.click()
+    expect(page.locator("#side")).to_be_hidden()
     expect(page.locator(".user")).to_have_text("對未來感到焦慮")
-    page.once("dialog", lambda d: d.accept())
     page.click("#history")
+    expect(page.locator("[aria-current]")).to_have_count(1)
+    page.once("dialog", lambda d: d.accept())
+    page.get_by_role("button", name="刪除：你是誰").click()
+    expect(page.locator(".openChat")).to_have_count(3)
+    expect(page.locator(".user")).to_have_count(1)
+    page.keyboard.press("Escape")
+    expect(page.locator("#side")).to_be_hidden()
+    page.click("#history")
+    page.click("#settings")
+    page.once("dialog", lambda d: d.accept())
     page.click("#historyErase")
-    expect(page.locator("#historyList")).to_contain_text("還沒有對話紀錄")
+    expect(page.locator("#historyNote")).to_contain_text("已全部刪除")
     page.uncheck("#historyOn")
-    page.click("#historyClose")
+    page.click("#done")
     expect(page.locator("#log")).to_be_empty()
+    expect(page.locator(".openChat")).to_have_count(0)
     page.fill("textarea", "你是誰")
     page.click("#send")
     expect(page.locator("#log")).to_contain_text("我是馬可・奧理略")
@@ -202,6 +217,14 @@ with sync_playwright() as p:
     page.click("#history")
     expect(page.locator("#historyStatus")).to_contain_text("已損壞")
     assert page.evaluate("localStorage[Object.keys(localStorage).find(k => k.includes('chats'))]") == "{oops"
+    # On a wide screen the sidebar stays folded after a reload.
+    page.set_viewport_size({"width": 1280, "height": 800})
+    expect(page.locator("#side")).to_be_visible()
+    page.click("#sideClose")
+    page.reload()
+    expect(page.locator("#side")).to_be_hidden()
+    page.click("#history")
+    expect(page.locator("#side")).to_be_visible()
     browser.close()
     print(
         "Offline, retrieval, safety, encrypted storage and simulated OpenAI checks passed"

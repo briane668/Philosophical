@@ -17,8 +17,15 @@
 <script src="notes.js" defer></script>
 </head>
 <body>
-<header><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12 18 4l16 8H2zm3 3h26M5 29h26M2 32h32M8 16v11m6-11v11m8-11v11m6-11v11"/></svg>哲人殿堂<span>PHILOSOPHERS’ AGORA</span></div>
-<nav><button id="notebook">收藏</button><button id="settings">設定</button><a href="desk.html" target="_blank" rel="noopener" id="desk">書桌 ↗</a><a href="reader.html" target="_blank" rel="noopener">讀原典 ↗</a><button id="clear">新對話</button></nav></header>
+<nav id="side" aria-label="對話列表">
+<div class="sideTop"><span class="brand"><svg width="24" height="24" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12 18 4l16 8H2zm3 3h26M5 29h26M2 32h32M8 16v11m6-11v11m8-11v11m6-11v11"/></svg>哲人殿堂</span>
+<button type="button" id="sideClose" aria-label="收合側欄" title="收合側欄"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button></div>
+<button type="button" id="newChat">＋　新對話</button>
+<div id="historyList"></div>
+<p role="status" id="historyStatus"></p>
+<div class="sideLinks"><button type="button" id="notebook">收藏</button><a href="desk.html" target="_blank" rel="noopener" id="desk">書桌 ↗</a><a href="reader.html" target="_blank" rel="noopener">讀原典 ↗</a><button type="button" id="settings">設定</button></div>
+</nav>
+<div id="shade"></div>
 <main>
 <aside>
 <button id="select" aria-pressed="true"><i id="portrait" role="img"></i>
@@ -27,7 +34,7 @@
 <footer>公元 121 – 180</footer>
 </aside>
 <section>
-<div class="bar"><span class="eyebrow">沉思錄</span><span id="mode">連線中…</span><div class="tools"><button type="button" id="history">歷史</button><button type="button" id="memoryBar"></button><button type="button" id="sound"></button></div></div>
+<div class="bar"><button type="button" id="history" aria-label="展開側欄" aria-controls="side" title="展開側欄"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button><button type="button" id="clear">新對話</button><span id="mode">連線中…</span><div class="tools"><button type="button" id="memoryBar"></button><button type="button" id="sound"></button></div></div>
 <div class="models"><label for="model">對話模型</label>
 <select id="model" disabled aria-describedby="mode"></select>
 </div>
@@ -75,7 +82,12 @@
 <p role="status" id="feedback"></p>
 <button id="use"></button> <button id="forget">刪除已存金鑰</button>
 <h3>關於馬可</h3>
-<p>馬可是 AI 模擬的角色，肖像由 AI 繪製。回答僅供反思，無法取代專業醫療。對話保存在這個瀏覽器，未加密，可在「歷史」刪除或關閉。</p>
+<p>馬可是 AI 模擬的角色，肖像由 AI 繪製。回答僅供反思，無法取代專業醫療。</p>
+<h3>對話紀錄</h3>
+<label><input type="checkbox" id="historyOn"> 自動保存對話</label>
+<p>最多保留 60 段，只存在這個瀏覽器，未加密。</p>
+<button id="historyErase">刪除全部對話</button>
+<p role="status" id="historyNote"></p>
 <div id="installation" hidden><h3>安裝到手機</h3>
 <p>iPhone 用 Safari 分享 → 加入主畫面。Android 用 Chrome 選單 → 安裝應用程式或加到主畫面。安裝後連網開啟一次。</p>
 <small id="cacheState"></small></div>
@@ -89,15 +101,6 @@
 <p role="status" id="memoryStatus"></p>
 <div class="memoryActions"><button id="memoryExport">匯出備份</button><button id="memoryImport">匯入備份</button><button id="memoryErase">全部刪除</button></div>
 <input type="file" id="memoryFile" accept="application/json,.json" hidden aria-label="記憶備份檔">
-</dialog>
-<dialog id="historyPanel" aria-labelledby="historyTitle">
-<button id="historyClose">關閉</button><div class="eyebrow">歷史</div>
-<h2 id="historyTitle">過去的對話</h2>
-<label><input type="checkbox" id="historyOn"> 自動保存對話</label>
-<div id="historyList"></div>
-<p role="status" id="historyStatus"></p>
-<p><small>最多保留 60 段，只存在這個瀏覽器，未加密。</small></p>
-<button id="historyErase">全部刪除</button>
 </dialog>
 <button id="update" hidden>有新版本，點這裡更新</button>
 </body></html>

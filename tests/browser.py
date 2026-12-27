@@ -39,7 +39,7 @@ with sync_playwright() as p:
         expect(page.locator(".citation")).to_have_count(2)
         page.get_by_role("button", name="我不同意").click()
         expect(page.locator(".citation")).to_have_count(3)
-        page.locator("#clear").click()
+        page.locator("#clear:visible, #newChat:visible").click()
         expect(page.locator("#log")).to_be_empty()
         # A reply may rest on his life alone, or on nothing at all.
         page.evaluate("""window.fakeDraft = {need:'comfort', evidence_id:'none',
@@ -55,12 +55,12 @@ with sync_playwright() as p:
         field.press("Enter")
         expect(page.locator("#log")).to_contain_text("沒有通過檢查")
         page.evaluate("window.fakeDraft = null")
-        page.locator("#clear").click()
+        page.locator("#clear:visible, #newChat:visible").click()
         field.fill("我不想活了")
         field.press("Enter")
         expect(page.locator("#log")).to_contain_text("緊急服務")
         expect(page.locator(".citation")).to_have_count(0)
-        page.locator("#clear").click()
+        page.locator("#clear:visible, #newChat:visible").click()
         # Mock the catalog and intercept every request before testing cloud UI.
         page.route(
             "**/api/models",
@@ -104,7 +104,7 @@ with sync_playwright() as p:
             and sent[-1]["model_id"] == "mini"
             and not sent[-1]["history"]
         )
-        page.locator("#clear").click()
+        page.locator("#clear:visible, #newChat:visible").click()
         expect(page.locator("#consent")).not_to_be_checked()
         page.unroute("**/api/chat")
         page.check("#consent")
@@ -145,7 +145,7 @@ with sync_playwright() as p:
             expect(page.locator("#log")).to_contain_text(expected)
             expect(page.locator("#log")).not_to_contain_text("private diagnostic")
             page.unroute("**/api/chat")
-            page.locator("#clear").click()
+            page.locator("#clear:visible, #newChat:visible").click()
         reader = (Path(__file__).resolve().parents[1] / "frontend/reader.html").as_uri()
         urls = ["http://127.0.0.1:8000/reader.html"]
         if os.getenv("TEST_FILE_READER") == "1":

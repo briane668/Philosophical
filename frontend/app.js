@@ -308,6 +308,7 @@ memory.onchange = latest => {
   $('#ideas').prepend(button);
   update();
 };
+$('#newChat').onclick = () => $('#clear').click();
 $('#setKey').onclick = () => $('#settings').click();
 $('#select').onclick = () => input.focus();
 $('#close').onclick = () => dialog.close();

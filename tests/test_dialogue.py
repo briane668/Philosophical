@@ -142,6 +142,10 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
             page, _, place = row["url"].partition("#")
             if page == "reader.html":
                 self.assertIn(PREFIX + place, main.corpus)
+            elif "弗朗托書信集" in row["source"]:
+                self.assertTrue(row["url"].startswith("https://archive.org/details/"))
+                self.assertRegex(row["source"], r"第 [12] 冊，英文第 \d+(–\d+)? 頁")
+                self.assertTrue(row["quote"])
             else:
                 self.assertTrue(row["url"].startswith("https://en.wikipedia.org/wiki/"))
 

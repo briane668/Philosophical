@@ -180,6 +180,7 @@ $('form').onsubmit = async event => {
       const note = add(article, 'details', '', 'life');
       add(note, 'summary', '他的生平　' + event.title);
       add(note, 'p', event.text);
+      if (event.quote) add(note, 'p', '“' + event.quote + '”').lang = 'en';
       const link = add(note, 'a', event.source + ' ↗');
       link.href = event.url;
       link.target = '_blank';

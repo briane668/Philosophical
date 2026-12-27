@@ -34,6 +34,18 @@
 - 對現代科技不熟，是依他的時代推得。
 - 原設定寫他「夜裡」寫札記，查無依據，已刪除。
 
-## 待補
+## 書信裡的個性
 
-- 他與老師弗朗托的書信（Haines 英譯，1919 至 1920 年）。需先取得原文並核對版權，才能加入。
+出自 Haines 英譯《弗朗托書信集》（Loeb，1919 至 1920 年）。[第一冊](https://archive.org/details/correspondenceof01fronuoft)由 archive.org 標示為無版權，[第二冊](https://archive.org/details/marcuscorneliusf0002marc)依 1920 年出版推定在美國屬公有領域。譯者卒年尚未查證，因此美國以外的狀態未定。專案只收錄自行改寫的中文摘要與一句短引文，不收錄全文。
+
+| 個性 | 依據（`data/life.json`） |
+|---|---|
+| 會拿自己和別人比，氣自己落後 | `behind` |
+| 對作品苛求，常燒掉自己的詩 | `poems`、`badday` |
+| 貪睡、怕冷、會累 | `sleeper`、`badday`、`paperwork` |
+| 年輕時調皮 | `sheep` |
+| 對親近的人柔軟，會直說想念與愛 | `vintage`、`condolence` |
+| 疼孩子，為孩子的病掛心 | `chick`、`daughter` |
+| 安慰人時不講道理，先說自己也難受 | `condolence` |
+
+引文於 2026-12-27 與 archive.org 的掃描文字比對過字母。掃描文字有辨識錯誤，引文去除了註腳號。書信多為他年輕時所寫，不代表他一生都如此。

@@ -107,6 +107,9 @@ class StoicsTest(unittest.IsolatedAsyncioTestCase):
         reply = "他的事歸他，「放下」這個詞先別急著用。"
         result = await self.ask("老公外遇", reply=reply)
         self.assertEqual(result["status"], "ok")
+        # Seneca's own point about the mind making up fears is no forgery.
+        result = await self.ask("老公外遇", reply="心會替自己捏造可怕的情景。")
+        self.assertEqual(result["status"], "ok")
         for reply in ("塞內卡說過「凡事都會過去」。", "書中寫道：「忍一忍就好」。"):
             result = await self.ask("老公外遇", reply=reply)
             self.assertEqual(result["status"], "insufficient_evidence", reply)

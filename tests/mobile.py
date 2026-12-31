@@ -137,7 +137,9 @@ with sync_playwright() as p:
     expect(page.locator(".citation")).to_have_count(1)
     page.fill("#question", "焦慮")
     page.click("#send")
-    expect(page.locator("#log")).to_contain_text("試著把注意力放回今天。")
+    # Both replies read the same, so wait for the second one.
+    answers = page.locator("#log article").filter(has_text="試著把注意力放回今天。")
+    expect(answers).to_have_count(2)
     # The passage was made up, so it gets no source card.
     expect(page.locator(".citation")).to_have_count(1)
     assert len(calls) == 2

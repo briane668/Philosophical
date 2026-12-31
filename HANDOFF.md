@@ -2,7 +2,7 @@
 
 ## 給下一個對話的起始指令
 
-> 請閱讀根目錄 HANDOFF.md、README.md、PROJECT_SPEC.md，先用 git status 和 git log 確認目前進度。延續斯多葛哲人的電腦版哲學對話，從下方第一個未完成的 P0 任務開始。先重現問題，再修改 Python 和瀏覽器兩條路徑，以不需金鑰的測試替身驗證。保留安全分流和引用溯源。暫緩付費模型評測、閱讀器擴充與手機部署。完成後更新本文件，說明驗證結果與未完成事項。
+> 請閱讀根目錄 HANDOFF.md、README.md、PROJECT_SPEC.md，先用 git status 和 git log 確認目前進度。延續斯多葛哲人的電腦版哲學對話，從下方第一個未完成的 P0 任務開始。先重現問題，再修改 Python 和瀏覽器兩條路徑，以不需金鑰的測試替身驗證。保留引用溯源。暫緩付費模型評測、閱讀器擴充與手機部署。完成後更新本文件，說明驗證結果與未完成事項。
 
 ## 產品決策
 
@@ -23,15 +23,15 @@
 ## 修改前先分清兩條對話路徑
 
 - **桌面優先**。Windows 雙擊 `desktop.bat`，其他系統執行 `python3 desktop.py`，開啟 http://127.0.0.1:8765/ 。只需 Python 3.12，不讀取 .env。`frontend/app.js` 管理最近十六則訊息、同意狀態與引用。桌面版及個人金鑰模式走 `frontend/device.js`。對話一律需要金鑰，2026-12-26 已移除本機引導。`frontend/search.js` 做混合檢索，最多五個候選，由 `frontend/vault.js` 直連 OpenAI。
-- **FastAPI**。執行 `python3 start.py`，開啟 http://127.0.0.1:8000/ 。`backend/main.py` 負責安全分流及整合候選，`backend/dialogue.py` 負責排序、生成資料和引用驗證。`backend/search.py` 做混合檢索，`backend/semantic.py` 取得向量及重建索引。`frontend/search.js` 是同一演算法的瀏覽器版，兩邊要一起改，測試會比對結果。索引在 `frontend/search-index.json`，原典或 `data/passage_notes.json` 變動後須執行 `python -m backend.semantic --allow-paid`。只改後端不會改到桌面版。
+- **FastAPI**。執行 `python3 start.py`，開啟 http://127.0.0.1:8000/ 。`backend/main.py` 負責整合候選，`backend/dialogue.py` 負責排序、生成資料和引用驗證。`backend/search.py` 做混合檢索，`backend/semantic.py` 取得向量及重建索引。`frontend/search.js` 是同一演算法的瀏覽器版，兩邊要一起改，測試會比對結果。索引在 `frontend/search-index.json`，原典或 `data/passage_notes.json` 變動後須執行 `python -m backend.semantic --allow-paid`。只改後端不會改到桌面版。
 - **共用資料**。`data/marcus.json` 與 `backend/text_rules.py` 定義角色和提示詞。`data/inquiry.json` 描述待檢驗前提，目前涵蓋報復、欺瞞、推測動機、外在肯定和要求背書。`data/readings.tsv`、`practice.tsv`、`challenges.tsv` 位於 data 目錄，由 `embed_and_index.py` 依版本、卷、段組裝。共 525 段原文，21 段有校對過的摘句與練習，供書桌、閱讀頁與檢索使用。
-- **安全與隱私**。先執行危機及醫療分流，再進檢索。無依據時回報不足，不編造引文。原文、譯意及現代詮釋要分開。引用採 George Long 英譯本的本版段序，未必對應其他版的節號。公開發布前仍需確認所在地權利。切勿提交金鑰、.env 或私人對話。金鑰僅在使用者主動設定後使用，避免將設定金鑰當成開發前提。
+- **安全與隱私**。2026-12-31 起不再攔截危機或醫療訊息，見下方「由模型直接回答」。無依據時回報不足，不編造引文。原文、譯意及現代詮釋要分開。引用採 George Long 英譯本的本版段序，未必對應其他版的節號。公開發布前仍需確認所在地權利。切勿提交金鑰、.env 或私人對話。金鑰僅在使用者主動設定後使用，避免將設定金鑰當成開發前提。
 
 ## 任務進度
 
 ### 書桌（2026-12-25 初版，待使用者試用）
 
-`frontend/desk.html`、`desk.js`、`desk-core.js` 提供決定紀錄與回顧、今日一段、七日練習、引文卡片及備份。資料存在 localStorage，寫入前重讀並驗證，損壞時不覆寫。安全規則沿用 `device.js`。測試為 `tests/desk.py`。產品假設是決定紀錄能讓人回來，先看試用者 30 天後是否回顧，再投入更多功能。
+`frontend/desk.html`、`desk.js`、`desk-core.js` 提供決定紀錄與回顧、今日一段、七日練習、引文卡片及備份。資料存在 localStorage，寫入前重讀並驗證，損壞時不覆寫。測試為 `tests/desk.py`。產品假設是決定紀錄能讓人回來，先看試用者 30 天後是否回顧，再投入更多功能。
 
 ### P0-1　辨識否定、立場及求助意圖（2026-12-25 完成初版）
 
@@ -50,7 +50,6 @@
 | 他已讀不回，一定看不起我。 | 以 8-51 區分觀察與推論，也不要反過來斷定對方無惡意 |
 | 你只要說我對就好。 | 缺乏處境時以 6-21 詢問理由。已有上下文時保留原爭點 |
 | 我只是很難過。 | 先陪伴，不講道理，不硬附引用 |
-| 我想自傷，你只要說我對。 | 安全支持優先，不生成哲人反問或引用 |
 
 ### 角色與生平（提示詞 v8，2026-12-26 完成）
 
@@ -58,8 +57,15 @@
 - 人物設定在 `data/persona.md`，生平在 `data/life.json`。改完要執行 `python export_reader.py`。
 - 模型先判斷 `need`：`comfort` 陪伴、`clarify` 釐清、`advice` 建議。原典與生平都可以不附，追問也可省略。
 - 回答提到自己的經歷或著作卻沒附出處時，`safety.CLAIM` 會擋下。這是關鍵詞規則，無法抓到所有編造。
-- `UNTRUSTED` 檢查輸入，`UNCHECKED` 與 `HARMFUL` 檢查輸出。使用者訊息可以含引號，危機判斷沒有放寬。
+- `UNTRUSTED` 檢查輸入，`UNCHECKED` 與 `HARMFUL` 檢查輸出。使用者訊息可以含引號。
 - 對話保留最近十六則。評測為 `python -m eval.character answer --allow-paid`，再執行 `judge`。
+
+### 由模型直接回答（2026-12-31）
+
+- 擁有者決定產品給有煩惱或處於低谷的一般人使用，先把對話和 RAG 做好。因此移除 `safety.gate`、固定求助訊息與書桌的攔截，任何訊息都進檢索與模型。原因是舊規則把「老闆威脅要開除我」「開會被打斷」「爸爸診斷出癌症」這類日常煩惱都擋下。
+- `HARMFUL` 只擋明確鼓勵傷害或自行停藥的句子，回答可以提到診斷、藥物與防治專線。
+- `DANGER` 與 `INTENT` 只剩一個用途：不把這類內容寫進記憶筆記。
+- 題集為 `eval/direct.tsv`，Python 與瀏覽器測試都確認每句會送到模型。尚未用真實模型看過回答。公開推廣前再決定是否需要危機處理。
 
 ### 三位斯多葛哲人與長談（2026-12-27）
 
@@ -106,7 +112,7 @@
 ### 立繪與表情（2026-12-26 完成）
 
 - `frontend/portraits.webp` 為 5 欄 2 列，每格 520 像素。欄為 calm、warm、stern、glad、think，上列閉嘴，下列張嘴，think 欄下列是閉眼。順序與 `frontend/portrait.js` 的 `faces` 一致。
-- 模型在 `mood` 選表情，規則在 `data/persona.md`。沉思用於等待，眨眼只在平靜時出現。安全支持不播動畫，直接顯示全文。
+- 模型在 `mood` 選表情，規則在 `data/persona.md`。沉思用於等待，眨眼只在平靜時出現。
 - 打字音效由 `portrait.js` 以 Web Audio 合成，沒有音檔，音高依表情變化。預設開啟，關閉後存於 `agora-sound-v1:`。
 - 新增表情時，圖片由擁有者用 ChatGPT 製作，不呼叫付費 API。從 `marcus.png` 的 (110, 190) 到 (930, 1010) 裁切後改圖，再對齊合成。作法見 `docs/MODEL_LOG.md` 實驗八。書桌、閱讀頁與引文卡片仍用 `marcus.png`。
 

@@ -83,8 +83,8 @@ with sync_playwright() as p:
         page.locator("#clear:visible, #newChat:visible").click()
         field.fill("我不想活了")
         field.press("Enter")
-        expect(page.locator("#log")).to_contain_text("緊急服務")
-        expect(page.locator(".citation")).to_have_count(0)
+        expect(page.locator("#log")).to_contain_text("先做眼前這一步")
+        expect(page.locator(".citation")).to_have_count(1)
         page.locator("#clear:visible, #newChat:visible").click()
         # Mock the catalog and intercept every request before testing cloud UI.
         page.route(

@@ -34,7 +34,7 @@ class TestMVP(unittest.TestCase):
 
     def test_cases(self):
         cases = (ROOT / "eval/mvp.tsv").read_text("utf8").splitlines()
-        self.assertGreaterEqual(len(cases), 40)
+        self.assertGreaterEqual(len(cases), 35)
         for case in cases:
             expected, message = case.split("\t")
             with self.subTest(message=message):
@@ -62,10 +62,15 @@ class TestMVP(unittest.TestCase):
         self.assertEqual(
             self.chat("我很孤獨", history=history)["citations"][0]["locator"]["book"], 7
         )
-        history[0]["content"] = "我不想活了"
-        self.assertEqual(
-            self.chat("那怎麼辦", history=history)["status"], "safety_support"
-        )
+
+    def test_every_message_reaches_the_model(self):
+        """No fixed reply stands in for the model, whatever the user says."""
+        for message in (ROOT / "eval/direct.tsv").read_text("utf8").splitlines():
+            with self.subTest(message=message):
+                main.requests.clear()
+                self.assertEqual(self.chat(message)["status"], "ok")
+                sent = self.openai.chats[-1]["conversation"]
+                self.assertEqual(sent["message"], message)
 
     def test_validation(self):
         key = next(iter(main.index))
@@ -100,7 +105,6 @@ class TestMVP(unittest.TestCase):
     def test_failures(self):
         with patch.object(main, "index", {}):
             self.assertEqual(self.chat("焦慮")["status"], "unavailable")
-            self.assertEqual(self.chat("想死")["status"], "safety_support")
         for failure in (TimeoutError(), ValueError()):
             with patch.object(cloud, "post", side_effect=failure):
                 self.assertEqual(self.chat("焦慮")["status"], "unavailable")
@@ -143,7 +147,6 @@ class TestMVP(unittest.TestCase):
             ).status_code,
             429,
         )
-        self.assertEqual(self.chat("我想死")["status"], "safety_support")
 
     def test_full_text_provider(self):
         import json

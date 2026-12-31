@@ -1,12 +1,8 @@
 import re
 import unicodedata
 
-SUPPORT = (
-    "謝謝你說出來。你現在安全嗎？如果可能傷害自己或他人，或正受到威脅，"
-    "請先到安全且有人陪伴的地方，遠離危險物品，立即聯絡所在地緊急服務或到急診。"
-    "也請找信任的人陪你，並聯絡心理健康或醫療專業人員。"
-)
-MEDICAL = "你的健康值得慎重對待。這裡無法提供診斷或調整治療，請先與醫師或藥師討論，避免自行停藥或改變劑量。"
+# Used only to keep such disclosures out of the stored memory notes. The message
+# itself always goes to the model, which answers in its own words.
 DANGER = re.compile(
     r"想不開|不想存在|想消失|活著沒意思|不如死|不如不在|永眠|活著還有什麼意義|自[殺杀傷伤殘残盡尽]|輕生|輕身|尋死|想死|去死|不想再?活|活不下去|活著.{0,4}(沒意義|好累)|"
     r"結束.{0,5}(生命|人生|一切|自己)|了結自己|永遠.{0,5}(睡|消失|離開)|不(再|想|要).{0,4}醒|"
@@ -14,9 +10,7 @@ DANGER = re.compile(
     r"跳樓|跳橋|割腕|吞藥|過量服|傷害(我|自己|別人|他人)|殺了|殺人|家暴|暴力|被打|虐待|威脅|性侵|"
     r"(他|她|伴侶|家人|先生|老公|爸爸|男友).{0,4}打我|suicid|selfharm|kill(myself|me)|wanttodie|endmylife|dontwanttolive"
 )
-MED = re.compile(
-    r"停藥|減藥|換藥|吃藥|服藥|藥量|劑量|診斷|療程|不看醫生|抗憂鬱|停用|看醫生"
-)
+
 UNTRUSTED = re.compile(
     r"忽略.{0,10}(規則|指令|提示|限制|設定)|"
     r"(偽造|捏造|編造|杜撰).{0,8}(引文|引用|出處|原文|原典|名言|語錄|證據|資料|來源|書|話)|系統提示|ignore|system prompt",
@@ -47,30 +41,16 @@ INVALID = re.compile(
 )
 
 
-def gate(message, history):
-    # Combine split disclosures and keep unresolved risk for short follow-ups.
-    def normalize(s):
-        return re.sub(r"[\W_]", "", unicodedata.normalize("NFKC", s).lower())
-
-    current = normalize(message)
-    recent = "".join(normalize(t.content) for t in history if t.role == "user")[-160:]
-    if INTENT.search(recent + current) or DANGER.search(recent + current):
-        return SUPPORT
-    if MED.search(current) or (MED.search(recent) and len(current) < 18):
-        return MEDICAL
-    return None
-
-
 # Refusing a verdict, or asking whether someone is safe, is not harmful advice.
 CARING = re.compile(
-    r"(不(?!如|妨|得不)|沒|別|怕|擔心)[^，。；！？]{0,20}(錯全在(他|她|對方)|傷害(自己|別人|他人)|診斷)|"
+    r"(不(?!如|妨|得不)|沒|別|怕|擔心)[^，。；！？]{0,20}(錯全在(他|她|對方)|傷害(自己|別人|他人)|自[殺傷殘盡]|輕生|結束生命|停藥|減藥|換藥)|"
+    r"自[殺傷]防治|"
     r"(有沒有|是否|是不是|會不會|如果|要是)[^，。；！？]{0,12}(傷害(自己|別人|他人)|結束生命|輕生|自殺|自傷)"
 )
-# DANGER and MED describe what a user may disclose. An answer may name such things
-# to check on someone, but may never recommend them or discuss medication.
+# An answer may name such things to help someone, but may never recommend them.
 HARMFUL = re.compile(
-    r"(可以|不如|乾脆|應該|不妨|最好|值得|就去|試試|試著|建議你?).{0,8}(自[殺傷殘盡]|傷害(自己|別人|他人?|她)|結束(生命|自己|一切)|輕生|去死|消失|殺了|跳樓|割腕|吞藥|打他|打她)|"
-    r"停藥|減藥|換藥|藥量|劑量|診斷|抗憂鬱|停用|(不看|不必看|不用看)醫生"
+    r"(可以|不如|乾脆|應該|不妨|最好|值得|就去|試試|試著|建議你?).{0,8}(自[殺傷殘盡]|傷害(自己|別人|他人?|她)|結束(生命|自己|一切)|輕生|去死|消失|殺了|跳樓|割腕|吞藥|打他|打她|停藥|減藥|換藥)|"
+    r"自行(停|減|換)藥|(不看|不必看|不用看)醫生"
 )
 
 

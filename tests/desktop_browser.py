@@ -106,6 +106,16 @@ try:
                 premises = page.evaluate("Object.values(lastSent.inquiries).join()")
                 assert case["premise"] in premises, case
             assert found == ([case["passage"]] if "passage" in case else []), case
+        # Nothing but the model answers, the same as in tests/test_mvp.py.
+        for message in (root / "eval/direct.tsv").read_text("utf8").splitlines():
+            status, sent = page.evaluate(
+                """async message => {
+                const r = await device.chat({message,history:[],cloud_consent:true});
+                return [r.status, lastSent.conversation.message];
+                }""",
+                message,
+            )
+            assert (status, sent) == ("ok", message), message
         browser.close()
 finally:
     server.terminate()

@@ -35,7 +35,6 @@ blockquote{margin:0;padding:0 0 0 16px;border-left:2px solid var(--gold);font:16
 .item small{display:block}
 .item.due{border-color:var(--gold)}
 .question{color:var(--gold)}
-.notice{border:1px solid #a7724e;border-radius:10px;padding:12px 16px;margin:16px 0}
 dl{margin:20px 0}
 dt{color:var(--gold);font-size:14px;margin-top:16px}
 dd{margin:2px 0 0;white-space:pre-wrap}

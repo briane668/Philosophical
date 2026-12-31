@@ -91,21 +91,6 @@
       b.disabled = false;
     });
   }
-  // The same safety rules as the chat. Nothing here is sent anywhere.
-  function screen(text) {
-    for (let i = 0; i < Math.max(text.length,1); i += 900) {
-      const r = device.screen(text.slice(i,i+1000) || ' ');
-      if (r?.status === 'safety_support') return {text:r.answer[0].text, danger:r.answer[0].text === library.support};
-    }
-    return null;
-  }
-  function support(check) {
-    view.querySelector('.notice')?.remove();
-    const box = node(view,'div',check.text,'notice');
-    box.setAttribute('role','alert');
-    box.scrollIntoView({block:'center'});
-  }
-
   function today() {
     const date = desk.day(), n = Math.floor(Date.parse(date + 'T00:00:00Z') / 864e5);
     const data = desk.load(), saved = data.daily[date];
@@ -117,8 +102,6 @@
     button(actions,saved ? '更新回答' : '寫下回答',() => {
       const text = answer.value.trim();
       if (!text) { status.textContent = '先寫一句話，再儲存。'; return answer.focus(); }
-      const check = screen(text);
-      if (check?.danger) return support(check);
       if (save(d => { d.daily[date] = {passage:id, text, time:Date.now()}; },'今天的回答已儲存。')) today();
     },'primary');
     shareButton(actions,id);
@@ -169,10 +152,7 @@
       event.preventDefault();
       const values = [subject,reason].map(i => i.value.trim());
       if (!values.every(Boolean)) { status.textContent = '兩個欄位都需要填寫。'; return; }
-      const check = screen(values.join('\n'));
-      const match = check ? null : device.match(values[0])[0];
-      if (check) support(check);
-      if (check?.danger) return;
+      const match = device.match(values[0])[0];
       const id = match?.chunk_id.replace('local-','');
       form.remove();
       view.querySelector('.lead').remove();
@@ -206,8 +186,6 @@
       event.preventDefault();
       const values = Object.fromEntries(Object.entries({answer,worry,change,choice}).map(([k,i]) => [k,i.value.trim()]));
       if (!values.choice) { status.textContent = '請先寫下你現在的決定。'; return choice.focus(); }
-      const check = screen(Object.values(values).join('\n'));
-      if (check?.danger) return support(check);
       const d = {id:crypto.randomUUID?.() || Date.now() + '-' + Math.random(), title, reason, passage:id, challenge, ...values,
         confidence:Number(range.value), created:desk.day(), review:desk.day(Number(when())), outcome:null, time:Date.now()};
       if (save(data => data.decisions.push(d),'決定卡已儲存。可以加入行事曆，到時提醒自己回來。')) show(d.id);
@@ -258,8 +236,6 @@
       event.preventDefault();
       const outcome = {date:desk.day(), worry:worry(), again:again(), learned:learned.value.trim()};
       if (!outcome.worry || !outcome.again) { status.textContent = '請先回答前兩題。'; return; }
-      const check = screen(outcome.learned);
-      if (check?.danger) return support(check);
       if (save(data => {
         const target = data.decisions.find(x => x.id === d.id);
         if (!target) throw new Error('missing');
@@ -290,8 +266,6 @@
       button(actions,'完成這一天',() => {
         const value = text.value.trim();
         if (!value) { status.textContent = '寫下一句觀察，再完成這一天。'; return text.focus(); }
-        const check = screen(value);
-        if (check?.danger) return support(check);
         if (save(d => {
           const w = d.weeks[id] ||= {notes:[],time:0};
           if (w.notes.length !== index) throw new Error('changed');

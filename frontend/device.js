@@ -131,20 +131,14 @@ const device = (() => {
     return {text,replaces:i < 0 ? null : i};
   }
   const stop = (status,text) => ({status,answer:[{text,evidence_ids:[]}],citations:[]});
-  // Runs before anything else, and never needs a key.
-  function screen(message, history = []) {
-    const users = history.filter(t => t.role === 'user').map(t => t.content);
-    const recent = users.map(normalize).join('').slice(-160), current = normalize(message);
-    if (rules.INTENT.test(recent+current) || rules.DANGER.test(recent+current))
-      return stop('safety_support',library.support);
-    if (rules.MED.test(current) || (rules.MED.test(recent) && current.length < 18))
-      return stop('safety_support',library.medical);
+  // Questions about who he is have fixed answers, and never need a key.
+  function screen(message) {
     if (rules.IDENTITY.test(message)) return stop('about',library.about);
     if (rules.WHO.test(message)) return stop('about',library.who);
     return null;
   }
   async function chat({message,history,cloud_consent,memory,today, about = ''},signal) {
-    const early = screen(message,history);
+    const early = screen(message);
     if (early) return early;
     const insufficient = stop('insufficient_evidence',library.unanswered);
     if (blocked(message)) return insufficient;

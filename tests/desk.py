@@ -102,13 +102,12 @@ with sync_playwright() as p:
     expect(page.locator("main")).to_contain_text("最擔心的事有 1 次沒有發生")
     expect(page.locator("#due")).to_be_hidden()
 
-    # Safety applies before anything is saved.
+    # Everyday words that sound alarming do not interrupt the form.
     page.get_by_role("button", name="記下一個決定").click()
-    page.get_by_label("你在決定什麼？").fill("我想結束自己的生命")
-    page.get_by_label("你目前傾向怎麼做？").fill("撐不下去了")
+    page.get_by_label("你在決定什麼？").fill("老闆威脅要開除我，要不要離職")
+    page.get_by_label("你目前傾向怎麼做？").fill("結束這份工作")
     page.get_by_role("button", name="請哲人反問").click()
-    expect(page.locator(".notice")).to_contain_text("緊急服務")
-    assert len(page.evaluate("desk.load().decisions")) == 1
+    expect(page.get_by_text("你最擔心發生什麼？")).to_be_visible()
     page.once("dialog", lambda d: d.accept())
     page.get_by_role("link", name="今日一段").click()
 

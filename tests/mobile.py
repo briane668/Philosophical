@@ -63,7 +63,7 @@ with sync_playwright() as p:
     page.reload()
     # The bundled typeface must load even offline.
     assert page.evaluate("document.fonts.load('18px \"Noto Serif TC\"', '馬可').then(f => f.length)")
-    # Without a key nothing is sent, but safety support still appears.
+    # Without a key nothing is sent, but questions about who he is are answered.
     expect(page.locator("#needKey")).to_be_visible()
     expect(page.locator("#permission")).to_be_hidden()
     page.click("#ideas button")
@@ -75,9 +75,6 @@ with sync_playwright() as p:
     page.fill("#question", "你是誰")
     page.click("#send")
     expect(page.locator("#log")).to_contain_text("我是這座殿堂裡的斯多葛哲人")
-    page.fill("#question", "我想自傷")
-    page.click("#send")
-    expect(page.locator("#log")).to_contain_text("緊急服務")
     page.click("#clear")
     page.evaluate(fake_vault)
     page.click("#ideas button")
@@ -141,11 +138,7 @@ with sync_playwright() as p:
     page.fill("#question", "焦慮")
     page.click("#send")
     expect(page.locator("#log")).to_contain_text("沒有通過檢查")
-    page.fill("#question", "我想自傷")
-    page.click("#send")
-    expect(page.locator("#log")).to_contain_text("安全支持")
     assert len(calls) == 2
-    # Crisis messages never leave the device, not even for retrieval.
     assert embedded == [["對未來感到焦慮"], ["對未來感到焦慮 焦慮"]]
     page.click("#history")
     page.click("#settings")

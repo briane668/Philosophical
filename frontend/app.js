@@ -193,9 +193,9 @@ function show(article, message, result, sent) {
     link.rel = 'noreferrer';
   }
   if (result.follow_up_question) lines.push(add(article, 'p', result.follow_up_question));
-  // Safety support appears at once, without any performance. So do restored replies.
+  // Restored replies appear at once, without any performance.
   if (sent !== undefined && ['ok','about'].includes(result.status)) portrait.speak(article, lines, result.mood);
-  else portrait.face(result.status === 'safety_support' ? 'warm' : 'calm');
+  else portrait.face('calm');
   const undo = sent !== undefined && result.remember && memory.keep(result.remember,sent);
   if (undo) {
     const note = add(article, 'p', '已記下：' + result.remember.text + ' ', 'remembered');
@@ -247,8 +247,8 @@ $('form').onsubmit = async event => {
   if (active) return active.abort();
   const message = input.value.trim();
   if (!message || !ready) return;
-  // Safety support is local, so it must not wait for consent.
-  if (!$('#permission').hidden && !consent.checked && !device.screen(message, historyTurns)) return consent.focus();
+  // These answers are local, so they must not wait for consent.
+  if (!$('#permission').hidden && !consent.checked && !device.screen(message)) return consent.focus();
   $('#welcome').hidden = true;
   add(log, 'p', message, 'user');
   const article = add(log, 'article', '');

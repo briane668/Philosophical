@@ -45,13 +45,10 @@ def render():
         "who": text_rules.WHO_REPLY,
         "unanswered": text_rules.UNANSWERED,
         "off_topic": text_rules.OFF_TOPIC_REPLY,
-        "support": safety.SUPPORT,
-        "medical": safety.MEDICAL,
         "rules": {
             k: getattr(safety, k).pattern
             for k in (
                 "DANGER",
-                "MED",
                 "UNTRUSTED",
                 "UNCHECKED",
                 "CLAIM",

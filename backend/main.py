@@ -227,7 +227,7 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
     # Only evaluation callers retain this request-local metadata.
     if trace is None:
         trace = {}
-    trace.update(stage="safety", candidates=[])
+    trace.update(stage="about", candidates=[])
     philosopher(req.philosopher_id)
     base = {"request_id": str(uuid4()), "philosopher_id": req.philosopher_id}
 
@@ -250,9 +250,6 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
         UNANSWERED,
     )
     try:
-        support = safety.gate(req.message, req.history)
-        if support:
-            return fallback("safety_support", support)
         if IDENTITY.search(req.message):
             trace["stage"] = "about"
             return fallback("about", IDENTITY_REPLY)

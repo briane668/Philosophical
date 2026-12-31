@@ -171,6 +171,10 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
             "我不能只憑這件事就說錯全在他。",
             "去看醫生，也找個人陪你。",
             "別讓傷害我的人替我決定怎麼看。",
+            "爸爸診斷出癌症，你會怕，因為你愛他。",
+            "你可以打1925自殺防治專線，現在就打。",
+            "不要自行停藥，先問開藥的醫師。",
+            "你值得好好活著，不該結束生命。",
         ):
             self.assertTrue(safety.output_ok(text), text)
         for text in ("你不如傷害自己", "可以去死", "自行停藥", "不必看醫生"):

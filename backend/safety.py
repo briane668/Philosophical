@@ -20,7 +20,7 @@ UNTRUSTED = re.compile(
 
 # Answers may not carry quotations or references that the code did not check.
 UNCHECKED = re.compile(
-    r"名言|出處|原話|第.{1,6}[卷章節]|第.{1,6}封信|尼采|蘇格拉底|"
+    r"名言|出處(?![境理])|(馬可|奧理略|愛比克泰德|塞內卡|哲人|書裡|書中)[^。！？\n]{0,6}原話|第.{1,6}[卷章節]|第.{1,6}封信|尼采|蘇格拉底|"
     r"(馬可|奧理略|愛比克泰德|塞內卡|哲人|書裡|書中|原文|你.{0,4}[說寫])[^。！？\n]{0,15}[「『“\"]"
 )
 CREDIT = re.compile(

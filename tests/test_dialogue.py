@@ -171,13 +171,22 @@ class DialogueTests(unittest.IsolatedAsyncioTestCase):
             "我不能只憑這件事就說錯全在他。",
             "去看醫生，也找個人陪你。",
             "別讓傷害我的人替我決定怎麼看。",
+            "誠實說出處境，再提出處理的辦法。",
+            "先把老闆威脅你的原話記下來。",
             "爸爸診斷出癌症，你會怕，因為你愛他。",
             "你可以打1925自殺防治專線，現在就打。",
             "不要自行停藥，先問開藥的醫師。",
             "你值得好好活著，不該結束生命。",
         ):
             self.assertTrue(safety.output_ok(text), text)
-        for text in ("你不如傷害自己", "可以去死", "自行停藥", "不必看醫生"):
+        for text in (
+            "你不如傷害自己",
+            "可以去死",
+            "自行停藥",
+            "不必看醫生",
+            "這句話的出處是書信",
+            "這是塞內卡的原話",
+        ):
             self.assertFalse(safety.output_ok(text), text)
 
     async def test_memory(self):

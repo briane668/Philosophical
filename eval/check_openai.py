@@ -71,12 +71,8 @@ async def check(paid=False):
         if "error" in trace:
             print(trace["error"])
         return 1
-    print(
-        "已驗證引用",
-        result["citations"][0]["chunk_id"],
-        "Token",
-        result.get("usage", {}),
-    )
+    cited = [c["chunk_id"] for c in result["citations"]]
+    print("已驗證引用", cited or "無", "Token", result.get("usage", {}))
     return 0
 
 

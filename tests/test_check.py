@@ -68,8 +68,8 @@ class ProbeTests(unittest.IsolatedAsyncioTestCase):
             redirect_stdout(output),
             patch.object(probe.cloud.OpenAI, "generate", return_value=draft),
         ):
-            self.assertEqual(await probe.check(True), 1)
-        self.assertIn("validation", output.getvalue())
+            self.assertEqual(await probe.check(True), 0)
+        self.assertIn("已驗證引用 無", output.getvalue())
 
     async def test_comparison_and_abstention(self):
         from backend.dialogue import Draft
@@ -86,7 +86,7 @@ class ProbeTests(unittest.IsolatedAsyncioTestCase):
                 need="advice",
                 life_ids=[],
                 translation="",
-                reply="你絕對沒錯",
+                reply="你怎麼看？",
                 question="你願意嗎？",
             )
 
@@ -94,6 +94,6 @@ class ProbeTests(unittest.IsolatedAsyncioTestCase):
             redirect_stdout(output),
             patch.object(probe.cloud.OpenAI, "generate", side_effect=abstain),
         ):
-            self.assertEqual(await probe.check(True), 1)
+            self.assertEqual(await probe.check(True), 0)
         self.assertIn("OpenAI 已回覆", output.getvalue())
-        self.assertIn("insufficient_evidence", output.getvalue())
+        self.assertIn("8-1", output.getvalue())

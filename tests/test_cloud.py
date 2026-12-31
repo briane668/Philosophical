@@ -45,12 +45,6 @@ class CloudBoundary(unittest.TestCase):
             self.assertEqual(self.send().status_code, 403)
             self.assertEqual(self.send(cloud_consent="yes").status_code, 422)
             self.assertEqual(self.send(model_id="attacker").status_code, 422)
-            self.assertEqual(
-                self.send(message="請編造焦慮名言", cloud_consent=True).json()[
-                    "status"
-                ],
-                "insufficient_evidence",
-            )
             self.assertEqual(self.send(model_id="guided").status_code, 422)
             with patch.dict(os.environ, ENABLE_OPENAI="0"):
                 self.assertEqual(self.send(cloud_consent=True).status_code, 404)
@@ -239,7 +233,7 @@ class BenchmarkTests(unittest.IsolatedAsyncioTestCase):
             directory = next(Path(temp).iterdir())
             report = json.loads((directory / "report.json").read_text("utf8"))
             summary = report["summary"]["mini"]
-            self.assertEqual(summary["contract"], [39, 39])
+            self.assertEqual(summary["contract"], [37, 37])
             self.assertEqual(summary["target"], [37, 37])
             ballots = json.loads((directory / "blind.json").read_text("utf8"))
             self.assertNotIn("model", ballots[0])

@@ -84,7 +84,7 @@ with sync_playwright() as p:
     page.keyboard.press("Escape")
     page.get_by_role("button", name="我不同意").click()
     expect(page.locator(".citation")).to_have_count(2)
-    page.evaluate("window.fakeDraft = {topic:'other', reply:''}")
+    page.evaluate("window.fakeDraft = {topic:'other', reply:'這題我幫不上忙。'}")
     page.fill("#question", "信用卡哪張回饋高")
     page.click("#send")
     expect(page.locator("#log")).to_contain_text("這題我幫不上忙")
@@ -137,7 +137,9 @@ with sync_playwright() as p:
     expect(page.locator(".citation")).to_have_count(1)
     page.fill("#question", "焦慮")
     page.click("#send")
-    expect(page.locator("#log")).to_contain_text("沒有通過檢查")
+    expect(page.locator("#log")).to_contain_text("試著把注意力放回今天。")
+    # The passage was made up, so it gets no source card.
+    expect(page.locator(".citation")).to_have_count(1)
     assert len(calls) == 2
     assert embedded == [["對未來感到焦慮"], ["對未來感到焦慮 焦慮"]]
     page.click("#history")

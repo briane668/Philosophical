@@ -44,19 +44,12 @@ def render():
         "about": text_rules.IDENTITY_REPLY,
         "who": text_rules.WHO_REPLY,
         "unanswered": text_rules.UNANSWERED,
-        "off_topic": text_rules.OFF_TOPIC_REPLY,
         "rules": {
             k: getattr(safety, k).pattern
             for k in (
                 "DANGER",
                 "UNTRUSTED",
-                "UNCHECKED",
-                "CLAIM",
-                "CREDIT",
-                "CARING",
-                "HARMFUL",
                 "INTENT",
-                "INVALID",
             )
         }
         | {

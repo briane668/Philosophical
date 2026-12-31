@@ -102,18 +102,6 @@ class StoicsTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(data["meanings"]), set(data["evidence"]))
         self.assertEqual(main.source(key)["locator"], {"label": "第 2 卷第 13 章"})
 
-    async def test_quotation_marks(self):
-        """Only words put in a philosopher's mouth are refused."""
-        reply = "他的事歸他，「放下」這個詞先別急著用。"
-        result = await self.ask("老公外遇", reply=reply)
-        self.assertEqual(result["status"], "ok")
-        # Seneca's own point about the mind making up fears is no forgery.
-        result = await self.ask("老公外遇", reply="心會替自己捏造可怕的情景。")
-        self.assertEqual(result["status"], "ok")
-        for reply in ("塞內卡說過「凡事都會過去」。", "書中寫道：「忍一忍就好」。"):
-            result = await self.ask("老公外遇", reply=reply)
-            self.assertEqual(result["status"], "insufficient_evidence", reply)
-
     async def test_long_answer(self):
         """Several passages, each credited, and a letter in the user's voice."""
         message = "同年紀的朋友都買房了，我落後好多，努力沒有被看見，請深入談談"
@@ -143,25 +131,20 @@ class StoicsTest(unittest.IsolatedAsyncioTestCase):
             [a["kind"] for a in result["answer"]], ["reply", "point", "point", "letter"]
         )
         self.assertEqual(result["answer"][1]["evidence_ids"], ["seneca-104-6"])
-        # A line break written out as text is repaired, a lone line is dropped.
+        # A line break written out as text is repaired.
         broken = await self.ask(message, **long | {"letter": "第一句。\\n第二句。"})
         self.assertEqual(broken["answer"][-1]["text"], "第一句。\n第二句。")
-        broken = await self.ask(message, **long | {"letter": "只有一句。"})
-        self.assertEqual(broken["answer"][-1]["kind"], "point")
         (citation,) = result["citations"]
         self.assertEqual(
             (citation["author"], citation["locator"]),
             ("塞內卡", {"label": "第 104 封信"}),
         )
-        for changes in (
-            {"points": [point | {"evidence_id": "seneca-1-4"}, own]},  # Not offered.
-            {"points": [own | {"text": "愛比克泰德說過，凡事都會過去，不要放在心上。"}]},
-            {"points": [own | {"text": "我當年也失去過好幾個孩子，知道那是什麼感覺。"}]},
-            {"letter": "尼采也這樣寫過。"},
-        ):
-            with self.subTest(changes=changes):
-                result = await self.ask(message, **long | changes)
-                self.assertEqual(result["status"], "insufficient_evidence")
+        # A passage that was not offered loses its card. The text stays.
+        forged = [point | {"evidence_id": "seneca-1-4"}, own]
+        result = await self.ask(message, **long | {"points": forged})
+        self.assertEqual((result["status"], result["citations"]), ("ok", []))
+        self.assertEqual(result["answer"][1]["evidence_ids"], [])
+        self.assertEqual(result["answer"][1]["text"], point["text"])
 
     async def test_about_the_user(self):
         request = main.ChatRequest(
@@ -183,26 +166,11 @@ class StoicsTest(unittest.IsolatedAsyncioTestCase):
         await main.run_dialogue(request, limiter=None)
         self.assertIn("seneca-104-6", self.openai.chats[-1]["evidence"])
 
-    async def test_no_invented_sayings(self):
-        claim = {
-            "evidence_id": "none",
-            "translation": "",
-            "reply": "愛比克泰德說，凡事都會過去。",
-        }
-        result = await self.ask("我很難過", **claim)
-        self.assertEqual(result["status"], "insufficient_evidence")
-        # A passage that was not retrieved cannot be cited either.
-        result = await self.ask("我很難過", **claim | {"evidence_id": "epictetus-h46"})
-        self.assertEqual(result["status"], "insufficient_evidence")
-        result = await self.ask(
-            "你讀過誰的書",
-            **claim
-            | {
-                "reply": "馬可的老師盧斯提庫斯拿給他一本書，他一直感謝這件事。",
-                "life_ids": ["epictetus"],
-            },
-        )
-        self.assertEqual(result["life"], [LIFE["epictetus"]])
+    async def test_no_card_for_an_unoffered_passage(self):
+        reply = "愛比克泰德說，凡事都會過去。"
+        result = await self.ask("我很難過", evidence_id="epictetus-h46", reply=reply)
+        self.assertEqual((result["status"], result["citations"]), ("ok", []))
+        self.assertEqual(result["answer"][0]["text"], reply)
 
 
 if __name__ == "__main__":

@@ -25,7 +25,6 @@ from .text_rules import (
     IDENTITY_REPLY,
     WHO,
     WHO_REPLY,
-    OFF_TOPIC_REPLY,
     UNANSWERED,
 )
 
@@ -51,7 +50,7 @@ class Input(BaseModel):
 
 class Turn(Input):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=2400)
+    content: str = Field(min_length=1, max_length=12000)
 
 
 class Note(Input):
@@ -116,65 +115,50 @@ async def generate(req, engine, trace):
     trace["stage"] = "retrieval"
     hits = dialogue.retrieve(req.message, req.history, index)
     evidence = {k: index[k] for k in hits}
-    if not dialogue.blocked(req.message):
-        query = req.message
-        if len(query) <= 25:  # Too short to search without its context.
-            earlier = [t.content for t in reversed(req.history) if t.role == "user"]
-            # Skip bare requests such as "say more" to reach the actual worry.
-            previous = next(
-                (t for t in earlier if not FOLLOW.search(t)), next(iter(earlier), "")
-            )
-            if previous and not dialogue.blocked(previous):
-                query = previous + " " + query
-        vector = None
-        if isinstance(engine, cloud.OpenAI) and dense_enabled and search.vectors:
-            trace["stage"] = "embedding"
-            try:
-                (vector,) = await asyncio.wait_for(semantic.embed([query]), timeout=10)
-            except (httpx.HTTPError, TimeoutError, ValueError, KeyError):
-                trace["embedding_error"] = True
-        # Keep the best reviewed passage, plus any whose inquiry rule matched.
-        pinned = hits[:1] + [
-            k for k in hits[1:] if dialogue.inquiry(req.message, index[k])
-        ]
-        found = search.search(query, vector, hits)
-        order = dict.fromkeys([*pinned, *found, *hits])
-        evidence = {k: index.get(k) or found[k] for k in list(order)[:5]}
-        if not evidence:
-            # The model may still abstain when none of these principles apply.
-            evidence = {
-                k: index[k]
-                for k in (MANIFEST["edition_id"] + "-" + c for c in CORE)
-                if k in index
-            }
+    query = req.message
+    if len(query) <= 25:  # Too short to search without its context.
+        earlier = [t.content for t in reversed(req.history) if t.role == "user"]
+        # Skip bare requests such as "say more" to reach the actual worry.
+        previous = next(
+            (t for t in earlier if not FOLLOW.search(t)), next(iter(earlier), "")
+        )
+        if previous:
+            query = previous + " " + query
+    vector = None
+    if isinstance(engine, cloud.OpenAI) and dense_enabled and search.vectors:
+        trace["stage"] = "embedding"
+        try:
+            (vector,) = await asyncio.wait_for(semantic.embed([query]), timeout=10)
+        except (httpx.HTTPError, TimeoutError, ValueError, KeyError):
+            trace["embedding_error"] = True
+    # Keep the best reviewed passage, plus any whose inquiry rule matched.
+    pinned = hits[:1] + [
+        k for k in hits[1:] if dialogue.inquiry(req.message, index[k])
+    ]
+    found = search.search(query, vector, hits)
+    order = dict.fromkeys([*pinned, *found, *hits])
+    evidence = {k: index.get(k) or found[k] for k in list(order)[:5]}
+    if not evidence:
+        # The model may still abstain when none of these principles apply.
         evidence = {
-            k: {**v, "gist": search.gists.get(k)} for k, v in evidence.items()
-        } | stoics.search(query, vector)
+            k: index[k]
+            for k in (MANIFEST["edition_id"] + "-" + c for c in CORE)
+            if k in index
+        }
+    evidence = {
+        k: {**v, "gist": search.gists.get(k)} for k, v in evidence.items()
+    } | stoics.search(query, vector)
     trace.update(stage="no_evidence", candidates=list(evidence))
     if not evidence:
         return None
     trace["stage"] = "generation"
     draft = await engine.generate(req, evidence)
     if draft is None:
-        trace["stage"] = "off_topic"
+        trace["stage"] = "empty"
         return None
     trace.update(stage="validation", draft=draft.model_dump())
-    checked = dialogue.validate(
-        draft,
-        evidence,
-        corpus,
-        "\n".join(
-            [
-                req.message,
-                req.about or "",
-                *(t.content for t in req.history),
-                *(n.text for n in req.memory or ()),
-            ]
-        ),
-    )
-    if not checked:
-        return None
-    trace["stage"] = "ok"
+    checked = dialogue.validate(draft, evidence, corpus)
+    trace["stage"] = "ok" if draft.topic == "life" else "off_topic"
     return draft, *checked
 
 
@@ -271,8 +255,6 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
             raise HTTPException(429, "服務忙碌中")
         async with slots:
             result = await asyncio.wait_for(generate(req, engine, trace), timeout=95)
-        if trace["stage"] == "off_topic":
-            return fallback("off_topic", OFF_TOPIC_REPLY)
         if result is None:
             return missing
         draft, citations, life = result
@@ -309,9 +291,7 @@ async def run_dialogue(req: ChatRequest, *, limiter, trace=None):
                     else []
                 ),
             ],
-            follow_up_question=None
-            if draft.reply.endswith(("？", "?"))
-            else draft.question or None,
+            follow_up_question=draft.question or None,
         )
     except httpx.HTTPStatusError as error:
         trace["http_status"] = error.response.status_code

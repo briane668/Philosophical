@@ -153,12 +153,12 @@ function bottom() {
 // The conversation on screen, and what the model needs to know of it.
 let chat = null, items = [];
 const turns = () => items.flatMap(({message, result}) => [{role:'user', content:message},
-  {role:'assistant', content:[...result.answer.map(a => a.text), result.follow_up_question].join('\n').trim().slice(0,2400)}]).slice(-16);
+  {role:'assistant', content:[...result.answer.map(a => a.text), result.follow_up_question].join('\n').trim().slice(0,12000)}]).slice(-16);
 // `sent` holds the memory notes for a fresh reply and is undefined for a restored one.
 function show(article, message, result, sent) {
   article.replaceChildren();
   add(article, 'small', result.status === 'ok' ? '斯多葛哲人' :
-    ({safety_support:'安全支持', about:'斯多葛哲人', insufficient_evidence:'沒有通過檢查', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
+    ({safety_support:'安全支持', about:'斯多葛哲人', insufficient_evidence:'沒有收到回答', off_topic:'不在這裡的範圍', needs_key:'需要金鑰', unavailable:'服務暫時無法使用'})[result.status]);
   const lines = [];
   article.classList.toggle('long', result.answer.length > 1);
   for (const part of result.answer) {

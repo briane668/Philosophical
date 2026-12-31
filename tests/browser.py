@@ -65,7 +65,7 @@ with sync_playwright() as p:
           life_ids:[], translation:'', reply:'我失去過好幾個孩子。', question:''}""")
         field.fill("還有嗎")
         field.press("Enter")
-        expect(page.locator("#log")).to_contain_text("沒有通過檢查")
+        expect(page.locator("#log")).to_contain_text("我失去過好幾個孩子。")
         # A long answer shows whose words each step rests on, then a letter to keep.
         page.evaluate("""window.fakeDraft = {need:'clarify', evidence_id:'none', life_ids:[], translation:'',
           reply:'你問的是這樣算不算完整。', question:'', letter:'我走過彎路。\\n接下來做眼前這一件。',

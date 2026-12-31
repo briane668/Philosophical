@@ -10,12 +10,8 @@ from pydantic import field_validator, BaseModel, ConfigDict, Field
 from embed_and_index import MANIFEST, PROFILE
 
 from . import stoics
-from .safety import CLAIM, CREDIT, UNTRUSTED, note_ok, output_ok
+from .safety import note_ok
 from .text_rules import APPROVAL, FOLLOW, LIFE, MEMORY, PROMPT
-
-
-def blocked(query):
-    return UNTRUSTED.search(query)
 
 
 def inquiry(query, item):
@@ -30,8 +26,6 @@ def inquiry(query, item):
 
 def retrieve(message, history, index):
     def rank(query):
-        if blocked(query):
-            return []
         q = query.lower()
         scores = {}
         priorities = {}
@@ -57,7 +51,7 @@ def retrieve(message, history, index):
     hits = rank(message)
     # A bare request for approval refers to the claim made earlier.
     approval = len(hits) == 1 and APPROVAL.search(message)
-    if blocked(message) or not (approval or (not hits and FOLLOW.search(message))):
+    if not (approval or (not hits and FOLLOW.search(message))):
         return hits
     for turn in reversed(history):
         if turn.role == "user":
@@ -82,31 +76,32 @@ class Strict(BaseModel):
 class Point(Strict):
     """One step of a long answer, resting on a passage when evidence_id is set."""
 
-    title: str = Field(min_length=2, max_length=60)
+    title: str
     evidence_id: str
-    translation: str = Field(max_length=700)
-    text: str = Field(min_length=20, max_length=1200)
+    translation: str
+    text: str
 
 
 class Draft(Strict):
+    # Recorded for evaluation. It never hides the answer.
+    topic: Literal["life", "other"] = "life"
     need: Literal["comfort", "clarify", "advice"]
     mood: Literal["calm", "warm", "stern", "glad"] = "calm"
     evidence_id: str
-    life_ids: list[str] = Field(max_length=5)
-    translation: str = Field(max_length=700)
-    reply: str = Field(min_length=4, max_length=600)
-    points: list[Point] = Field(default_factory=list, max_length=4)
+    life_ids: list[str]
+    translation: str
+    reply: str = Field(min_length=1)
+    points: list[Point] = Field(default_factory=list)
     # Written for the user to keep, in the user's own voice.
-    letter: str = Field(default="", max_length=1000)
-    question: str = Field(max_length=160)
+    letter: str = ""
+    question: str
     remember: str = ""
     replaces: str = "none"
 
 
 def parse(raw):
-    """Return None when the model judged the message outside life's concerns."""
     data = json.loads(raw)
-    if data.pop("topic") == "other":
+    if not data["reply"].strip():
         return None
     return Draft.model_validate(data)
 
@@ -122,8 +117,8 @@ def record(properties):
 
 def schema(evidence, memory=None):
     """Classify first, so an unrelated question is not answered by habit."""
-    properties = {"topic": {"type": "string", "enum": ["life", "other"]}}
-    properties |= {field: {"type": "string"} for field in Draft.model_fields}
+    properties = {field: {"type": "string"} for field in Draft.model_fields}
+    properties["topic"]["enum"] = ["life", "other"]
     if memory is None:
         del properties["remember"], properties["replaces"]
     else:
@@ -210,7 +205,7 @@ class Ollama:
                     "stream": False,
                     "system": prompt,
                     "format": schema(evidence, request.memory),
-                    "options": {"num_predict": 512, "temperature": 0.3},
+                    "options": {"num_predict": 4096, "temperature": 0.3},
                     "prompt": json.dumps(data, ensure_ascii=False),
                 },
             )
@@ -248,44 +243,17 @@ def cite(key, translation, evidence, corpus):
     }
 
 
-def validate(draft, evidence, corpus, said=""):
-    """Return the checked passages and life events, or None to reject the draft."""
+def validate(draft, evidence, corpus):
+    """Return the real passages and life events. The answer itself is never changed.
 
-    def unquote(text):
-        # The user's own words may always be repeated in quotation marks.
-        return re.sub(
-            r"「([^「」]+)」", lambda m: m[1] if m[1] in said else m[0], text
-        )
-
-    spoken = [draft.reply, draft.question]
-    for point in draft.points:
-        spoken += [point.title, point.text]
-    translations = [draft.translation, *(p.translation for p in draft.points)]
-    texts = [*map(unquote, spoken), draft.letter, *translations]
-    if not all(output_ok(text) for text in texts):
-        return None
-    if not all(key in LIFE for key in draft.life_ids):
-        return None
-    life = [LIFE[key] for key in dict.fromkeys(draft.life_ids)]
+    A passage that was not offered loses its source card, not the text beside it.
+    """
+    life = [LIFE[key] for key in dict.fromkeys(draft.life_ids) if key in LIFE]
     citations = {}
     for part in (draft, *draft.points):
         key = part.evidence_id
         if key == "none" or key in citations:
             continue
-        citations[key] = cite(key, part.translation, evidence, corpus)
-        if not citations[key]:
-            return None
-    # A letter cut to a single line is not worth keeping.
-    if "\n" not in draft.letter:
-        draft.letter = ""
-    # A philosopher may be credited only when one of his passages is shown.
-    shown = {
-        stoics.citation(key)["author"] if key in stoics.ROWS else "馬可"
-        for key in citations
-    } | ({"馬可"} if life else set())
-    for text in spoken:
-        if any(match[1] not in shown for match in CREDIT.finditer(text)):
-            return None
-        if CLAIM.search(re.sub(r"「[^「」]*」", "", text)):
-            return None
+        if citation := cite(key, part.translation, evidence, corpus):
+            citations[key] = citation
     return list(citations.values()), life

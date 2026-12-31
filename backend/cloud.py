@@ -59,9 +59,9 @@ class OpenAI:
         prompt, data = prompt_data(request, evidence)
         # Reasoning tokens count toward the completion limit.
         reasoning = (
-            {"reasoning_effort": "low", "max_completion_tokens": 5000}
+            {"reasoning_effort": "low", "max_completion_tokens": 16000}
             if re.match(r"gpt-[5-9]", self.model)
-            else {"max_completion_tokens": 3000}
+            else {"max_completion_tokens": 16000}
         )
         result = await post(
             "chat/completions",

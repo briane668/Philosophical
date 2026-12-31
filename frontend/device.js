@@ -1,6 +1,5 @@
 const device = (() => {
   const rules = Object.fromEntries(Object.entries(library.rules).map(([k,v]) => [k,new RegExp(v,'i')]));
-  const blocked = s => rules.UNTRUSTED.test(s);
   const normalize = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
   const rows = library.rows.map(([book,paragraph,text,item]) => ({
     locator:{book,paragraph}, original_excerpt:text, item, chunk_id:'local-'+book+'-'+paragraph
@@ -37,7 +36,6 @@ const device = (() => {
     return declined && new RegExp(declined.pattern).test(message) ? {...lens,...declined} : lens;
   }
   function rank(message) {
-    if (blocked(message)) return [];
     const q = message.toLowerCase();
     return reviewed.map(row => {
       let score = q.includes(row.item.quote.toLowerCase()) ? 100 : 0;
@@ -53,7 +51,7 @@ const device = (() => {
   function match(message, history = []) {
     let hits = rank(message);
     const approval = hits.length === 1 && rules.APPROVAL.test(message);
-    if (blocked(message) || !(approval || (!hits.length && rules.FOLLOW.test(message)))) return hits;
+    if (!(approval || (!hits.length && rules.FOLLOW.test(message)))) return hits;
     for (const {content} of history.filter(t => t.role === 'user').reverse()) {
       const found = rank(content);
       if (found.length && found.map(r => r.chunk_id).join() !== hits.map(r => r.chunk_id).join()) return found;
@@ -87,7 +85,7 @@ const device = (() => {
       properties.replaces = choice([...notes.map(n => n[0]),'none']);
       Object.assign(data,{today,memory:Object.fromEntries(notes)});
     }
-    return {model:'gpt-6-luna',store:false,reasoning_effort:'low',max_completion_tokens:5000,
+    return {model:'gpt-6-luna',store:false,reasoning_effort:'low',max_completion_tokens:16000,
       messages:[{role:'system',content:library.prompt + (memory ? library.memory : '')},
         {role:'user',content:JSON.stringify(data)}],
       response_format:{type:'json_schema',json_schema:{name:'reflection',strict:true,
@@ -100,7 +98,7 @@ const device = (() => {
       const earlier = history.filter(t => t.role === 'user').map(t => t.content).reverse();
       // Skip bare requests such as "say more" to reach the actual worry.
       const previous = earlier.find(t => !rules.FOLLOW.test(t)) ?? earlier[0];
-      if (previous && !blocked(previous)) query = previous + ' ' + message;
+      if (previous) query = previous + ' ' + message;
     }
     const ids = hits.map(r => r.chunk_id.slice(6));
     let found = [];
@@ -141,50 +139,28 @@ const device = (() => {
     const early = screen(message);
     if (early) return early;
     const insufficient = stop('insufficient_evidence',library.unanswered);
-    if (blocked(message)) return insufficient;
     if (!vault.ready()) return stop('needs_key','和哲人對話需要你自己的 OpenAI 金鑰。設定好之後，再送出一次就可以了。');
     if (!cloud_consent) throw new ApiError('請先同意傳送資料。');
     const hits = await hybrid(message,history,match(message,history),signal);
     const draft = await vault.generate(request(message,history,hits,memory,today,about),signal);
-    if (draft?.topic === 'other') return stop('off_topic',library.off_topic);
-    if (!draft || !['comfort','clarify','advice'].includes(draft.need)) return insufficient;
-    // The user's own words may always be repeated in quotation marks.
-    const said = [message,about || '',...history.map(t => t.content),...(memory || []).map(n => n.text)].join('\n');
-    const unquote = text => text.replace(/「([^「」]+)」/g,(all,words) => said.includes(words) ? words : all);
-    draft.letter ??= '';
-    const points = draft.points ??= [], spoken = [];
-    if (!Array.isArray(points) || points.length > 4) return insufficient;
-    for (const [part,field,min,max,free] of [[draft,'translation',0,700,true],[draft,'reply',4,600],[draft,'question',0,160],[draft,'letter',0,1000,true],
-      ...points.flatMap(p => [[p,'title',2,60],[p,'translation',0,700,true],[p,'text',20,1200]])]) {
-      const text = part[field] = typeof part[field] === 'string' ? part[field].replaceAll('\\n','\n').trim() : null;
-      if (text === null || text.length < min || text.length > max) return insufficient;
-      if (!free) spoken.push(text);
-      const rest = (free ? text : unquote(text)).replace(new RegExp(rules.CARING,'gi'),'');
-      if (['HARMFUL','UNTRUSTED','UNCHECKED','INVALID'].some(k => rules[k].test(rest))) return insufficient;
-    }
-    if (!Array.isArray(draft.life_ids) || draft.life_ids.length > 5 || !draft.life_ids.every(k => Object.hasOwn(library.life,k))) return insufficient;
-    const life = [...new Set(draft.life_ids)].map(k => library.life[k]), citations = [];
+    if (typeof draft?.reply !== 'string' || !draft.reply.trim()) return insufficient;
+    // The answer is shown as written. Only the source cards are checked.
+    const tidy = text => String(text ?? '').replaceAll('\\n','\n').trim(), points = draft.points ?? [];
+    for (const field of ['translation','reply','question','letter']) draft[field] = tidy(draft[field]);
+    for (const p of points) for (const field of ['title','translation','text']) p[field] = tidy(p[field]);
+    const life = [...new Set(draft.life_ids ?? [])].filter(k => Object.hasOwn(library.life,k)).map(k => library.life[k]), citations = [];
     for (const {evidence_id:id,translation} of [draft,...points]) {
-      if (id === 'none' || citations.some(c => c.chunk_id === id)) continue;
       const row = hits.find(r => r.chunk_id === id);
-      if (!row) return insufficient;
+      // A passage that was not offered loses its source card, not the text beside it.
+      if (!row || citations.some(c => c.chunk_id === id)) continue;
       citations.push({...library.source,edition:library.edition,source_url:library.url,...row.source,chunk_id:id,evidence_id:id,locator:row.locator,
         original_excerpt:row.item.quote,ai_translation:row.item.ai_translation || translation || null});
     }
-    // A letter cut to a single line is not worth keeping.
-    if (!draft.letter.includes('\n')) draft.letter = '';
-    // A philosopher may be credited only when one of his passages is shown.
-    const shown = new Set(citations.map(c => c.locator.label ? c.author : '馬可'));
-    if (life.length) shown.add('馬可');
-    for (const text of spoken) {
-      if ([...text.matchAll(new RegExp(rules.CREDIT,'g'))].some(m => !shown.has(m[1]))) return insufficient;
-      if (rules.CLAIM.test(text.replace(/「[^「」]*」/g,''))) return insufficient;
-    }
-    const part = (kind,{evidence_id:id},rest) => ({kind,...rest,evidence_ids:id && id !== 'none' ? [id] : []});
+    const part = (kind,{evidence_id:id},rest) => ({kind,...rest,evidence_ids:citations.some(c => c.evidence_id === id) ? [id] : []});
     return {status:'ok',need:draft.need,mood:draft.mood,life,remember:remembered(draft,memory),
       answer:[part('reply',draft,{text:draft.reply}),...points.map(p => part('point',p,{title:p.title,text:p.text})),
         ...(draft.letter ? [part('letter',{},{text:draft.letter})] : [])],
-      citations, follow_up_question:/[？?]$/.test(draft.reply) ? null : draft.question || null};
+      citations, follow_up_question:draft.question || null};
   }
   return {chat,source,screen,match,taught};
 })();
